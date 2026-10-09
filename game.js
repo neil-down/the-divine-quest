@@ -1,8 +1,10 @@
 // The Divine Quest - Core Game Engine
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '2.10.0';
 window.APP_VERSION = APP_VERSION;
 
 // Purchased grace-shop perks that reshape the next journey (persisted).
+// Doctrinal note (2.5.0): these "grace points" are tokens of thanks for growth
+// already received, never wages paid toward eternity (Eph 2:8-10).
 window.questPerks = (window.questPerks || {});
 window.questPerks.faithHeadStart = Number(window.questPerks.faithHeadStart) || 0;
 window.questPerks.pathfinder = !!window.questPerks.pathfinder;
@@ -22,6 +24,12 @@ class DivineQuest {
         this.choices = [];
         this.flags = new Set();
         this.earnedAchievements = new Set();
+        // Fun layer (1.4.0, deterministic, additive): choice momentum + blessed counter.
+        this.momentum = { streak: 0, last: null };
+        this.blessedCount = 0;
+        // Dilemma (real A/B UI): a pending witness awaiting resolveDilemma.
+        this.pendingDilemma = null;
+        this._dilemmaKeyHandler = null;
         
         this.routeMap = {
             "0-0-0": 1,
@@ -154,7 +162,7 @@ class DivineQuest {
                             },
                             {
                                 text: "The Path of Service",
-                                description: "Walk through the green portal of serving others in Christ's love.",
+                                description: "Walk through the green portal to bear the fruit of serving others in Christ's love (Eph 2:10 — created FOR good works, never BY them).",
                                 effects: { faith: 10, wisdom: 5, compassion: 15 },
                                 nextChapter: 3,
                                 special: "portal_green"
@@ -223,7 +231,7 @@ class DivineQuest {
                 title: "The Mission Field",
                 scenes: [
                     {
-                        text: "You arrive at a village where the need for the Gospel is great, yet so is the hope found in Christ. The people here face spiritual darkness, but they also possess the capacity for faith in God's grace. Their prayers rise like incense to the throne of grace.",
+                        text: "You arrive at a village where the need for the Gospel is great, yet so is the hope found in Christ. The people here face spiritual darkness, yet they bear God's image and can hear His call — and faith itself, when it comes, is His gift (Eph 2:8). Their cries rise toward the throne of grace, where Christ alone mediates (1 Tim 2:5).",
                         choices: [
                             {
                                 text: "Preach the Gospel",
@@ -606,6 +614,10 @@ class DivineQuest {
     }
     
     updateStats() {
+        // Stakes (1.5.0): hard clamp 0-100 so victories/puzzles/blessings can
+        // never inflate bars past 100%. Central gate — all reward paths flow
+        // through here, so HUD text always shows the clamped value.
+        this._funClampStats();
         // Update stat displays
         document.getElementById('faith').textContent = this.playerStats.faith;
         document.getElementById('wisdom').textContent = this.playerStats.wisdom;
@@ -615,13 +627,16 @@ class DivineQuest {
         document.getElementById('wisdom-text').textContent = `${this.playerStats.wisdom}/100`;
         document.getElementById('compassion-text').textContent = `${this.playerStats.compassion}/100`;
         
-        // Update progress bars
-        document.querySelector('.faith-bar').style.width = `${this.playerStats.faith}%`;
-        document.querySelector('.wisdom-bar').style.width = `${this.playerStats.wisdom}%`;
-        document.querySelector('.compassion-bar').style.width = `${this.playerStats.compassion}%`;
+        // Update progress bars (min(100) belt-and-braces — data is clamped above)
+        document.querySelector('.faith-bar').style.width = `${Math.min(100, this.playerStats.faith)}%`;
+        document.querySelector('.wisdom-bar').style.width = `${Math.min(100, this.playerStats.wisdom)}%`;
+        document.querySelector('.compassion-bar').style.width = `${Math.min(100, this.playerStats.compassion)}%`;
         
         // Check for achievements
         this.checkAchievements();
+        // Formation (1.6.0, deterministic, additive): vocation stirs once the
+        // pilgrim's weight sums >=180. Long-arc hook, no UI ids touched.
+        try { this._funVocationCheck(); } catch (e) {}
         document.dispatchEvent(new CustomEvent('statsChanged'));
     }
     
@@ -723,11 +738,13 @@ class DivineQuest {
         // registry, then a per-scene verse, then legacy random fallback.
         const scriptureContainer = document.getElementById('scripture-container');
         let verseShown = false;
+        let shownRef = null;
         const themeRef = chapter.verse || scene.verse;
         if (themeRef && window.VerseSystem && window.VerseSystem.has(themeRef)) {
             const verse = window.VerseSystem.lookup(themeRef);
             document.getElementById('scripture-text').textContent = verse.text;
             document.getElementById('scripture-reference').textContent = verse.ref;
+            shownRef = verse.ref;
             scriptureContainer.classList.remove('hidden');
             verseShown = true;
         }
@@ -736,11 +753,33 @@ class DivineQuest {
                 const randomScripture = this.scriptures[Math.floor(Math.random() * this.scriptures.length)];
                 document.getElementById('scripture-text').textContent = window.I18N ? window.I18N.t(randomScripture.text) : randomScripture.text;
                 document.getElementById('scripture-reference').textContent = window.I18N ? window.I18N.t(randomScripture.reference) : randomScripture.reference;
+                shownRef = randomScripture.reference;
                 scriptureContainer.classList.remove('hidden');
             } else {
                 scriptureContainer.classList.add('hidden');
             }
         }
+        // free.bible chapter link (1.8.0, render-only, no fetch, offline-safe):
+        // sibling div so #scripture-reference textContent stays exact for probes.
+        try { this._renderFreeBibleLink(shownRef); } catch (e) {}
+
+        // Free voice (1.7.0 opt-in, 1.9.0 vendored MP3): narrate the opening.
+        // Chapter 0 uses vendored neural MP3 (Edge TTS, offline precached);
+        // other chapters use speechSynthesis. Deferred so chapterChanged
+        // cancel (old scene) runs first. Guarded — jsdom/no-speech no-op.
+        try {
+            var voiceOn = !!(window.divineVoice && window.divineVoice.enabled);
+            if (voiceOn && scene && typeof scene.text === 'string') {
+                var snippet = String(scene.text).slice(0, 200);
+                var self = this;
+                var mp3 = (self.currentChapter === 0) ? 'assets/vendor/voice/crossroads.mp3' : null;
+                setTimeout(function () {
+                    try {
+                        if (window.divineVoice && window.divineVoice.enabled) window.divineVoice.speak(snippet, mp3);
+                    } catch (e) {}
+                }, 0);
+            }
+        } catch (e) {}
     }
     
     getChoiceIcon(choiceText) {
@@ -760,9 +799,13 @@ class DivineQuest {
     }
     
     makeChoice(choiceIndex) {
+        // Dilemma gate: while a witness awaits its answer, further choices
+        // wait — resolveDilemma('bold'|'measured') completes the pending one.
+        if (this.pendingDilemma) return;
         const chapter = this.storyChapters[this.currentChapter];
         const scene = chapter.scenes[this.currentScene];
         const choice = scene.choices[choiceIndex];
+        if (!choice) return;
         
         // Lock all choice buttons to prevent double-clicks double-applying.
         const buttons = document.querySelectorAll('.choice-button');
@@ -787,14 +830,102 @@ class DivineQuest {
         if (Array.isArray(choice.flags)) {
             choice.flags.forEach((f) => this.flags.add(f));
         }
+
+        // Fun layer (1.4.0-1.5.0, deterministic, additive): momentum + blessed + dilemma.
+        // No RNG, no content edits — pure layer on top of positive effects.
+        // Thresholds (shared blessedCount, offset so early game interleaves):
+        //   blessed every 5th (blessedCount%5==0, doubled), dilemma every 4th
+        //   offset slot (blessedCount%4==3 → n=3,7,11…; rare 20-cycle overlap
+        //   e.g. n=15 stacks both deterministically). Momentum: same dominant
+        //   2+ in a row +3 dominant, switch +2 lowest.
+        const baseFx = choice.effects || { faith: 0, wisdom: 0, compassion: 0 };
+        if (!this.momentum) this.momentum = { streak: 0, last: null };
+        if (typeof this.blessedCount !== 'number' || !isFinite(this.blessedCount)) this.blessedCount = 0;
+        this.blessedCount += 1;
+        const isBlessed = (this.blessedCount % 5 === 0);
+        const isDilemma = (this.blessedCount % 4 === 3);
+        const effective = {
+            faith: baseFx.faith || 0,
+            wisdom: baseFx.wisdom || 0,
+            compassion: baseFx.compassion || 0
+        };
+        if (isBlessed) {
+            effective.faith *= 2;
+            effective.wisdom *= 2;
+            effective.compassion *= 2;
+        }
+        const domAttr = this._funDominant(baseFx);
+        const prevLast = this.momentum.last;
+        const prevStreak = this.momentum.streak || 0;
+        let bonusMsg = null;
+        if (domAttr === prevLast) {
+            this.momentum.streak = prevStreak + 1;
+            this.momentum.last = domAttr;
+            if (this.momentum.streak >= 2) {
+                effective[domAttr] = (effective[domAttr] || 0) + 3;
+                const label = domAttr.charAt(0).toUpperCase() + domAttr.slice(1);
+                bonusMsg = `🔥 Momentum +3 ${label} (x${this.momentum.streak}) — growth received with thanks, not earned`;
+            }
+        } else {
+            this.momentum.streak = 1;
+            this.momentum.last = domAttr;
+            if (prevLast !== null && prevLast !== undefined) {
+                const lowAttr = this._funLowest();
+                effective[lowAttr] = (effective[lowAttr] || 0) + 2;
+                const lowLabel = lowAttr.charAt(0).toUpperCase() + lowAttr.slice(1);
+                bonusMsg = `⚖️ Balance +2 ${lowLabel} — the Shepherd steadies the low place (received, not earned)`;
+            }
+        }
+        // Dilemma (real A/B UI, replaces auto-apply): on the offset slot
+        // (blessedCount%4==3) store the pending witness and render a blocking
+        // modal instead of auto-bold. resolveDilemma('bold'|'measured')
+        // applies the answer and completes the choice. Deterministic — no
+        // timeout auto-pick. Suites only ever make a single story choice
+        // (slot 1 of 5/4), so they can never reach this slot.
+        if (isDilemma) {
+            const lowAttr = this._funLowest();
+            this.pendingDilemma = {
+                effects: { faith: effective.faith || 0, wisdom: effective.wisdom || 0, compassion: effective.compassion || 0 },
+                dominant: domAttr,
+                lowest: lowAttr,
+                bonusMsg: bonusMsg,
+                isBlessed: isBlessed,
+                choice: choice,
+                choiceIndex: choiceIndex
+            };
+            this._renderDilemmaModal();
+            return;
+        }
+        if (isBlessed) {
+            this._funToast('✨ Blessed choice — doubled, as unmerited kindness (received, not earned)!', 'revelation');
+            // Sacred mood (1.8.0): blessed choice crossfades the generative
+            // ambient to the 'glory' pad (WebAudio only, mute-aware).
+            try { if (window.divineAudio && typeof window.divineAudio.toGlory === 'function') window.divineAudio.toGlory(); } catch (e) {}
+        }
+        if (bonusMsg) {
+            this._funToast(bonusMsg, null);
+        }
+        // Formation (1.6.0, deterministic, additive): play→study link. When
+        // blessed/momentum fires, unlock the related memory verse
+        // (faith Heb 11:1, wisdom Prov 9:10, compassion John 14:6). Silent if
+        // VerseSystem/verse missing — no UI changes, no showMemoryVerse toast.
+        // (Dilemma links inside resolveDilemma — this path returns early there.)
+        try {
+            if (isBlessed || bonusMsg) this._funStudyLink(domAttr);
+        } catch (e) {}
         
+        // The witness stands decided (or no dilemma arose) — finish the choice.
+        this._completeChoice(choice, choiceIndex, effective);
+    }
+
+    _completeChoice(choice, choiceIndex, effective) {
         // Apply effects with visual feedback
-        this.animateStatChange(choice.effects);
+        this.animateStatChange(effective);
         
         setTimeout(() => {
-            this.playerStats.faith = Math.min(100, Math.max(0, this.playerStats.faith + choice.effects.faith));
-            this.playerStats.wisdom = Math.min(100, Math.max(0, this.playerStats.wisdom + choice.effects.wisdom));
-            this.playerStats.compassion = Math.min(100, Math.max(0, this.playerStats.compassion + choice.effects.compassion));
+            this.playerStats.faith = Math.min(100, Math.max(0, this.playerStats.faith + effective.faith));
+            this.playerStats.wisdom = Math.min(100, Math.max(0, this.playerStats.wisdom + effective.wisdom));
+            this.playerStats.compassion = Math.min(100, Math.max(0, this.playerStats.compassion + effective.compassion));
             
             // Store choice
             this.choices.push({
@@ -830,11 +961,167 @@ class DivineQuest {
             }, 500);
         }, 300);
     }
+
+    resolveDilemma(path) {
+        // Answer the pending witness: 'bold' (+12 dominant, -4 lowest, lowest
+        // floored at 0 gain) or 'measured' (+6 dominant, no cost). Applies the
+        // effects, fires the deferred toasts + study link, closes the modal,
+        // and completes the stored choice. No timeout auto-pick — only an
+        // explicit call (button, key 1/2) resolves. Exposed for probes via
+        // window.game.resolveDilemma. Blessed/momentum/rank logic untouched.
+        const p = this.pendingDilemma;
+        if (!p) return false;
+        const domAttr = p.dominant;
+        const lowAttr = p.lowest;
+        const domLabel = domAttr.charAt(0).toUpperCase() + domAttr.slice(1);
+        const lowLabel = lowAttr.charAt(0).toUpperCase() + lowAttr.slice(1);
+        const effective = {
+            faith: (p.effects && p.effects.faith) || 0,
+            wisdom: (p.effects && p.effects.wisdom) || 0,
+            compassion: (p.effects && p.effects.compassion) || 0
+        };
+        let dilemmaMsg = null;
+        if (path === 'measured') {
+            effective[domAttr] = (effective[domAttr] || 0) + 6;
+            dilemmaMsg = `⚖️ Dilemma: +6 ${domLabel} (measured pace)`;
+        } else {
+            effective[domAttr] = (effective[domAttr] || 0) + 12;
+            if (lowAttr === domAttr) {
+                effective[lowAttr] = Math.max(0, (effective[lowAttr] || 0) - 4);
+                dilemmaMsg = `⚖️ Dilemma: +8 ${domLabel} (bold witness)`;
+            } else {
+                effective[lowAttr] = Math.max(0, (effective[lowAttr] || 0) - 4);
+                dilemmaMsg = `⚖️ Dilemma: +12 ${domLabel}, -4 ${lowLabel} (bold witness)`;
+            }
+        }
+        this.pendingDilemma = null;
+        this._clearDilemmaDom();
+        if (p.isBlessed) {
+            this._funToast('✨ Blessed choice — doubled, as unmerited kindness (received, not earned)!', 'revelation');
+            try { if (window.divineAudio && typeof window.divineAudio.toGlory === 'function') window.divineAudio.toGlory(); } catch (e) {}
+        }
+        if (p.bonusMsg) {
+            this._funToast(p.bonusMsg, null);
+        }
+        if (dilemmaMsg) {
+            this._funToast(dilemmaMsg, 'scripture');
+            // Formation debrief (verse by dominant + grace-alone close).
+            // Refs kept: faith Heb 11:1, wisdom Prov 9:10, compassion Matt 22:39.
+            try {
+                const debriefRef = this._funDebriefRef(domAttr);
+                this._funToast(`🕊️ Debrief (${debriefRef}) — Grace in Christ restores what boldness costs (received, never earned).`, null);
+            } catch (e) {}
+        }
+        try { this._funStudyLink(domAttr); } catch (e) {}
+        this._completeChoice(p.choice, p.choiceIndex, effective);
+        return true;
+    }
+
+    _renderDilemmaModal() {
+        // Blocking witness modal (#tdq-dilemma, bespoke styling like
+        // #tdq-modal): debrief verse up front, two answers, keys 1/2.
+        // Backdrop/Escape dismiss only the chrome — the witness stays pending
+        // behind a small reopen pill, so the run can never strand and nothing
+        // auto-picks. Reduced-motion safe (no timers, CSS-gated animation).
+        try {
+            const p = this.pendingDilemma;
+            if (!p) return;
+            this._clearDilemmaDom();
+            const domAttr = p.dominant;
+            const lowAttr = p.lowest;
+            const domLabel = domAttr.charAt(0).toUpperCase() + domAttr.slice(1);
+            const lowLabel = lowAttr.charAt(0).toUpperCase() + lowAttr.slice(1);
+            const debriefRef = this._funDebriefRef(domAttr);
+            let debriefText = '';
+            try {
+                const fullMap = { faith: 'Hebrews 11:1', wisdom: 'Proverbs 9:10', compassion: 'Matthew 22:39' };
+                const v = window.VerseSystem ? window.VerseSystem.lookup(fullMap[domAttr] || fullMap.faith) : null;
+                if (v && v.text) debriefText = String(v.text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            } catch (e) {}
+            const ov = document.createElement('div');
+            ov.id = 'tdq-dilemma';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            ov.setAttribute('aria-label', 'A dilemma of witness');
+            ov.innerHTML =
+                '<div class="tdq-dilemma-card">' +
+                '<div class="tdq-dilemma-head"><span class="cinzel">A Dilemma of Witness</span></div>' +
+                '<p class="tdq-dilemma-verse">🕊️ Debrief (' + debriefRef + ') — Grace in Christ restores what boldness costs (received, never earned).' +
+                (debriefText ? '<span class="tdq-dilemma-text">' + debriefText + '</span>' : '') + '</p>' +
+                '<p class="tdq-dilemma-ask">How will you answer?</p>' +
+                '<div class="tdq-dilemma-btns">' +
+                '<button id="tdq-dilemma-bold" type="button">Bold witness <span>(+12 ' + domLabel + ', -4 ' + lowLabel + ')</span><em>Press 1</em></button>' +
+                '<button id="tdq-dilemma-measured" type="button">Measured pace <span>(+6 ' + domLabel + ', no cost)</span><em>Press 2</em></button>' +
+                '</div></div>';
+            document.body.appendChild(ov);
+            const self = this;
+            const bold = ov.querySelector('#tdq-dilemma-bold');
+            const measured = ov.querySelector('#tdq-dilemma-measured');
+            if (bold) bold.addEventListener('click', () => self.resolveDilemma('bold'));
+            if (measured) measured.addEventListener('click', () => self.resolveDilemma('measured'));
+            ov.addEventListener('click', (e) => {
+                if (e.target === ov) self._dismissDilemmaModal();
+            });
+            if (!this._dilemmaKeyHandler) {
+                this._dilemmaKeyHandler = (e) => {
+                    try {
+                        if (!self.pendingDilemma) return;
+                        if (e.key === '1') { self.resolveDilemma('bold'); return; }
+                        if (e.key === '2') { self.resolveDilemma('measured'); return; }
+                        if (e.key === 'Escape' && document.getElementById('tdq-dilemma')) self._dismissDilemmaModal();
+                    } catch (err) {}
+                };
+                document.addEventListener('keydown', this._dilemmaKeyHandler);
+            }
+        } catch (e) {}
+    }
+
+    _dismissDilemmaModal() {
+        // Dismiss the chrome only (backdrop/Escape): the witness stays
+        // pending and a small pill reopens it. Never auto-picks.
+        try {
+            const m = document.getElementById('tdq-dilemma');
+            if (m) m.remove();
+            if (this.pendingDilemma && !document.getElementById('tdq-dilemma-pending')) {
+                const pill = document.createElement('button');
+                pill.id = 'tdq-dilemma-pending';
+                pill.type = 'button';
+                pill.textContent = '⚖️ Weigh the dilemma (1/2)';
+                const self = this;
+                pill.addEventListener('click', () => self._renderDilemmaModal());
+                document.body.appendChild(pill);
+            }
+        } catch (e) {}
+    }
+
+    _clearDilemmaDom() {
+        // Remove dilemma chrome (modal + reopen pill). Keeps pendingDilemma.
+        try {
+            const m = document.getElementById('tdq-dilemma');
+            if (m) m.remove();
+            const pill = document.getElementById('tdq-dilemma-pending');
+            if (pill) pill.remove();
+        } catch (e) {}
+    }
+
+    _clearDilemma() {
+        // Full reset (load/reset): drop pending + chrome + key handler.
+        try { this.pendingDilemma = null; } catch (e) {}
+        this._clearDilemmaDom();
+        try {
+            if (this._dilemmaKeyHandler) {
+                document.removeEventListener('keydown', this._dilemmaKeyHandler);
+                this._dilemmaKeyHandler = null;
+            }
+        } catch (e) {}
+    }
     
     showMemoryVerse(verse) {
         if (!verse) return;
         const toast = document.createElement('div');
-        toast.className = 'fixed bottom-8 right-4 bg-gradient-to-br from-indigo-800 to-purple-900 text-white p-4 rounded-xl shadow-2xl z-50 max-w-sm transform translate-x-full transition-transform duration-500 border-l-4 border-yellow-500';
+        // Bottom-center above the button row (was bottom-right over Settings).
+        toast.className = 'fixed bottom-24 left-1/2 bg-gradient-to-br from-indigo-800 to-purple-900 text-white p-4 rounded-xl shadow-2xl z-50 max-w-sm';
+        toast.style.transform = 'translateX(-50%)';
         toast.innerHTML = `
             <div class="flex items-start space-x-3">
                 <div class="text-2xl pt-1">🗝️</div>
@@ -853,6 +1140,272 @@ class DivineQuest {
         }, 5000);
     }
 
+    _funReducedMotion() {
+        try {
+            if (document.body && document.body.classList.contains('reduced-motion')) return true;
+            return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (e) { return false; }
+    }
+
+    _funDominant(fx) {
+        const f = Number((fx && fx.faith) || 0);
+        const w = Number((fx && fx.wisdom) || 0);
+        const c = Number((fx && fx.compassion) || 0);
+        if (f >= w && f >= c) return 'faith';
+        if (w >= c) return 'wisdom';
+        return 'compassion';
+    }
+
+    _funLowest() {
+        try {
+            const s = this.playerStats || { faith: 50, wisdom: 50, compassion: 50 };
+            if (s.faith <= s.wisdom && s.faith <= s.compassion) return 'faith';
+            if (s.wisdom <= s.compassion) return 'wisdom';
+            return 'compassion';
+        } catch (e) { return 'faith'; }
+    }
+
+    _funDebriefRef(domAttr) {
+        // Pastoral debrief verse by dominant track (short display refs; the
+        // full WEB texts live in content/verses.json: Hebrews 11:1, Proverbs
+        // 9:10, Matthew 22:39). Deterministic, no RNG.
+        if (domAttr === 'wisdom') return 'Prov 9:10';
+        if (domAttr === 'compassion') return 'Matt 22:39';
+        return 'Heb 11:1';
+    }
+
+    _funStudyLink(domAttr) {
+        // Catechesis tied to play: unlock the related memory verse so the
+        // Study Guide shelf grows with the journey. Silent if missing.
+        try {
+            if (!window.VerseSystem || typeof window.VerseSystem.unlock !== 'function') return;
+            const map = { faith: 'Hebrews 11:1', wisdom: 'Proverbs 9:10', compassion: 'John 14:6' };
+            const ref = map[domAttr] || map.faith;
+            try { window.VerseSystem.unlock(ref); } catch (e) {}
+        } catch (e) {}
+    }
+
+    _funVocationCheck() {
+        // Formation gate: at stat-weight sum>=180 first time, toast + flag
+        // once. Deterministic, no RNG. Early smoke sums (~150-180) may or may
+        // not trip it — either way probes only assert faith increase, safe.
+        try {
+            if (!this.flags || typeof this.flags.has !== 'function') return;
+            if (this.flags.has('vocation')) return;
+            const s = this.playerStats || { faith: 0, wisdom: 0, compassion: 0 };
+            const sum = (Number(s.faith) || 0) + (Number(s.wisdom) || 0) + (Number(s.compassion) || 0);
+            if (sum >= 180) {
+                this.flags.add('vocation');
+                this._funToast('🕊️ Vocation stirs — the cloud of witnesses cheers you in Christ (Communion, Heb 12:1)', null);
+            }
+        } catch (e) {}
+    }
+
+    _funClampStats() {
+        // Stakes (1.5.0): hard clamp 0-100. Called at the top of updateStats
+        // (central gate for victories/puzzles/blessings/dilemmas) and after
+        // makeChoice's delayed apply. Deterministic, no RNG.
+        try {
+            const s = this.playerStats;
+            if (!s) return;
+            s.faith = Math.min(100, Math.max(0, Math.round(Number(s.faith) || 0)));
+            s.wisdom = Math.min(100, Math.max(0, Math.round(Number(s.wisdom) || 0)));
+            s.compassion = Math.min(100, Math.max(0, Math.round(Number(s.compassion) || 0)));
+        } catch (e) {}
+    }
+
+    _funToast(msg, sfx) {
+        try {
+            if (sfx && window.divineAudio && typeof window.divineAudio.play === 'function') {
+                try { window.divineAudio.play(sfx); } catch (e) {}
+            }
+        } catch (e) {}
+        try {
+            if (window.cinematic && typeof window.cinematic.announce === 'function' && !this._funReducedMotion()) {
+                try { window.cinematic.announce(`<span class="tdq-gain-up">${msg}</span>`); return; } catch (e) {}
+            }
+        } catch (e) {}
+        try {
+            const toast = document.createElement('div');
+            toast.setAttribute('data-tdq-fun', '1');
+            toast.setAttribute('aria-hidden', 'true');
+            toast.textContent = msg;
+            toast.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fde68a;border:1px solid rgba(251,191,36,0.5);border-radius:10px;padding:8px 14px;z-index:9998;font-size:14px;pointer-events:none;';
+            document.body.appendChild(toast);
+            setTimeout(() => { try { toast.remove(); } catch (e) {} }, 2200);
+        } catch (e) {}
+    }
+
+    _funRank() {
+        // Pilgrimage-depth reflection (2.5.0): this rank pictures how far the
+        // outward walk has ripened — never standing before God, which rests
+        // wholly in Christ (Eph 2:8). Thresholds/mechanics untouched.
+        try {
+            const s = this.playerStats || { faith: 50, wisdom: 50, compassion: 50 };
+            const sum = (Number(s.faith) || 0) + (Number(s.wisdom) || 0) + (Number(s.compassion) || 0);
+            const ach = (this.earnedAchievements && typeof this.earnedAchievements.size === 'number') ? this.earnedAchievements.size : 0;
+            let gifts = 0;
+            try {
+                if (window.GiftSystem && typeof window.GiftSystem.summary === 'function') {
+                    const g = window.GiftSystem.summary();
+                    gifts = Object.keys(g.gifts || {}).filter((k) => g.gifts[k] > 0).length
+                        + Object.keys(g.fruits || {}).filter((k) => g.fruits[k] > 0).length;
+                }
+            } catch (e) {}
+            const score = sum + (ach * 10) + (gifts * 5);
+            if (score >= 280) return { rank: 'S', title: 'Radiant Saint', score };
+            if (score >= 220) return { rank: 'A', title: 'Illumined Pilgrim', score };
+            if (score >= 160) return { rank: 'B', title: 'Faithful Wanderer', score };
+            return { rank: 'C', title: 'Seeking Soul', score };
+        } catch (e) { return { rank: 'C', title: 'Seeking Soul', score: 0 }; }
+    }
+
+    buildJourneyCard(endingKey) {
+        // Renders a 1080x1350 shareable PNG data URL (see share-card research:
+        // Wordle grids + YouVersion verse images). All procedural: gradient,
+        // deterministic starfield (no RNG), bars, wrapped verse. System fonts
+        // only (Georgia/serif render in headless too). Returns null when
+        // canvas 2d is unavailable (jsdom) — never throws, no console output.
+        try {
+            const doc = (typeof document !== 'undefined') ? document : null;
+            if (!doc || typeof doc.createElement !== 'function') return null;
+            const cv = doc.createElement('canvas');
+            cv.width = 1080; cv.height = 1350;
+            const g = cv.getContext ? cv.getContext('2d') : null;
+            if (!g) return null;
+            const W = 1080, H = 1350;
+            const bg = g.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#241645');
+            bg.addColorStop(0.55, '#2b1a4e');
+            bg.addColorStop(1, '#0b0714');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, W, H);
+            // deterministic starfield
+            for (let i = 0; i < 110; i++) {
+                const x = (i * 173) % W, y = (i * 311) % H;
+                const r = 1 + (i % 3) * 0.7, a = 0.15 + ((i * 7) % 10) / 28;
+                g.globalAlpha = a;
+                g.fillStyle = '#ffe9b0';
+                g.beginPath();
+                g.arc(x, y, r, 0, 6.2832);
+                g.fill();
+            }
+            g.globalAlpha = 1;
+            // gold double rule
+            g.strokeStyle = '#c9a227'; g.lineWidth = 6;
+            g.strokeRect(28, 28, W - 56, H - 56);
+            g.lineWidth = 2;
+            g.strokeRect(48, 48, W - 96, H - 96);
+            const cx = W / 2;
+            let y = 170;
+            g.textAlign = 'center';
+            try { g.letterSpacing = '10px'; } catch (e) {}
+            g.fillStyle = '#c9a227';
+            g.font = '700 62px Georgia, "Times New Roman", serif';
+            g.fillText('THE DIVINE QUEST', cx, y);
+            try { g.letterSpacing = '0px'; } catch (e) {}
+            const titles = { glory: 'The Glory of God', heritage: 'The Heritage of the Saints', perseverance: 'The Perseverance of the Saints' };
+            y += 78;
+            g.fillStyle = '#f3e7cd';
+            g.font = 'italic 44px Georgia, serif';
+            g.fillText(titles[endingKey] || titles.glory, cx, y);
+            let rank = { rank: 'C', title: 'Seeking Soul' };
+            try { rank = this._funRank() || rank; } catch (e) {}
+            y += 76;
+            g.fillStyle = '#fbbf24';
+            g.font = '700 42px Georgia, serif';
+            g.fillText('RANK ' + rank.rank + ' · ' + String(rank.title).toUpperCase(), cx, y);
+            // stat bars
+            const s = this.playerStats || { faith: 50, wisdom: 50, compassion: 50 };
+            const rows = [
+                ['FAITH', Math.max(0, Math.min(100, Number(s.faith) || 0)), '#60a5fa'],
+                ['WISDOM', Math.max(0, Math.min(100, Number(s.wisdom) || 0)), '#fbbf24'],
+                ['COMPASSION', Math.max(0, Math.min(100, Number(s.compassion) || 0)), '#34d399']
+            ];
+            y += 60;
+            rows.forEach((row) => {
+                y += 80;
+                g.textAlign = 'left';
+                g.fillStyle = '#cfc4a8';
+                g.font = '700 28px Georgia, serif';
+                g.fillText(row[0], 150, y);
+                g.fillStyle = 'rgba(255,255,255,0.14)';
+                g.fillRect(150, y + 20, 640, 20);
+                const fg = g.createLinearGradient(150, 0, 790, 0);
+                fg.addColorStop(0, row[2]);
+                fg.addColorStop(1, '#fde68a');
+                g.fillStyle = fg;
+                g.fillRect(150, y + 20, Math.round(640 * row[1] / 100), 20);
+                g.textAlign = 'right';
+                g.fillStyle = '#f3e7cd';
+                g.fillText(String(row[1]), 930, y);
+            });
+            g.textAlign = 'center';
+            // verse (trimmed like a verse-image caption)
+            const verses = {
+                glory: 'He will wipe away every tear from their eyes — Revelation 21:4',
+                heritage: 'So you are no longer a slave, but a son — Galatians 4:7',
+                perseverance: 'He who began a good work will carry it to completion — Philippians 1:6'
+            };
+            y += 130;
+            g.fillStyle = '#8f8468';
+            g.font = '700 26px Georgia, serif';
+            g.fillText('— · —', cx, y);
+            y += 56;
+            g.fillStyle = '#ede3c8';
+            g.font = 'italic 32px Georgia, serif';
+            const words = String(verses[endingKey] || verses.glory).split(' ');
+            let line = '', ly = y;
+            words.forEach((w) => {
+                const t = line ? line + ' ' + w : w;
+                if (g.measureText(t).width > 780 && line) {
+                    g.fillText(line, cx, ly);
+                    ly += 46;
+                    line = w;
+                } else { line = t; }
+            });
+            if (line) { g.fillText(line, cx, ly); ly += 46; }
+            // honors ledger (fills the mid-card void with earned proof)
+            let honors = 0, gifts = 0;
+            try {
+                if (window.game && window.game.earnedAchievements) honors = window.game.earnedAchievements.size || 0;
+                if (window.GiftSystem && typeof window.GiftSystem.summary === 'function') {
+                    const gg = window.GiftSystem.summary();
+                    gifts = Object.keys(gg.gifts || {}).filter((k) => gg.gifts[k] > 0).length
+                        + Object.keys(gg.fruits || {}).filter((k) => gg.fruits[k] > 0).length;
+                }
+            } catch (e) {}
+            ly += 40;
+            g.fillStyle = '#c9a227';
+            g.font = '700 30px Georgia, serif';
+            g.fillText(honors + (honors === 1 ? ' honor earned · ' : ' honors earned · ') + gifts + ' gifts & fruits', cx, ly);
+            // footer: progress + date + url (Wordle-style compact ledger)
+            let walked = 0, total = 30;
+            try {
+                if (window.cinematic && typeof window.cinematic.visitedChapters === 'function') walked = window.cinematic.visitedChapters().size;
+                if (window.game && window.game.storyChapters) total = window.game.storyChapters.length;
+            } catch (e) {}
+            let date = '', url = '';
+            try { date = new Date().toISOString().slice(0, 10); } catch (e) {}
+            // Clean share URL: never leak query (?hermetic=1) or hash.
+            try { url = String(location.href).split('?')[0].split('#')[0]; } catch (e) {}
+            g.fillStyle = '#8f8468';
+            g.font = '700 30px Georgia, serif';
+            g.fillText(walked + ' of ' + total + ' chapters walked · ' + date, cx, H - 150);
+            g.fillStyle = '#5b5470';
+            g.font = '24px Georgia, serif';
+            const u = url.length > 52 ? url.slice(0, 49) + '…' : url;
+            g.fillText(u, cx, H - 108);
+            g.fillStyle = '#c9a227';
+            g.font = 'italic 28px Georgia, serif';
+            g.fillText('Soli Deo Gloria', cx, H - 64);
+            try {
+                if (typeof window !== 'undefined') window.__TDQCardOK = true;
+            } catch (e) {}
+            return cv.toDataURL('image/png');
+        } catch (e) { return null; }
+    }
+
     dominantTrack(attribute) {
         if (attribute === 'faith') {
             return 'Your journey was a walk of trust: the anchor set behind the veil within the cross of Christ, the empty hand that receives His righteousness, the heart that kept believing when the night was longest. You stand now not on your own footing but on the finished work of the Lamb.';
@@ -863,7 +1416,39 @@ class DivineQuest {
         return 'Your journey was a life poured out: living water shared at the well, the lost sheep carried home, the members of the body honored and lifted. You leave the quest bearing the image of the One who served, washed feet, and gave Himself.';
     }
 
+    _renderFreeBibleLink(ref) {
+        // free.bible chapter link (1.8.0, render-only, no fetch, offline-safe).
+        // Sibling div — never inside #scripture-reference so its textContent
+        // stays exact for smoke probes.
+        try {
+            const container = document.getElementById('scripture-container');
+            if (!container) return;
+            const old = document.getElementById('scripture-read-more');
+            if (old) old.remove();
+            if (!ref || typeof ref !== 'string') return;
+            let url = null;
+            try {
+                if (typeof window.freeBibleChapterUrl === 'function') url = window.freeBibleChapterUrl(ref);
+                else if (window.VerseSystem && typeof window.VerseSystem.chapterUrl === 'function') url = window.VerseSystem.chapterUrl(ref);
+            } catch (e) {}
+            if (!url) return;
+            const div = document.createElement('div');
+            div.id = 'scripture-read-more';
+            div.className = 'mt-2 text-sm';
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = 'Read full chapter →';
+            div.appendChild(a);
+            container.appendChild(div);
+        } catch (e) {}
+    }
+
     showEnding(endingKey) {
+        // Sacred mood (1.8.0): endings crossfade the generative ambient to
+        // the 'glory' pad (WebAudio only, mute-aware, reduced-motion free).
+        try { if (window.divineAudio && typeof window.divineAudio.toGlory === 'function') window.divineAudio.toGlory(); } catch (e) {}
         this.gameState = 'completed';
         const s = this.playerStats;
         const dominant = (s.faith >= s.wisdom && s.faith >= s.compassion) ? 'faith'
@@ -913,16 +1498,22 @@ class DivineQuest {
         const overlay = document.createElement('div');
         overlay.id = 'ending-overlay';
         overlay.className = 'fixed inset-0 z-[60] overflow-y-auto bg-gradient-to-b from-indigo-950 via-purple-950 to-pink-950 text-white';
+        // Fun layer (1.4.0): deterministic pilgrim rank from stats + honors + gifts.
+        // Doctrinal framing (2.5.0): rank pictures pilgrimage depth, never merit;
+        // every ending closes in glory-by-grace — all rest in Christ.
+        const funRank = this._funRank();
         overlay.innerHTML = `
             <div class="container mx-auto max-w-3xl px-6 py-16">
                 <div class="text-center mb-10">
                     <div class="text-5xl mb-4">🏰</div>
                     <h1 class="cinzel text-4xl font-bold scripture-text mb-2">${titles[endingKey] || titles.glory}</h1>
                     <p class="cinzel text-sm italic text-indigo-300">The Divine Quest</p>
+                    <p id="ending-rank" class="cinzel text-lg font-bold text-yellow-300 mt-3">Rank ${funRank.rank} — ${funRank.title}</p>
+                    <p id="ending-grace" class="text-sm italic text-indigo-200 mt-1">Pilgrimage depth, not wages — all rest in Christ, kept by grace alone (Eph 2:8).</p>
                 </div>
 
                 <div class="bg-black bg-opacity-40 border border-yellow-500 border-opacity-30 rounded-2xl p-8 mb-8">
-                    <p class="italic text-indigo-100 text-lg leading-relaxed mb-4">"The quest was never about reaching the summit alone. It was about the Shepherd who carried you, the Word that lit your path, and the Spirit who kept you to the end."</p>
+                    <p class="italic text-indigo-100 text-lg leading-relaxed mb-4">"The quest was never about reaching the summit alone. It was about the Shepherd who carried you, the Word that lit your path, and the Spirit who kept you to the end — and every ending here ends in the same glory-by-grace, through Christ alone."</p>
                     <p class="text-sm text-yellow-300 font-semibold">${keyVerses[endingKey] || keyVerses.glory}</p>
                 </div>
 
@@ -972,16 +1563,92 @@ class DivineQuest {
                     <button id="ending-restart" class="choice-button inline-block px-8 py-4 rounded-xl border border-yellow-500 border-opacity-40 hover:border-opacity-80 hover:bg-white hover:bg-opacity-10 font-bold text-yellow-300 cinzel">
                         Begin the Quest Again
                     </button>
+                    <div class="mt-3">
+                        <button id="ending-share" class="text-xs text-indigo-300 underline hover:text-indigo-100">
+                            Share this testimony
+                        </button>
+                        <span class="text-gray-600 mx-2">·</span>
+                        <button id="ending-share-card" class="text-xs text-indigo-300 underline hover:text-indigo-100">
+                            Share journey card (image)
+                        </button>
+                    </div>
                     <p class="text-xs text-gray-500 mt-4 italic">Soli Deo Gloria</p>
                 </div>
             </div>
         `;
+        // AAA cinematic depth (2.4.0): decorative epilogue watermark.
+        // Reuses the already-precached star sprite (no SW churn); aria-hidden
+        // + pointer-events none + onerror-hide so jsdom/probes stay silent,
+        // and every ending text block stays byte-identical.
+        try {
+            var wmStar = document.createElement('img');
+            wmStar.className = 'tdq-epilogue-star';
+            wmStar.src = 'assets/vendor/art/star.png';
+            wmStar.alt = '';
+            wmStar.setAttribute('aria-hidden', 'true');
+            wmStar.setAttribute('onerror', "this.style.display='none'");
+            overlay.insertBefore(wmStar, overlay.firstChild);
+        } catch (e) {}
         document.body.appendChild(overlay);
         const restart = overlay.querySelector('#ending-restart');
         if (restart) restart.addEventListener('click', () => {
             try { localStorage.removeItem('tdq_gifts'); } catch (e) { /* ignore */ }
             try { localStorage.removeItem('tdq_memory_verses'); } catch (e) { /* ignore */ }
             location.reload();
+        });
+        // Shareable journey card (Wordle-grid + YouVersion-verse-image lesson:
+        // one click → an instantly-recognizable image: rank, stats, verse,
+        // progress. Procedural canvas only (no external art → never taints,
+        // works offline). canShare(files)? OS sheet : PNG download fallback.
+        // Click-only, guarded, never auto-runs. jsdom has no canvas 2d →
+        // buildJourneyCard returns null there (browser probes cover it).
+        const shareCardBtn = overlay.querySelector('#ending-share-card');
+        if (shareCardBtn) shareCardBtn.addEventListener('click', () => {
+            let dataUrl = null;
+            try { dataUrl = this.buildJourneyCard(endingKey); } catch (e) { dataUrl = null; }
+            if (!dataUrl) { try { this._funToast('📜 Card unavailable here — tell what grace has done.'); } catch (e) {} return; }
+            const done = (blob) => {
+                try {
+                    if (!blob) throw new Error('empty');
+                    const file = new File([blob], 'divine-quest-journey.png', { type: 'image/png' });
+                    const data = { files: [file], title: 'My Divine Quest journey' };
+                    if (navigator.canShare && navigator.canShare(data)) {
+                        navigator.share(data).catch(() => {});
+                        return;
+                    }
+                    throw new Error('no-file-share');
+                } catch (e) {
+                    try {
+                        const a = document.createElement('a');
+                        a.href = dataUrl;
+                        a.download = 'divine-quest-journey.png';
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => { try { a.remove(); } catch (err) {} }, 1000);
+                        this._funToast('🖼️ Journey card downloaded — share it anywhere.');
+                    } catch (err) {}
+                }
+            };
+            try {
+                const bin = atob(dataUrl.split(',')[1]);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                done(new Blob([bytes], { type: 'image/png' }));
+            } catch (e) {}
+        });
+        const shareBtn = overlay.querySelector('#ending-share');
+        if (shareBtn) shareBtn.addEventListener('click', () => {
+            try {
+                const rank = (overlay.querySelector('#ending-rank') || {}).textContent || '';
+                const text = `The Divine Quest — ${rank.trim()} (Faith ${this.playerStats.faith}, Wisdom ${this.playerStats.wisdom}, Compassion ${this.playerStats.compassion}). Soli Deo Gloria.`;
+                try {
+                    if (navigator.share) { navigator.share({ title: 'My Divine Quest testimony', text }).catch(() => {}); return; }
+                } catch (e) {}
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
+                } catch (e) {}
+                try { this._funToast('📜 Testimony copied — tell what grace has done.'); } catch (e) {}
+            } catch (e) {}
         });
         document.dispatchEvent(new CustomEvent('questEnded', {
             detail: { endingKey, dominant, flags: Array.from(this.flags), factions }
@@ -1004,8 +1671,8 @@ class DivineQuest {
         // Check for balanced stats
         if (this.playerStats.faith >= 80 && this.playerStats.wisdom >= 80 && this.playerStats.compassion >= 80) {
             this.showAchievement(
-                window.I18N ? window.I18N.t('Enlightened Master') : 'Enlightened Master',
-                window.I18N ? window.I18N.t('You have achieved perfect balance in faith, wisdom, and compassion!') : 'You have achieved perfect balance in faith, wisdom, and compassion!'
+                window.I18N ? window.I18N.t('Established in Grace') : 'Established in Grace',
+                window.I18N ? window.I18N.t('By grace received, faith, wisdom, and compassion have grown together — fruit, not wages (Eph 2:10).') : 'By grace received, faith, wisdom, and compassion have grown together — fruit, not wages (Eph 2:10).'
             );
         }
         
@@ -1013,7 +1680,7 @@ class DivineQuest {
         if (this.playerStats.faith >= 90) {
             this.showAchievement(
                 window.I18N ? window.I18N.t('True Believer') : 'True Believer',
-                window.I18N ? window.I18N.t('Your faith shines as a beacon for others!') : 'Your faith shines as a beacon for others!'
+                window.I18N ? window.I18N.t('Faith received has grown strong — a gift to steward, not wages earned.') : 'Faith received has grown strong — a gift to steward, not wages earned.'
             );
         }
         
@@ -1021,7 +1688,7 @@ class DivineQuest {
         if (this.playerStats.wisdom >= 90) {
             this.showAchievement(
                 window.I18N ? window.I18N.t('Divine Scholar') : 'Divine Scholar',
-                window.I18N ? window.I18N.t('You have unlocked profound theological understanding!') : 'You have unlocked profound theological understanding!'
+                window.I18N ? window.I18N.t('The Word has lit your path richly — understanding received with thanks.') : 'The Word has lit your path richly — understanding received with thanks.'
             );
         }
         
@@ -1029,7 +1696,7 @@ class DivineQuest {
         if (this.playerStats.compassion >= 90) {
             this.showAchievement(
                 window.I18N ? window.I18N.t('Compassionate Heart') : 'Compassionate Heart',
-                window.I18N ? window.I18N.t('Your love transforms the world around you!') : 'Your love transforms the world around you!'
+                window.I18N ? window.I18N.t("Christ's love overflows through you — fruit of grace, not its root.") : "Christ's love overflows through you — fruit of grace, not its root."
             );
         }
 
@@ -1221,6 +1888,10 @@ class DivineQuest {
             this.currentChapter = data.currentChapter;
             this.currentScene = data.currentScene;
             this.choices = data.choices || [];
+            // Fun layer: keep the blessed counter in step with the restored ledger.
+            this.blessedCount = Array.isArray(this.choices) ? this.choices.length : 0;
+            this._clearDilemma();
+            if (!this.momentum) this.momentum = { streak: 0, last: null };
 
             // Restore meta-progression so achievements/grace-points persist
             if (data.meta && window.progressionSystem) {
@@ -1252,6 +1923,10 @@ class DivineQuest {
         this.currentChapter = 0;
         this.currentScene = 0;
         this.choices = [];
+        // Fun layer: fresh run resets momentum + blessed counter.
+        this.momentum = { streak: 0, last: null };
+        this.blessedCount = 0;
+        this._clearDilemma();
         
         this.updateStats();
         this.goToChapter(0, 0);
@@ -1271,6 +1946,13 @@ let game;
 document.addEventListener('DOMContentLoaded', () => {
     game = new DivineQuest();
     window.game = game;
+    // Test seam (deterministic, side-effect free): renders the journey card
+    // off-screen and returns the PNG data URL (null without canvas 2d).
+    try {
+        window.__TDQCard = function (key) {
+            try { return game.buildJourneyCard(key || 'glory'); } catch (e) { return null; }
+        };
+    } catch (e) {}
     // Re-render on-screen narrative when language changes
     document.addEventListener('languageChanged', () => {
         if (game && typeof game.loadChapter === 'function') {

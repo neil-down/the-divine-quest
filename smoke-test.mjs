@@ -20,6 +20,8 @@ const dom = new JSDOM(testHtml, {
   pretendToBeVisual: true,
   beforeParse(window) {
     window._smokeTestErrors = [];
+    // Hermetic mode: no ambient blessings — deterministic run.
+    window.__TDQ_HERMETIC = true;
     window.console = new Proxy(window.console, {
       get(target, prop) {
         const orig = target[prop];
@@ -347,20 +349,24 @@ async function runSmokeTest() {
     }
   }
 
-  // Occlusion: fixed corner widgets must occupy distinct slots.
+  // Occlusion: fixed corner widgets must occupy distinct slots (layout
+  // contract v2.9.0: bottom-right single row [journal|gear|ambient|mute|
+  // devotions]; bottom-left cluster above the collapsed faction header).
   probe.audioToggleSpacing = false;
   probe.ritualRaised = false;
   probe.studyGuideRaised = false;
   const audioMute = doc.getElementById('divine-audio-toggle');
   const audioAmbient = doc.getElementById('divine-ambient-toggle');
   const settingsGear = doc.getElementById('settings-toggle');
+  const journalBtn = doc.getElementById('journal-btn');
   probe.audioToggleSpacing = !!(audioMute && audioAmbient &&
-    audioMute.style.right === '144px' && audioAmbient.style.right === '208px' &&
-    settingsGear && settingsGear.style.right === '272px');
+    audioMute.style.right === '202px' && audioAmbient.style.right === '269px' &&
+    settingsGear && settingsGear.style.right === '336px' &&
+    journalBtn && journalBtn.style.right === '454px');
   const ritualBtn = doc.getElementById('ritual-button');
-  if (ritualBtn) probe.ritualRaised = /bottom-32/.test(ritualBtn.className);
+  if (ritualBtn) probe.ritualRaised = ritualBtn.style.bottom === '68px';
   const sgBtn = doc.getElementById('study-guide-btn');
-  if (sgBtn) probe.studyGuideRaised = /bottom-44/.test(sgBtn.className);
+  if (sgBtn) probe.studyGuideRaised = sgBtn.style.bottom === '68px';
 
   // Robustness: creed_match must render and solve (previously unhandled type);
   // solas_match must no longer crash on click (option.effect dereference).

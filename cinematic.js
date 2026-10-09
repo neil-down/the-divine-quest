@@ -453,25 +453,61 @@
             if (typeof c.next === 'number') rumored.add(c.next);
           });
         } catch (e) {}
-        var known = 0;
-        var chips = chapters.map((ch, i) => {
+var known = 0;
+        // Illustrated map: chapters sit as waypoints along a winding road
+        // instead of a flat grid. Same hooks (tdq-chip*, data-chapter,
+        // data-locked) so travel, fog-of-war and existing probes still work.
+        // Positions are percentages and the road SVG shares that same box, so
+        // road and chips cannot drift apart at any container width.
+        var COLS = 4;
+        var rowsN = Math.max(1, Math.ceil(chapters.length / COLS));
+        var CHIP_W = 21;   // % of map width — leaves gaps so the road shows through
+        var CHIP_H = 11;   // % of map height
+        var pos = function (i) {
+          var row = Math.floor(i / COLS), col = i % COLS;
+          var perRow = Math.min(COLS, chapters.length - row * COLS);
+          var x = perRow > 1 ? (CHIP_W / 2 + (100 - CHIP_W) * (perRow === 1 ? 0 : col / (perRow - 1))) : 50;
+          // Serpentine so the road reads as one continuous journey.
+          if (row % 2 === 1) x = 100 - x;
+          var y = CHIP_H / 2 + (100 - CHIP_H) * (rowsN === 1 ? 0 : row / (rowsN - 1));
+          return { x: x, y: y };
+        };
+        var chips = chapters.map(function (ch, i) {
           var isCur = i === cur, isKnown = visited.has(i) || isCur, isRumor = !isKnown && rumored.has(i);
           if (isKnown || isRumor) known++;
           var cls = 'tdq-chip' + (isCur ? ' tdq-chip-cur' : isKnown ? ' tdq-chip-done' : isRumor ? ' tdq-chip-rumor' : ' tdq-chip-veiled');
           var label = (ch && ch.title) || ('Chapter ' + (i + 1));
-          var shown = (isKnown || isRumor) ? label : '??? — Unwalked lands';
+          var shown = isKnown ? label : (isRumor ? label + ' (rumored)' : 'Unwalked lands');
           var locked = (!isKnown && !isRumor) ? ' data-locked="1"' : '';
           // Vendored Kenney CC0 star for the current chapter (img alongside
           // text so chip counts + "of N" probes are untouched; onerror hides).
           var curIcon = isCur ? '<img class="tdq-chip-icon" src="assets/vendor/icons/star.png" alt="" width="12" height="12" onerror="this.style.display=\'none\'">' : '';
-          return '<div class="' + cls + '" data-chapter="' + i + '"' + locked + ' title="' + String(shown).replace(/"/g, '') + '">' +
+          var p = pos(i);
+          return '<div class="' + cls + '" data-chapter="' + i + '"' + locked +
+            ' style="position:absolute;left:' + (p.x - CHIP_W / 2).toFixed(3) + '%;top:' + (p.y - CHIP_H / 2).toFixed(3) +
+            '%;width:' + CHIP_W + '%;aspect-ratio:22/11"' +
+            ' title="' + String(shown).replace(/"/g, '') + '">' +
             curIcon +
             '<span class="tdq-chip-num">' + ((isKnown || isRumor) ? (i + 1) : '🔒') + '</span>' +
             '<span class="tdq-chip-name tdq-chip-wrap">' + shown + '</span></div>';
         }).join('');
+        // Road: one polyline through every waypoint, in the same percentage
+        // space as the chips (viewBox 0 0 100 100 + preserveAspectRatio none).
+        var pts = chapters.map(function (ch, i) {
+          var p = pos(i);
+          return p.x.toFixed(3) + ',' + p.y.toFixed(3);
+        }).join(' ');
+        var start = chapters.length ? pos(0) : { x: 50, y: 50 };
+        var art = '<svg class="tdq-map-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" ' +
+          'style="position:absolute;inset:0;width:100%;height:100%;z-index:0">' +
+          '<polyline points="' + pts + '" fill="none" stroke="rgba(201,162,39,0.75)" stroke-width="2.5" ' +
+          'stroke-dasharray="8 8" stroke-linejoin="round" vector-effect="non-scaling-stroke" ' +
+          'style="mix-blend-mode:screen"/>' +
+          '</svg>';
+        var startTag = '<span class="tdq-map-start">Start</span>';
         this.openModal('🗺️ Journey Map',
           '<p class="tdq-modal-sub">' + visited.size + ' of ' + chapters.length + ' chapters walked (' + known + ' revealed) — select a revealed chapter to travel</p>' +
-          '<div class="tdq-chip-grid" data-travel="1">' + chips + '</div>');
+          '<div class="tdq-map" data-travel="1">' + art + startTag + chips + '</div>');
         // Travel only to revealed chapters; the veil holds elsewhere.
         try {
           var grid = document.querySelector('#tdq-modal [data-travel="1"]');

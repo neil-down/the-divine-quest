@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { copyFileSync, cpSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync } from 'fs';
+import { copyFileSync, cpSync, mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'fs';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -39,9 +39,33 @@ build({
   // Copy vendor assets (self-hosted, offline-first). Wipe dist/assets first
   // so stale/renamed vendor files can never linger across rebuilds.
   if (existsSync(`${__dirname}/assets`)) {
+    // Copy into a temp dir first, then swap. Wiping dist/assets up front meant
+    // an interrupted or failing build left the site with NO assets at all, which
+    // shipped silently as 404s on every vendored image and sound.
+    const staging = `${outDir}/.assets-staging`;
+    try { rmSync(staging, { recursive: true, force: true }); } catch (e) {}
+    cpSync(`${__dirname}/assets`, staging, { recursive: true });
+    const srcCount = (function count(d) {
+      let n = 0;
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        n += e.isDirectory() ? count(`${d}/${e.name}`) : 1;
+      }
+      return n;
+    })(`${__dirname}/assets`);
+    const stagedCount = (function count(d) {
+      let n = 0;
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        n += e.isDirectory() ? count(`${d}/${e.name}`) : 1;
+      }
+      return n;
+    })(staging);
+    if (stagedCount !== srcCount) {
+      throw new Error(`asset copy incomplete: ${stagedCount}/${srcCount} files staged`);
+    }
     try { rmSync(`${outDir}/assets`, { recursive: true, force: true }); } catch (e) {}
-    cpSync(`${__dirname}/assets`, `${outDir}/assets`, { recursive: true });
-    console.log('Copied assets/ -> dist/');
+    cpSync(staging, `${outDir}/assets`, { recursive: true });
+    rmSync(staging, { recursive: true, force: true });
+    console.log(`Copied assets/ -> dist/ (${stagedCount} files)`);
   }
 
   // dist/index.html is derived from the SOURCE index.html (single source of

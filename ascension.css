@@ -436,6 +436,48 @@ body > footer {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
 }
+/* Illustrated journey map: chips are absolutely positioned waypoints on a
+   winding road. The SVG road shares this box and uses percentage coordinates
+   (viewBox 0 0 100 100), so road and chips stay aligned at any width. */
+.tdq-map {
+  position: relative;
+  width: 100%;
+  /* 4 columns across, one row per 4 chapters; taller ratio leaves room for the
+     road to run visibly between rows. */
+  aspect-ratio: 22 / (30 / 4 * 5.4);
+  min-height: 560px;
+  margin-top: 22px;
+}
+.tdq-map .tdq-chip {
+  margin: 0;
+  z-index: 1;
+  padding: 7px 9px;
+  gap: 6px;
+}
+/* Veiled chapters only need the lock glyph; the long placeholder text is what
+   forced truncation on revealed titles. */
+/* Veiled/rumored chapters show only the lock: a placeholder label wrapped to
+   two lines inside a short chip and read as clutter. */
+.tdq-map .tdq-chip-veiled .tdq-chip-name,
+.tdq-map .tdq-chip-rumor .tdq-chip-name {
+  display: none;
+}
+.tdq-map .tdq-chip-veiled,
+.tdq-map .tdq-chip-rumor {
+  justify-content: center;
+}
+.tdq-map-start {
+  position: absolute;
+  left: 0;
+  top: -18px;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c9a227;
+  pointer-events: none;
+}
 .tdq-chip {
   display: flex;
   align-items: center;

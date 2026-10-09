@@ -36,6 +36,10 @@ class DivineVerses {
         return this._repo[this.normalize(ref)] || null;
     }
 
+    chapterUrl(ref) {
+        try { return window.freeBibleChapterUrl(ref); } catch (e) { return null; }
+    }
+
     has(ref) {
         return !!this.lookup(ref);
     }
@@ -72,3 +76,47 @@ class DivineVerses {
 }
 
 window.VerseSystem = new DivineVerses();
+
+// free.bible chapter links (1.8.0, render-only, no fetch, offline-safe).
+// "John 3:16" -> https://free.bible/bible/web/john/3
+// "Psalm 23:1" -> https://free.bible/bible/web/psalms/23
+// "1 Corinthians 12:12" -> https://free.bible/bible/web/1-corinthians/12
+(function () {
+    var SINGLE_CHAPTER = { 'jude': 1, 'obadiah': 1, 'philemon': 1, '2 john': 1, '3 john': 1 };
+    function slugBook(book) {
+        try {
+            var b = String(book || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (b === 'psalm' || b === 'psalms') return 'psalms';
+            return b.replace(/\s+/g, '-');
+        } catch (e) { return ''; }
+    }
+    function freeBibleChapterUrl(ref) {
+        try {
+            if (typeof ref !== 'string' || !ref.trim()) return null;
+            var t = ref.trim().replace(/\s+/g, ' ');
+            var colon = t.lastIndexOf(':');
+            var book = '';
+            var chapter = 0;
+            if (colon !== -1) {
+                var before = t.slice(0, colon).trim();
+                var m = before.match(/^(.*?)\s+(\d+)$/);
+                if (!m) return null;
+                book = m[1];
+                chapter = parseInt(m[2], 10);
+            } else {
+                var m2 = t.match(/^(.*?)\s+(\d+)(?:\s*[-–]\s*\d+)?$/);
+                if (!m2) return null;
+                book = m2[1];
+                var n = parseInt(m2[2], 10);
+                var low = String(book).trim().toLowerCase();
+                if (SINGLE_CHAPTER[low]) chapter = 1;
+                else chapter = n;
+            }
+            if (!book || !isFinite(chapter) || chapter < 1) return null;
+            var slug = slugBook(book);
+            if (!slug) return null;
+            return 'https://free.bible/bible/web/' + slug + '/' + chapter;
+        } catch (e) { return null; }
+    }
+    try { window.freeBibleChapterUrl = freeBibleChapterUrl; } catch (e) {}
+})();

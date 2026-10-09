@@ -3,6 +3,16 @@
 // curated base list. Fetches the (public-domain) WEB text from the getbible API v2
 // (https://api.getbible.net/), caching per book+chapter under scripts/.cache/web/.
 //
+// CANONICAL SOURCE POLICY (verified 2026-10-06): getbible v2 is canonical for
+// this project. Spot-checked 10 refs against LIVE getbible — all match byte for
+// byte, including getbible's "Yahweh" Tetragrammaton rendering (intentional WEB
+// tradition; do NOT "normalize" to LORD) and its "one and only Son" (John 3:16)
+// revision. free.bible serves a DIFFERENT WEB snapshot ("only born Son",
+// "The LORD", etc.) — those diffs are edition differences, NOT corruption.
+// Never bulk-"correct" verses.json toward free.bible. Genuine upstream typos
+// (e.g. Matthew 28:19 "Go,and") are fixed in scripts/.cache/web/ (owned
+// snapshot) + content/verses.json together, with a CHANGELOG note.
+//
 // Run: node scripts/fetch-verses.mjs
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';

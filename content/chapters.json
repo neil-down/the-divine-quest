@@ -32,7 +32,7 @@
             },
             {
               "text": "The Path of Service",
-              "description": "Walk through the green portal of serving others in Christ's love.",
+              "description": "Walk through the green portal to bear the fruit of serving others in Christ's love (Eph 2:10 — created FOR good works, never BY them).",
               "effects": { "faith": 10, "wisdom": 5, "compassion": 15 },
               "next": 3,
               "special": "portal_green",
@@ -126,7 +126,7 @@
       "verse": "Romans 10:14",
       "scenes": [
         {
-          "text": "You arrive at a village where the need for the Gospel is great, yet so is the hope found in Christ. The people here face spiritual darkness, but they also possess the capacity for faith in God's grace. Their prayers rise like incense to the throne of grace.",
+          "text": "You arrive at a village where the need for the Gospel is great, yet so is the hope found in Christ. The people here face spiritual darkness, yet they bear God's image and can hear His call — and faith itself, when it comes, is His gift (Eph 2:8). Their cries rise toward the throne of grace, where Christ alone mediates (1 Tim 2:5).",
           "setting": "Dusty streets and open doorways; children pause in their play to watch the stranger arrive.",
           "choices": [
             {

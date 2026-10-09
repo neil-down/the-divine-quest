@@ -40,6 +40,9 @@ jobs:
       - name: Build (skip content fetch; uses committed content)
         run: npm run build:skipcontent
 
+      - name: Content lint (verifies committed canon against provenance checksums)
+        run: node scripts/lint-content.mjs
+
       - name: jsdom smoke suite
         run: npm run smoke
 
@@ -63,10 +66,13 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Build
-        run: npm run build
+      # Build from the committed, checksum-verified canon. `npm run build` would
+      # re-fetch verses from getbible and silently replace content/verses.json,
+      # which the provenance lint then (correctly) flags as drift.
+      - name: Build (committed content, no network fetch)
+        run: npm run build:skipcontent
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

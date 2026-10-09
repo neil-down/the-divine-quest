@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "canonical": {
+    "translation": "WEB",
+    "provider": "getbible.info",
+    "apiVersion": "v2",
+    "note": "Canonical WEB text. free.bible serves a different WEB snapshot and is used only for offline chapter context; do not bulk-normalize the two."
+  },
+  "secondary": [
+    {
+      "provider": "free.bible",
+      "translation": "WEB",
+      "license": "public domain",
+      "note": "Offline chapter JSON under assets/bible/. Different snapshot from getbible; never merged into the canonical set."
+    }
+  ],
+  "files": {
+    "content/verses.json": {
+      "sha256": "e3a1f2bed2518193cf14eb86c9cdc222eadf77a2d33b807626935f9637e919b8",
+      "bytes": 12150
+    },
+    "assets/bible/john-3.json": {
+      "sha256": "c2e649aa25c18208048ed44bc881ba0aa87d66a2cfbe137814667d350cb5d670",
+      "bytes": 4551
+    }
+  },
+  "knownTypos": {
+    "matthew 28:19": "Fixed 2025-09: cached copy read 'only in the nameof' — an OCR-era transcription error, not the WEB text. The canonical getbible string is authoritative."
+  },
+  "updated": "2026-10-09"
+}

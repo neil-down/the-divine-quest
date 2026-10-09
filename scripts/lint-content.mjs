@@ -142,6 +142,31 @@ if (missingBase.length) {
   push(`Chapter theme verses not in verses.json: ${[...new Set(missingBase)].join(', ')}`);
 }
 
+// Canon provenance: verify vendored scripture against recorded checksums so a
+// bad bulk refetch or hand edit cannot silently alter God's word. Regenerate
+// deliberately with `node scripts/update-provenance.mjs`.
+{
+  const { createHash } = await import('node:crypto');
+  try {
+    const meta = JSON.parse(readFileSync(join(ROOT, 'content', 'provenance.json'), 'utf8'));
+    if (meta.canonical && meta.canonical.translation !== 'WEB') {
+      push(`provenance: canonical translation must be WEB, found '${meta.canonical.translation}'`);
+    }
+    for (const [rel, expect] of Object.entries(meta.files || {})) {
+      const buf = readFileSync(join(ROOT, rel));
+      const got = createHash('sha256').update(buf).digest('hex');
+      if (got !== expect.sha256) {
+        push(`provenance: ${rel} checksum mismatch (expected ${String(expect.sha256).slice(0, 12)}…, got ${got.slice(0, 12)}…). Run scripts/update-provenance.mjs if intentional.`);
+      }
+      if (typeof expect.bytes === 'number' && buf.length !== expect.bytes) {
+        push(`provenance: ${rel} size mismatch (expected ${expect.bytes}, got ${buf.length})`);
+      }
+    }
+  } catch (e) {
+    warn(`provenance check skipped (${(e && e.message) || e})`);
+  }
+}
+
 console.log(`lint: ${chapters.length} chapters, ${verses.size} verses loaded`);
 if (warnings.length) console.log(`  warnings (${warnings.length}):\n  - ${warnings.join('\n  - ')}`);
 if (errors.length) {

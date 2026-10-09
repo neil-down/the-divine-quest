@@ -1,11 +1,16 @@
-/* The Divine Quest — production service worker.
+/* The Divine Quest — production service worker (v5 real-assets).
  *
  * The built site (dist/) is deployed to the site root, so precache URLs are
  * root-relative. Every entry is added individually with a catch so a missing
  * optional file (e.g. in dev, where the un-bundled sources are served) never
  * fails the whole install.
+ *
+ * Vendored (offline): Kenney/OpenGameArt CC0 SFX (8 OGG), Edge-TTS voice
+ * MP3 (free, no key, build-time), free.bible WEB chapters (8 JSON, PD),
+ * Kenney art sprites + UI icons (CC0).
+ * esbuild copies assets/ -> dist/assets/ so these URLs resolve in prod.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `divine-quest-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 
@@ -16,9 +21,40 @@ const PRECACHE_URLS = [
   './manifest.webmanifest',
   './bundle.js',
   './styles.css',
+  './ascension.css',
   './assets/vendor/tailwind.min.css',
   './assets/vendor/fontawesome/css/all.min.css',
-  './assets/vendor/fonts/fonts.css'
+  './assets/vendor/fonts/fonts.css',
+  './assets/vendor/audio/click.ogg',
+  './assets/vendor/audio/pickup.ogg',
+  './assets/vendor/audio/codex.ogg',
+  './assets/vendor/audio/swing.ogg',
+  './assets/vendor/audio/hit.ogg',
+  './assets/vendor/audio/quest.ogg',
+  './assets/vendor/audio/portal.ogg',
+  './assets/vendor/audio/wrong.ogg',
+  './assets/vendor/voice/crossroads.mp3',
+  './assets/bible/genesis-1.json',
+  './assets/bible/exodus-14.json',
+  './assets/bible/psalms-23.json',
+  './assets/bible/john-1.json',
+  './assets/bible/john-3.json',
+  './assets/bible/romans-1.json',
+  './assets/bible/ephesians-2.json',
+  './assets/bible/hebrews-11.json',
+  './assets/vendor/art/glow.png',
+  './assets/vendor/art/slash.png',
+  './assets/vendor/art/star.png',
+  './assets/vendor/icons/trophy.png',
+  './assets/vendor/icons/star.png',
+  './assets/vendor/icons/music-on.png',
+  './assets/vendor/icons/music-off.png',
+  './assets/vendor/icons/audio-on.png',
+  './assets/vendor/icons/audio-off.png',
+  './assets/vendor/icons/gear.png',
+  './assets/vendor/icons/check.png',
+  './assets/vendor/icons/map.png',
+  './assets/vendor/icons/close.png'
 ];
 
 self.addEventListener('install', function (event) {

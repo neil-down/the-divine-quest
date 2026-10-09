@@ -19,7 +19,8 @@ class Settings {
       volume: 0.35,
       textSpeed: 'normal',
       reducedMotion: false,
-      mute: false
+      mute: false,
+      voice: false
     };
 
     this.settings = this._load();
@@ -116,6 +117,45 @@ class Settings {
     this._syncAudio();
   }
 
+  // Free voice narration (1.7.0): opt-in, persisted under tdq_voice,
+  // reduced-motion independent. Delegates to window.divineVoice.
+  isVoiceEnabled() {
+    try {
+      if (window.divineVoice && typeof window.divineVoice.enabled === 'boolean') {
+        return !!window.divineVoice.enabled;
+      }
+    } catch (e) {}
+    try {
+      return localStorage.getItem('tdq_voice') === '1';
+    } catch (e) { return !!this.settings.voice; }
+  }
+
+  setVoice(enabled) {
+    const on = !!enabled;
+    this.settings.voice = on;
+    this._save();
+    try {
+      if (window.divineVoice && typeof window.divineVoice.setEnabled === 'function') {
+        window.divineVoice.setEnabled(on);
+      } else {
+        try { localStorage.setItem('tdq_voice', on ? '1' : '0'); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  _syncVoiceUI() {
+    try {
+      if (!this.panel) return;
+      const btn = this.panel.querySelector('#settings-voice');
+      if (!btn) return;
+      const on = this.isVoiceEnabled();
+      btn.setAttribute('aria-checked', String(on));
+      const dot = btn.querySelector('span');
+      if (dot) dot.style.transform = on ? 'translateX(1.5rem)' : 'translateX(0.25rem)';
+      btn.style.background = on ? '#4b5563' : '#374151';
+    } catch (e) {}
+  }
+
   /* ------------------------------------------------------------------ UI injection */
   injectUI() {
     if (this.button && this.panel) return; // already injected
@@ -128,7 +168,7 @@ class Settings {
     Object.assign(this.button.style, {
       position: 'fixed',
       bottom: '16px',
-      right: '272px',
+      right: '336px',
       zIndex: '9999',
       background: 'rgba(0,0,0,0.55)',
       color: '#fff',
@@ -195,6 +235,20 @@ class Settings {
               <button id="settings-mute" role="switch" aria-checked="${this.settings.mute}" class="relative inline-flex h-6 w-11 items-center rounded-full border border-gray-600 bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-500">
                 <span class="inline-block h-4 w-4 rounded-full bg-white transform transition-transform ${this.settings.mute ? 'translate-x-6' : 'translate-x-1'}"></span>
               </button>
+            </div>
+
+            <!-- Voice Narration (free, offline-safe Web Speech API, V key) -->
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-gray-300">Voice Narration</label>
+              <button id="settings-voice" role="switch" aria-checked="${this.isVoiceEnabled()}" class="relative inline-flex h-6 w-11 items-center rounded-full border border-gray-600 bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                <span class="inline-block h-4 w-4 rounded-full bg-white transform transition-transform ${this.isVoiceEnabled() ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </button>
+            </div>
+
+            <!-- Neural voice (1.8.0, opt-in online only, never auto-loads) -->
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-sm font-semibold text-gray-300">Neural voice (online)</label>
+              <button id="settings-voice-neural" type="button" class="px-3 py-2 rounded border border-gray-600 bg-gray-800 text-gray-100 text-xs font-semibold hover:border-yellow-400">Try neural voice (online)</button>
             </div>
 
             <!-- Slot indicator -->
@@ -286,6 +340,32 @@ class Settings {
         mute.style.background = next ? '#4b5563' : '#374151';
       });
     }
+
+    const voice = this.panel.querySelector('#settings-voice');
+    if (voice) {
+      voice.addEventListener('click', () => {
+        const next = !this.isVoiceEnabled();
+        this.setVoice(next);
+        voice.setAttribute('aria-checked', String(next));
+        const dot = voice.querySelector('span');
+        if (dot) dot.style.transform = next ? 'translateX(1.5rem)' : 'translateX(0.25rem)';
+        voice.style.background = next ? '#4b5563' : '#374151';
+      });
+    }
+
+    // Neural voice (1.8.0): explicit opt-in only, never auto-loads.
+    // Guarded, no console.error; falls back to speechSynthesis + toast.
+    const neural = this.panel.querySelector('#settings-voice-neural');
+    if (neural) {
+      neural.addEventListener('click', () => {
+        try {
+          const v = window.Voice || window.divineVoice;
+          if (v && typeof v.tryNeural === 'function') {
+            try { v.tryNeural(); } catch (e) {}
+          }
+        } catch (e) {}
+      });
+    }
   }
 
   _refreshLanguageUI() {
@@ -339,6 +419,7 @@ class Settings {
       if (dot) dot.style.transform = this.settings.mute ? 'translateX(1.5rem)' : 'translateX(0.25rem)';
       mute.style.background = this.settings.mute ? '#4b5563' : '#374151';
     }
+    this._syncVoiceUI();
   }
 
   closePanel() {

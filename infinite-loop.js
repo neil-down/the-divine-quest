@@ -197,6 +197,13 @@ class InfiniteLoop {
     }
     
     addMetaAbilities() {
+        // Debug/cheat panel: hidden unless explicitly enabled (?debug=1 or
+        // localStorage tdq_debug=1). It used to sit on every player's screen.
+        let dbg = false;
+        try {
+            dbg = /[?&]debug=1/.test(window.location.search || '') || localStorage.getItem('tdq_debug') === '1';
+        } catch (e) {}
+        if (!dbg) return;
         // Add meta control panel
         const panel = document.createElement('div');
         panel.className = 'fixed top-20 left-4 bg-purple-900 bg-opacity-90 rounded-lg p-4 text-white z-40';

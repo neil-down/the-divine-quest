@@ -104,7 +104,9 @@ window.PilgrimJournal = (function () {
         if (document.querySelector('#' + BTN_ID)) return;
         const btn = document.createElement('button');
         btn.id = BTN_ID;
-        btn.className = 'fixed bottom-20 right-4 z-40 bg-gradient-to-r from-amber-600 to-amber-700 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-yellow-500 border-opacity-40 hover:scale-105 transition-transform';
+        btn.className = 'fixed bottom-4 right-4 z-40 bg-gradient-to-r from-amber-600 to-amber-700 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-yellow-500 border-opacity-40 hover:scale-105 transition-transform';
+        // Bottom-right single row contract: [journal][gear][ambient][mute][devotions].
+        btn.style.right = '454px';
         btn.innerHTML = '📕 <span class="hidden sm:inline">Journal</span>';
         btn.addEventListener('click', () => {
             if (document.getElementById('journal-modal')) close();

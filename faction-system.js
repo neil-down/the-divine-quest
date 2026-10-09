@@ -116,6 +116,9 @@ class FactionSystem {
         this.panel.className =
             'fixed bottom-4 left-4 bg-black bg-opacity-75 backdrop-filter backdrop-blur-lg border border-yellow-500 border-opacity-30 rounded-xl p-4 z-40 text-white shadow-lg';
         this.panel.style.maxWidth = '280px';
+        // Collapsible (default collapsed): the open panel swallowed the whole
+        // bottom-left cluster. Slim header shows standing at a glance.
+        this._collapsed = true;
         document.body.appendChild(this.panel);
     }
 
@@ -143,10 +146,28 @@ class FactionSystem {
         }).join('');
 
         this.panel.innerHTML = `
-            <h4 class="cinzel text-sm font-bold text-yellow-400 mb-2">Faction Standing</h4>
+            <button id="faction-collapse" aria-label="Toggle faction panel" aria-expanded="${this._collapsed ? 'false' : 'true'}" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;cursor:pointer;">
+                <h4 class="cinzel text-sm font-bold text-yellow-400 mb-0">Faction Standing</h4>
+                <span class="text-xs text-gray-400" id="faction-state">${this._collapsed ? '＋' : '－'}</span>
+            </button>
+            <div id="faction-body" style="display:${this._collapsed ? 'none' : ''};">
             ${entries}
             <p class="text-[10px] text-gray-400 mt-2 italic">Your choices shift the hearts of factions...</p>
+            </div>
         `;
+        try {
+            const tgl = this.panel.querySelector('#faction-collapse');
+            if (tgl) tgl.addEventListener('click', () => {
+                try {
+                    this._collapsed = !this._collapsed;
+                    const body = this.panel.querySelector('#faction-body');
+                    if (body) body.style.display = this._collapsed ? 'none' : '';
+                    const st = this.panel.querySelector('#faction-state');
+                    if (st) st.textContent = this._collapsed ? '＋' : '－';
+                    tgl.setAttribute('aria-expanded', this._collapsed ? 'false' : 'true');
+                } catch (e) {}
+            });
+        } catch (e) {}
     }
 }
 

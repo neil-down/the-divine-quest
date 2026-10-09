@@ -610,8 +610,8 @@
     btn.title = I18N.t('language');
     btn.setAttribute('aria-label', I18N.t('language'));
     btn.style.position = 'fixed';
-    btn.style.bottom = '12px';
-    btn.style.left = '12px';
+    btn.style.bottom = '68px';
+    btn.style.left = '200px';
     btn.style.zIndex = '9999';
     btn.style.background = 'rgba(0,0,0,0.6)';
     btn.style.color = '#fff';

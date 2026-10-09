@@ -17,7 +17,7 @@ class StudyGuide {
                     "How do the three portals (Faith, Scripture, Service) represent different yet complementary aspects of the Christian life?",
                     "Why might God allow multiple valid paths that all lead to deeper relationship with Him?"
                 ],
-                commentary: "The opening of the game places the player at a crossroads—a biblical motif rich with meaning. Joshua's 'choose ye this day' (Joshua 24:15) echoes here. Grace is not merely a moment of decision but an ongoing posture. The three paths reflect the biblical call to trust in Christ's work (faith), know Him through His Word (scripture), and love others (service). None is superior; together they form a holistic walk. Reformed theology reminds us that even our ability to choose is itself a gift of prevenient grace, inviting humility rather than boasting.",
+                commentary: "The opening of the game places the player at a crossroads—a biblical motif rich with meaning. Joshua's 'choose ye this day' (Joshua 24:15) echoes here. Grace is not merely a moment of decision but an ongoing posture. The three portals are not three religions among many, nor three ways to earn favor: they picture three graces of the one Christian life in Christ — trusting His finished work (faith), knowing Him through His Word (Scripture), and bearing fruit in love toward neighbors (service, Eph 2:10). As Paul at Athens taught (Acts 17), every tradition and every choice is tested by Scripture, and Christ alone mediates between God and men (1 Tim 2:5). Reformed theology reminds us that even our ability to choose is itself a gift of sovereign, effectual grace, inviting humility rather than boasting.",
                 scripture: { reference: "Ephesians 2:8-10", text: "For by grace you have been saved through faith. And this is not your own doing; it is the gift of God, not a result of works, so that no one may boast. For we are his workmanship, created in Christ Jesus for good works, which God prepared beforehand, that we should walk in them." }
             },
             1: {
@@ -47,7 +47,7 @@ class StudyGuide {
                     "What does it mean that a village can possess 'the capacity for faith in God's grace' even in spiritual darkness?",
                     "How should sound doctrine shape the way believers engage in missions and charity?"
                 ],
-                commentary: "The mission field bridges personal piety and public witness. James 2:17 warns that faith without works is dead, while Romans 10:14 insists that faith comes by hearing the Word. The game's three paths—preaching, teaching, serving—mirror the holistic nature of Christ's own ministry: He proclaimed the Kingdom, taught the crowds, and fed the hungry. The 'capacity for faith' reminds us of common grace: even in darkness, people bear God's image and can respond to the light. Sound doctrine guards against empty activism and shallow proclamation alike, ensuring that love and truth are never separated.",
+                commentary: "The mission field bridges personal piety and public witness. James 2:17 warns that faith without works is dead, while Romans 10:14 insists that faith comes by hearing the Word. The game's three responses — preaching, teaching, serving — mirror the holistic fruit of Christ's own ministry: He proclaimed the Kingdom, taught the crowds, and fed the hungry. That villagers bear God's image means they can be addressed and called; yet faith itself, when it comes, is God's gift (Eph 2:8), received through Christ the alone mediator (1 Tim 2:5). Good works here are fruit, never root (Eph 2:10). Sound doctrine guards against empty activism and shallow proclamation alike, ensuring that love and truth are never separated.",
                 scripture: { reference: "Matthew 28:18-20", text: "And Jesus came and said to them, 'All authority in heaven and on earth has been given to me. Go therefore and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, teaching them to observe all that I have commanded you. And behold, I am with you always, to the end of the age.'" }
             },
             4: {
@@ -57,7 +57,7 @@ class StudyGuide {
                     "How do all previous choices in the game culminate in this moment of worship?",
                     "What does Reformed theology mean when it says the chief end of man is to glorify God and enjoy Him forever?"
                 ],
-                commentary: "The summit of the mountain is the traditional locus of divine revelation—Moses on Sinai, the Transfiguration. Here, knowing God is not an intellectual achievement but a relational reality: 'it is someone you know in Christ Jesus.' The Westminster Shorter Catechism captures this: man's chief end is to glorify God and enjoy Him forever. The previous chapters were preparation; worship is the destination. Yet even worship is grace-enabled. As Augustine prayed, 'You have made us for yourself, and our heart is restless until it rests in you.' The game's stat boost of 25 across the board reflects the completeness of this consummation.",
+                commentary: "The summit of the mountain is the traditional locus of divine revelation—Moses on Sinai, the Transfiguration. Here, knowing God is not an intellectual achievement but a relational reality: 'it is someone you know in Christ Jesus.' The Westminster Shorter Catechism captures this: man's chief end is to glorify God and enjoy Him forever. The previous chapters were preparation; worship is the destination. Yet even worship is grace-enabled and grace-received, never wages paid toward eternity. As Augustine prayed, 'You have made us for yourself, and our heart is restless until it rests in you.' Growth pictured along the way is fruit to receive with thanks (Eph 2:10), and Christ alone mediates every approach (1 Tim 2:5).",
                 scripture: { reference: " Revelation 21:3-4", text: "And I heard a loud voice from the throne saying, 'Behold, the dwelling place of God is with man. He will dwell with them, and they will be his people, and God himself will be with them as their God. He will wipe away every tear from their eyes, and death shall be no more, neither shall there be mourning, nor crying, nor pain anymore, for the former things have passed away.'" }
             },
             5: {
@@ -389,8 +389,102 @@ class StudyGuide {
                 ],
                 commentary: window.I18N.t("The two-kingdoms doctrine, recovered by Luther and refined in Reformed political theology, teaches that God governs the world through two distinct but overlapping spheres: the spiritual kingdom, exercised by the Word and Spirit through the church, and the civil kingdom, exercised by magistrates through law and sword. Both are ordained by God, yet they have different means, ends, and limits. The church's weapons are spiritual, not coercive; the state's mandate is to preserve outward order, justice, and the common good, not to save souls. This distinction protects the conscience: Christ is Lord of both kingdoms, but He rules the church by grace and the state by common grace. It prevents the church from becoming a political machine and the state from claiming religious authority. Reformed believers therefore engage culture, politics, and vocation with diligence and gratitude, recognizing that all legitimate authority is delegated, and that the civil magistrate remains under the King of kings. The Two Kingdoms view is not withdrawal from the world but a clear-eyed pursuit of faithful presence in every God-ordained sphere."),
                 scripture: { reference: "Romans 13:1", text: "Let every person be subject to the governing authorities. For there is no authority except from God, and those that exist have been instituted by God." }
+            },
+            // Appendix — vendored public-domain creeds (1.7.0, append-only).
+            // Keys 100-103 so existing 16-25/26-33 probes stay intact.
+            100: {
+                title: "The Apostles' Creed",
+                questions: [
+                    "How does the Apostles' Creed summarize the whole gospel in one baptismal confession?",
+                    "Why does the creed name Pontius Pilate — what does history add to faith?",
+                    "What comfort is there in confessing 'the communion of saints' and 'the forgiveness of sins' together?"
+                ],
+                commentary: "The Apostles' Creed is the church's oldest baptismal summary — Father, Son, and Holy Spirit; Christ's birth, suffering, death, resurrection, ascension, and return; then Spirit, church, forgiveness, resurrection, and life. Public domain. Full text vendored in content/creeds.json (apostles).",
+                scripture: { reference: "1 Corinthians 15:3-4", text: "Christ died for our sins according to the Scriptures, was buried, and was raised on the third day." },
+                creedId: "apostles"
+            },
+            101: {
+                title: "The Nicene Creed (325/381, concise)",
+                questions: [
+                    "Why did Nicaea insist Christ is 'very God of very God' rather than a high creature?",
+                    "How does 'for us men and for our salvation' keep doctrine pastoral, not merely speculative?",
+                    "What does confessing one baptism and one catholic Church imply for Christian unity?"
+                ],
+                commentary: "Nicaea (325) and Constantinople (381) defended the full deity of the Son and Spirit: begotten, not made, one substance with the Father. Public domain. Full text vendored in content/creeds.json (nicene).",
+                scripture: { reference: "John 1:1-3", text: "In the beginning was the Word, and the Word was with God, and the Word was God. All things were made through him." },
+                creedId: "nicene"
+            },
+            102: {
+                title: "The Chalcedonian Definition (Excerpt, 451)",
+                questions: [
+                    "What do the four Chalcedonian adverbs (without confusion, change, division, separation) each rule out?",
+                    "Why must Christ be fully God and fully man to mediate between God and men?",
+                    "How does 'one Person in two natures' shape worship of Christ today?"
+                ],
+                commentary: "Chalcedon (451): one Person in two natures — truly God, truly man, without confusion, change, division, or separation. Public domain excerpt. Full text vendored in content/creeds.json (chalcedon).",
+                scripture: { reference: "John 1:14", text: "The Word became flesh, and dwelt among us, and we saw his glory." },
+                creedId: "chalcedon"
+            },
+            103: {
+                title: "Westminster Shorter Catechism Q1",
+                questions: [
+                    "How do 'glorify' and 'enjoy' belong together rather than competing?",
+                    "What changes when every thought, word, and deed aims at God's glory?",
+                    "How does Q1 answer the quest's closing — glory, heritage, perseverance — in one sentence?"
+                ],
+                commentary: "Q. What is the chief end of man? A. Man's chief end is to glorify God, and to enjoy him for ever. (1647, public domain.) Vendored in content/creeds.json (westminsterQ1).",
+                scripture: { reference: "Romans 11:36", text: "For of him, and through him, and to him, are all things. To him be the glory for ever. Amen." },
+                creedId: "westminsterQ1"
+            },
+            // Word studies (outside the box, public domain glosses, append-only).
+            // Built from window.TDQ_WORDS (words-data.js, bundled before this
+            // file); static entries below so the guide works even if the data
+            // file is missing. Keys 104/105 never collide with chapters/creeds.
+            104: {
+                title: "Words of Life — New Testament Greek",
+                questions: [
+                    "How does logos as a Person (not a sound) change the way you hear 'the Word'?",
+                    "What does agape cost in John 3:16 — and what does that say about grace?",
+                    "Where do you live as wage-earner instead of gift-receiver (charis)?"
+                ],
+                commentary: "Four Greek words behind the Quest: logos (Word), agape (self-giving love), charis (grace-gift), pistis (trust), eirene (peace). Public-domain glosses; full list vendored in words-data.js.",
+                scripture: { reference: "John 1:1", text: "In the beginning was the Word, and the Word was with God, and the Word was God." },
+                words: "NT"
+            },
+            105: {
+                title: "Words of Old — Hebrew Scriptures",
+                questions: [
+                    "What darkness in your life needs to hear 'let there be light' ('or)?",
+                    "Where are you striving where Exodus says to stand still (yeshuah)?",
+                    "Who is pursuing whom in Psalm 23 — you chasing God, or hesed chasing you?"
+                ],
+                commentary: "Three Hebrew words behind the journey: 'or (light), yeshuah (deliverance), hesed (steadfast love). Public-domain glosses; full list vendored in words-data.js.",
+                scripture: { reference: "Psalm 23:6", text: "Surely goodness and mercy shall follow me all the days of my life, and I will dwell in the house of the LORD forever." },
+                words: "OT"
             }
         };
+
+        // Overlay vendored creed texts when the content pack is present
+        // (dev + bundle both expose window.__TDQ_CONTENT.packs.creeds).
+        try {
+            var packs = (window.__TDQ_CONTENT && window.__TDQ_CONTENT.packs) || {};
+            var creeds = packs.creeds || null;
+            if (creeds) {
+                var map = { apostles: 100, nicene: 101, chalcedon: 102, westminsterQ1: 103 };
+                Object.keys(map).forEach(function (id) {
+                    try {
+                        var src = creeds[id];
+                        var key = map[id];
+                        if (src && src.text && this.content[key]) {
+                            this.content[key]._fullText = src.text;
+                            if (src.title) this.content[key].title = src.title;
+                            if (src.source) this.content[key]._source = src.source;
+                            if (src.license) this.content[key]._license = src.license;
+                        }
+                    } catch (e) {}
+                }, this);
+            }
+        } catch (e) {}
 
         this.bindMethods();
         this.init();
@@ -427,7 +521,10 @@ class StudyGuide {
         this.button.setAttribute('type', 'button');
 
         // Base styles + Tailwind classes
-        this.button.className = 'fixed bottom-44 left-4 z-40 bg-indigo-700 hover:bg-indigo-600 text-white font-bold py-3 px-5 rounded-full shadow-lg transition-colors duration-200 text-lg';
+        this.button.className = 'fixed left-4 z-40 bg-indigo-700 hover:bg-indigo-600 text-white font-bold py-3 px-5 rounded-full shadow-lg transition-colors duration-200 text-lg';
+        // Bottom-left cluster contract: study sits above the collapsed faction
+        // header (see ascension.css layout contract + mobile rules).
+        this.button.style.bottom = '68px';
 
         this.button.addEventListener('click', () => {
             if (this.isOpen) {
@@ -484,7 +581,7 @@ class StudyGuide {
 
         const overlay = document.createElement('div');
         overlay.id = 'study-guide-overlay';
-        overlay.className = 'fixed inset-0 z-50 hidden';
+        overlay.className = 'fixed inset-0 z-50 hidden bg-black bg-opacity-60';
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
         overlay.setAttribute('aria-label', 'Study Guide Panel');
@@ -609,6 +706,14 @@ class StudyGuide {
             </li>
         `).join('');
 
+        // free.bible chapter link (1.8.0, render-only, no fetch, offline-safe).
+        let chapterUrl = null;
+        try {
+            const ref = data.scripture && data.scripture.reference;
+            if (typeof window.freeBibleChapterUrl === 'function') chapterUrl = window.freeBibleChapterUrl(ref);
+            else if (window.VerseSystem && typeof window.VerseSystem.chapterUrl === 'function') chapterUrl = window.VerseSystem.chapterUrl(ref);
+        } catch (e) { chapterUrl = null; }
+
         contentArea.innerHTML = `
             <section class="space-y-4">
                 <header class="flex items-center justify-between">
@@ -641,6 +746,45 @@ class StudyGuide {
                         <p class="text-sm leading-relaxed mb-2">"${this.escapeHtml(data.scripture.text)}"</p>
                         <footer class="text-xs text-indigo-300 font-semibold">— ${this.escapeHtml(data.scripture.reference)}</footer>
                     </blockquote>
+                    ${chapterUrl ? `<div class="mt-2 text-xs"><a href="${chapterUrl}" target="_blank" rel="noopener" class="text-indigo-300 underline">Read full chapter →</a></div>` : ''}
+                </section>
+
+                ${data._fullText ? `
+                <section class="bg-amber-950/30 rounded-lg p-4 border border-amber-800/40">
+                    <h4 class="text-xs uppercase tracking-wider text-amber-400 font-semibold mb-2">Creed Text (Public Domain${data._source ? ' — ' + this.escapeHtml(data._source) : ''})</h4>
+                    <p class="text-amber-100/90 text-sm leading-relaxed italic">${this.escapeHtml(data._fullText)}</p>
+                    ${data._license ? `<p class="text-[11px] text-slate-500 mt-2">License: ${this.escapeHtml(data._license)}</p>` : ''}
+                </section>
+                ` : ''}
+
+                ${data.words ? `
+                <section class="bg-emerald-950/30 rounded-lg p-4 border border-emerald-800/40">
+                    <h4 class="text-xs uppercase tracking-wider text-emerald-400 font-semibold mb-2">In the Original Tongue (Public Domain glosses)</h4>
+                    ${(function () {
+                        try {
+                            const all = window.TDQ_WORDS || [];
+                            const list = all.filter((w) => w.testament === data.words);
+                            if (!list.length) return '<p class="text-slate-400 text-sm">Word list unavailable.</p>';
+                            return list.map((w) => `
+                                <div class="mb-3">
+                                    <p class="text-emerald-100 text-sm"><b>${w.script} · ${w.trans}</b> — ${w.gloss} <span class="text-slate-400">(${w.ref})</span></p>
+                                    <p class="text-slate-300 text-sm italic">${w.note}</p>
+                                </div>`).join('');
+                        } catch (e) { return ''; }
+                    })()}
+                </section>
+                ` : ''}
+
+                <section class="rounded-lg p-4 border border-slate-700/60">
+                    <h4 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Appendix — Creeds &amp; Confessions (Public Domain)</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button data-creed="100" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Apostles' Creed</button>
+                        <button data-creed="101" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Nicene Creed</button>
+                        <button data-creed="102" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Chalcedon Excerpt</button>
+                        <button data-creed="103" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Westminster Q1</button>
+                        <button data-creed="104" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Words: NT Greek</button>
+                        <button data-creed="105" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">Words: OT Hebrew</button>
+                    </div>
                 </section>
             </section>
         `;
@@ -651,6 +795,13 @@ class StudyGuide {
         if (prev) prev.addEventListener('click', () => { this.browseIndex = Math.max(0, this.browseIndex - 1); this.renderContent(this.lastChapter); });
         if (next) next.addEventListener('click', () => { this.browseIndex = Math.min(keys.length - 1, this.browseIndex + 1); this.renderContent(this.lastChapter); });
         if (jump) jump.addEventListener('click', () => { this.browseIndex = keys.indexOf(this.lastChapter); if (this.browseIndex < 0) this.browseIndex = 0; this.renderContent(this.lastChapter); });
+        contentArea.querySelectorAll('[data-creed]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const k = Number(btn.getAttribute('data-creed'));
+                const idx = keys.indexOf(k);
+                if (idx >= 0) { this.browseIndex = idx; this.renderContent(this.lastChapter); }
+            });
+        });
     }
 
     escapeHtml(str) {

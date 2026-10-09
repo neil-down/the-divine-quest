@@ -5,11 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1e3c72">
     <meta name="description" content="The Divine Quest — a theological RPG exploring faith, wisdom, and compassion through meaningful choices rooted in Scripture.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1033'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%23c9a227'%3E%E2%9C%9D%3C/text%3E%3C/svg%3E">
+    <meta property="og:title" content="The Divine Quest — A Journey Through Faith and Reason">
+    <meta property="og:description" content="Walk 30 chapters of story, battle shadows, solve verse puzzles, and share your journey card. Soli Deo Gloria.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="The Divine Quest">
+    <meta name="twitter:description" content="A theological RPG in the browser — free, offline-first, no account.">
     <title>The Divine Quest - A Journey Through Faith and Reason</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="assets/vendor/tailwind.min.css">
     <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="ascension.css">
     <style>
         
         body {
@@ -127,6 +136,11 @@
     </style>
 </head>
 <body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
+    <!-- Ascension loading veil (removed by cinematic.js after boot) -->
+    <div id="tdq-loader" aria-hidden="true">
+        <div class="tdq-loader-orb"></div>
+        <div class="tdq-loader-text">The Divine Quest</div>
+    </div>
     <!-- Header -->
     <header class="bg-black bg-opacity-50 backdrop-filter backdrop-blur-lg border-b border-yellow-500 border-opacity-30">
         <div class="container mx-auto px-4 py-4">
@@ -186,6 +200,10 @@
                             </div>
                         </div>
                     </div>
+                    <div class="tdq-panel-row">
+                        <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openJourney()" title="View your journey map">🗺️ Journey</button>
+                        <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openAchievements()" title="View achievements">🏆 Honors</button>
+                    </div>
                 </div>
 
                 <!-- Divine Wisdom Orb -->
@@ -195,7 +213,7 @@
                         <i class="fas fa-lightbulb text-white text-3xl floating"></i>
                     </div>
                     <p id="wisdom-quote" class="text-sm text-gray-700 italic text-center">
-                        "The journey of a thousand miles begins with a single step of faith."
+                        "Your word is a lamp to my feet and a light to my path. (Psalm 119:105)"
                     </p>
                 </div>
 
@@ -248,7 +266,7 @@
             <div class="lg:col-span-2">
                 <div class="theology-card rounded-xl p-8">
                     <div id="story-container" class="mb-8">
-                        <h2 class="cinzel text-2xl font-bold mb-4 text-gray-800">The Beginning of Enlightenment</h2>
+                        <h2 class="cinzel text-2xl font-bold mb-4 text-gray-800">The Crossroads of Grace</h2>
                         <div id="story-text" class="text-gray-700 leading-relaxed mb-6">
                             <p class="mb-4">You stand at the crossroads of eternity, where the veil between the mortal and divine grows thin. The ancient texts speak of a journey—not of distance, but of understanding. Before you lies a path that will test not just your beliefs, but the very nature of faith itself.</p>
                             
@@ -285,7 +303,7 @@
                                 <i class="fas fa-hands-helping text-green-500 mr-3"></i>
                                 <div>
                                     <h4 class="font-semibold text-white">The Path of Service</h4>
-                                    <p class="text-sm text-gray-300">Find the divine through compassion and service to all living beings.</p>
+                                    <p class="text-sm text-gray-300">Bear the fruit of compassion and service in Christ's love (Eph 2:10).</p>
                                 </div>
                             </div>
                         </button>
@@ -329,6 +347,9 @@
 <script src="settings.js"></script>
     <script src="audio.js"></script>
     <script src="faction-system.js"></script>
+    <script src="divine-cosmos.js"></script>
+    <script src="cinematic.js"></script>
+    <script src="battle-ascension.js"></script>
     <script src="pwa.js"></script>
 </body>
 </html>

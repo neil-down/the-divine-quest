@@ -39,7 +39,7 @@ class ProgressionSystem {
             { level: 25, name: "Prophet", description: "Voice of the divine", reward: { skill: "prophecy" } },
             { level: 30, name: "Saint", description: "Living embodiment of virtue", reward: { title: "Saint" } },
             { level: 50, name: "Archangel", description: "Divine messenger and protector", reward: { ability: "divine_wrath" } },
-            { level: 100, name: "Divine Incarnate", description: "One with the ultimate reality", reward: { title: "Divine" } }
+            { level: 100, name: "Soli Deo Gloria", description: "Crowned in grace, to God's glory alone — received, never earned (Eph 2:8)", reward: { title: "Kept by Grace" } }
         ];
     }
     
@@ -63,7 +63,7 @@ class ProgressionSystem {
                     { id: "prophecy", name: "Prophecy", description: "Foresee future events", unlocked: false, cost: 15 },
                     { id: "scholar_insight", name: "Scholar's Insight", description: "Gain +1 wisdom per chapter", unlocked: false, cost: 20, prerequisites: ["insight"], effect: { type: "wisdom_gain", value: 1 } },
                     { id: "scripture_mastery", name: "Scripture Mastery", description: "Puzzles award 20% more experience", unlocked: false, cost: 25, prerequisites: ["prophecy"], effect: { type: "puzzle_exp", value: 0.2 } },
-                    { id: "enlightenment", name: "Enlightenment", description: "Understand all mysteries", unlocked: false, cost: 30 },
+                    { id: "enlightenment", name: "Illumination by the Word", description: "Growing in the knowledge of Christ through Scripture (received with thanks)", unlocked: false, cost: 30 },
                     { id: "evangelism", name: "Evangelism", description: "Choice XP +15% when sharing the gospel", unlocked: false, cost: 25, prerequisites: ["enlightenment"], effect: { type: "choice_exp", value: 0.15 } }
                 ]
             },
@@ -136,8 +136,9 @@ class ProgressionSystem {
         this.updateLevelDisplay();
     }
 
-    // A journey milestone (awarded by the game engine) also pays out the
-    // grace-point meta-currency and registers in the achievements ledger.
+    // A journey milestone (awarded by the game engine) also notes a token of
+    // thanks in the meta-ledger and registers in the achievements ledger.
+    // Mechanics untouched: +1 per milestone, deduped. Never wages for eternity.
     awardMilestone(title) {
         if (title && !this.achievements.includes(title) && !this.achievementsUnlocked.has('mv_' + title)) {
             this.achievements.push(title);
@@ -162,11 +163,11 @@ class ProgressionSystem {
             <div class="bg-black rounded-2xl p-8 max-w-2xl w-full mx-4 border-2 border-yellow-500">
                 <div class="text-center mb-4">
                     <h2 class="text-3xl font-bold text-yellow-400 mb-2">🏆 Achievements</h2>
-                    <div class="text-yellow-300">Grace Points: <span id="grace-points">${this.gracePoints}</span></div>
+                    <div class="text-yellow-300">Tokens of thanks (received, never earned): <span id="grace-points">${this.gracePoints}</span></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 max-h-80 overflow-y-auto">${items}</div>
                 <div class="text-center">
-                    <button onclick="window.progression.showShop()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-bold mr-2">🛒 Grace Shop</button>
+                    <button onclick="window.progression.showShop()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-bold mr-2">🛒 Tokens of Thanks</button>
                     <button onclick="document.getElementById('achievements-overlay').remove()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold">Close</button>
                 </div>
             </div>`;
@@ -188,8 +189,9 @@ class ProgressionSystem {
         overlay.innerHTML = `
             <div class="bg-black rounded-2xl p-8 max-w-2xl w-full mx-4 border-2 border-purple-500">
                 <div class="text-center mb-4">
-                    <h2 class="text-3xl font-bold text-purple-400 mb-2">🛒 Grace Shop</h2>
-                    <div class="text-yellow-300">Grace Points: <span id="shop-grace">${this.gracePoints}</span></div>
+                    <h2 class="text-3xl font-bold text-purple-400 mb-2">🛒 Tokens of Thanks</h2>
+                    <div class="text-xs text-purple-200 italic mb-1">grace received, never earned — tokens of thanks, not wages (Eph 2:8)</div>
+                    <div class="text-yellow-300">Tokens of thanks: <span id="shop-grace">${this.gracePoints}</span></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">${items}</div>
                 <div class="text-center">
@@ -203,7 +205,7 @@ class ProgressionSystem {
         const perk = this.shopPerks.find(p => p.id === perkId);
         if (!perk || this.purchasedPerks.has(perkId)) return;
         if (this.gracePoints < perk.cost) {
-            this.game.showAchievement('Not Enough Grace', `Need ${perk.cost} grace points.`);
+            this.game.showAchievement('Not Yet Given', `Needs ${perk.cost} tokens of thanks — walk further in gratitude (received, not earned).`);
             return;
         }
         this.gracePoints -= perk.cost;
@@ -215,11 +217,20 @@ class ProgressionSystem {
 
     addProgressionUI() {
         const ui = document.createElement('div');
+        ui.id = 'progression-hud';
         ui.className = 'fixed top-20 left-4 bg-black bg-opacity-80 rounded-lg p-4 text-white z-40';
+        // Collapsible (default collapsed): the open card used to cover the
+        // whole sidebar. Slim bar shows Level/XP; click the header to expand.
         ui.innerHTML = `
-            <div class="text-center mb-3">
+            <button id="progression-collapse" aria-label="Toggle progression panel" aria-expanded="false" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;color:inherit;cursor:pointer;padding:0;">
+                <span class="text-sm text-gray-400">Level</span>
+                <span class="text-2xl font-bold text-yellow-400" id="player-level">${this.playerLevel}</span>
+                <span class="text-xs text-gray-400" id="progression-state">＋</span>
+            </button>
+            <div id="progression-body" style="display:none;">
+            <div class="text-center mb-3" style="display:none;" aria-hidden="true">
                 <div class="text-sm text-gray-400">Level</div>
-                <div class="text-2xl font-bold text-yellow-400" id="player-level">${this.playerLevel}</div>
+                <div class="text-2xl font-bold text-yellow-400">x</div>
             </div>
             <div class="mb-3">
                 <div class="text-sm text-gray-400 mb-1">Experience</div>
@@ -237,10 +248,24 @@ class ProgressionSystem {
             <button onclick="window.progression.showAchievementsPanel()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white p-2 rounded text-sm mt-2">
                 🏆 Achievements
             </button>
+            </div>
         `;
         
         document.body.appendChild(ui);
         window.progression = this;
+        try {
+            const tgl = ui.querySelector('#progression-collapse');
+            if (tgl) tgl.addEventListener('click', () => {
+                try {
+                    const body = ui.querySelector('#progression-body');
+                    const open = body && body.style.display !== 'none';
+                    if (body) body.style.display = open ? 'none' : '';
+                    const st = ui.querySelector('#progression-state');
+                    if (st) st.textContent = open ? '＋' : '－';
+                    tgl.setAttribute('aria-expanded', open ? 'false' : 'true');
+                } catch (e) {}
+            });
+        } catch (e) {}
     }
     
     gainExperience(amount) {

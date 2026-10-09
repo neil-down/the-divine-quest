@@ -27,25 +27,25 @@ class SpiritualBattle {
                 damage: 15,
                 mpCost: 5,
                 type: "faith",
-                description: "Call upon divine power to smite evil",
+                description: "Plead Christ's finished victory over evil (as in a parable — pictured, not presumed)",
                 cooldown: 0
             },
             wisdom: {
                 name: "Sacred Wisdom",
                 damage: 20,
-                mpCost: 10,
+                mpCost: 8,
                 type: "wisdom", 
                 description: "Use ancient knowledge to expose weaknesses",
                 cooldown: 0
             },
             compassion: {
                 name: "Compassion Strike",
-                damage: 10,
+                damage: 14,
                 mpCost: 3,
                 type: "compassion",
-                description: "Transform enemy's darkness with light",
+                description: "Picture mercy's triumph in Christ (as in a parable, Jas 2:13)",
                 cooldown: 0,
-                heal: 5
+                heal: 8
             },
             ultimate: {
                 name: "Divine Intervention",
@@ -59,7 +59,9 @@ class SpiritualBattle {
                 name: "Divine Smite",
                 damage: 35,
                 mpCost: 15,
-                type: "holy",
+                // Burst answer to faith-weak foes (premium prayer: 70 vs 30).
+                // Was "holy" — a dead type matching no weakness anywhere.
+                type: "faith",
                 description: "Call down holy fire upon the enemy",
                 cooldown: 1
             },
@@ -129,9 +131,9 @@ class SpiritualBattle {
             },
             {
                 name: "Archdemon of Despair",
-                hp: 200,
-                maxHp: 200,
-                damage: 25,
+                hp: 180,
+                maxHp: 180,
+                damage: 22,
                 defense: 12,
                 type: "despair",
                 description: "The ultimate enemy of hope and faith",
@@ -172,8 +174,8 @@ class SpiritualBattle {
             },
             {
                 name: "Pharisee",
-                hp: 150,
-                maxHp: 150,
+                hp: 120,
+                maxHp: 120,
                 damage: 10,
                 defense: 25,
                 type: "pharisee",
@@ -289,10 +291,26 @@ class SpiritualBattle {
         this.intercessionActive = false;
         this.intercessionTurns = 0;
         this.intercessionHeal = 0;
+        // Fun layer (1.4.0-1.5.0, deterministic): crit hit counter (_funHits,
+        // every 3rd damaging hit crits). Overcharge needs no counter — it is
+        // MP-gated (>=30 at hit start).
+        this._funHits = 0;
+        // Cooldown fix: per-battle remaining-turn counters (the old check read
+        // the static skill config, so every cooldown skill was locked forever).
+        this.cooldowns = {};
+        // Enemy intents (Spire-style perfect information, deterministic): the
+        // foe's pattern is strike/strike/heavy by turn count — telegraphed in
+        // the enemy panel, executed verbatim. No RNG added.
+        this.intentTurn = 0;
+        this.intentKind = 'strike';
         
-        // Select enemy
+        // Select enemy — random encounters never roll bosses (a 200HP
+        // Archdemon from a 15%-per-choice stroll is a death wall, not a duel;
+        // bosses arrive via trials, NG+ stalk, and explicit summons).
         if (enemyType === 'random') {
-            this.currentEnemy = {...this.enemies[Math.floor(Math.random() * Math.min(13, Math.floor(this.game.currentChapter) + 1))]};
+            const pool = this.enemies.filter((e, i) => !e.isBoss && i < Math.min(13, Math.floor(this.game.currentChapter) + 1));
+            const list = pool.length ? pool : this.enemies.slice(0, 1);
+            this.currentEnemy = {...list[Math.floor(Math.random() * list.length)]};
         } else {
             this.currentEnemy = {...this.enemies.find(e => e.type === enemyType)};
         }
@@ -324,6 +342,7 @@ class SpiritualBattle {
                             <div class="w-full bg-gray-700 rounded-full h-4">
                                 <div class="bg-red-500 h-4 rounded-full transition-all duration-300" id="enemy-hp-bar" style="width: ${(this.currentEnemy.hp / this.currentEnemy.maxHp) * 100}%"></div>
                             </div>
+                            <div class="text-sm mt-1">Intent: <span id="enemy-intent"></span></div>
                         </div>
                         <p class="text-xs text-gray-400 italic">${this.currentEnemy.description}</p>
                     </div>
@@ -352,37 +371,45 @@ class SpiritualBattle {
                 
                 <!-- Skills -->
                 <div class="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
-                    <button onclick="window.battle.useSkill('prayer')" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="prayer" onclick="window.battle.useSkill('prayer')" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">🙏 Prayer</div>
                         <div class="text-xs">15 DMG | 5 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('wisdom')" class="bg-yellow-600 hover:bg-yellow-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="wisdom" onclick="window.battle.useSkill('wisdom')" class="bg-yellow-600 hover:bg-yellow-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">📚 Wisdom</div>
-                        <div class="text-xs">20 DMG | 10 MP</div>
+                        <div class="text-xs">20 DMG | 8 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('compassion')" class="bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="compassion" onclick="window.battle.useSkill('compassion')" class="bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">❤️ Compassion</div>
-                        <div class="text-xs">10 DMG + 5 Heal | 3 MP</div>
+                        <div class="text-xs">14 DMG + 8 Heal | 3 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('ultimate')" class="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="ultimate" onclick="window.battle.useSkill('ultimate')" class="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">✨ Ultimate</div>
                         <div class="text-xs">50 DMG | 25 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('smite')" class="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="smite" onclick="window.battle.useSkill('smite')" class="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">🔥 Smite</div>
                         <div class="text-xs">35 DMG | 15 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('sanctuary')" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="sanctuary" onclick="window.battle.useSkill('sanctuary')" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">🛡️ Sanctuary</div>
                         <div class="text-xs">25 Heal | 12 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('intercession')" class="bg-pink-600 hover:bg-pink-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="intercession" onclick="window.battle.useSkill('intercession')" class="bg-pink-600 hover:bg-pink-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">🕊️ Intercession</div>
                         <div class="text-xs">8 HP/turn x3 | 10 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
-                    <button onclick="window.battle.useSkill('sword')" class="bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
+                    <button data-skill="sword" onclick="window.battle.useSkill('sword')" class="bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
                         <div class="font-bold">⚔️ Sword of Spirit</div>
                         <div class="text-xs">30 DMG | 14 MP</div>
+                        <span class="cd-pip"></span>
                     </button>
                 </div>
                 
@@ -402,11 +429,24 @@ class SpiritualBattle {
         
         document.body.appendChild(overlay);
         window.battle = this;
+        try { this.updateCooldownUI(); } catch (e) {}
     }
     
     showBattleIntro() {
+        // Pilgrim's-Progress style allegory (2.5.0): this combat pictures
+        // dependence on Christ's finished victory (Eph 6:12) — never magic words.
         const log = document.getElementById('battle-log');
-        log.innerHTML = `<div class="text-yellow-400 animate-pulse">⚔️ A wild ${this.currentEnemy.name} appears!</div>`;
+        log.innerHTML = `<div class="text-yellow-400 animate-pulse">⚔️ A wild ${this.currentEnemy.name} appears!</div><div class="text-indigo-300 italic">As in a parable — prayer here pictures trust in Christ's finished victory, never a spell that compels Him.</div>`;
+        try { this.renderIntent(); } catch (e) {}
+        // One-time intent tutorial (localStorage flag; log-only, suite-safe).
+        try {
+            let seen = null;
+            try { seen = localStorage.getItem('tdq_saw_intent'); } catch (e) {}
+            if (!seen) {
+                log.innerHTML += `<div class="text-indigo-200 italic">👁️ Watch its intent above its health — when it gathers (💢), strike hard or weather it.</div>`;
+                try { localStorage.setItem('tdq_saw_intent', '1'); } catch (e) {}
+            }
+        } catch (e) {}
         
         setTimeout(() => {
             log.innerHTML += `<div class="text-gray-400">${this.currentEnemy.description}</div>`;
@@ -427,15 +467,30 @@ class SpiritualBattle {
             return;
         }
         
-        // Check cooldown
-        if (skill.cooldown > 0) {
-            log.innerHTML += `<div class="text-red-400">${window.I18N.t("Skill on cooldown for")} ${skill.cooldown} ${window.I18N.t("turns!")}</div>`;
+        // Check cooldown (per-battle remaining turns — the static config
+        // value is the duration, not the state).
+        const cdLeft = (this.cooldowns && this.cooldowns[skillName]) || 0;
+        if (cdLeft > 0) {
+            log.innerHTML += `<div class="text-red-400">${window.I18N.t("Skill on cooldown for")} ${cdLeft} ${window.I18N.t("turns!")}</div>`;
             log.scrollTop = log.scrollHeight;
             return;
         }
         
         // Use skill
+        // Risk/reward overcharge (1.5.0, deterministic, no RNG): if MP>=30 at
+        // hit start and the skill deals damage, burn 8 extra MP for +4 damage.
+        // Opt out by spending down (sanctuary/intercession). No modal — pure
+        // log line so suites stay deterministic. Reduced-motion safe (no FX).
+        const funOvercharge = (this.playerMP >= 30) && ((skill.damage || 0) > 0);
         this.playerMP -= skill.mpCost;
+        if (funOvercharge) {
+            this.playerMP = Math.max(0, this.playerMP - 8);
+        }
+        // Start this skill's cooldown countdown (ticks down each enemy turn).
+        try {
+            if (!this.cooldowns) this.cooldowns = {};
+            if (skill.cooldown > 0) this.cooldowns[skillName] = skill.cooldown;
+        } catch (e) {}
         this.updatePlayerStats();
         
         // Intercession: heal over time
@@ -448,9 +503,55 @@ class SpiritualBattle {
             setTimeout(() => this.enemyTurn(), 1000);
             return;
         }
+
+        // Mercy (1.6.0, deterministic, no RNG, no JSON): a compassion strike
+        // against a foe at death's door (hp<=8 at hit start) spares rather
+        // than slays — set hp 0, flag spared, +5 compassion formation bonus,
+        // then resolve as victory. Weakness x2 + SUPER EFFECTIVE path above
+        // is untouched; smoke prayer-spams so this never fires there.
+        if (skillName === 'compassion' && this.currentEnemy && (Number(this.currentEnemy.hp) || 0) <= 8 && (Number(this.currentEnemy.hp) || 0) > 0) {
+            this.currentEnemy.hp = 0;
+            this._funSpared = true;
+            try { if (this.game && this.game.flags && typeof this.game.flags.add === 'function') this.game.flags.add('spared'); } catch (e) {}
+            log.innerHTML += `<div class="text-emerald-300 font-bold">🤲 Spared — mercy triumphs (Jas 2:13)</div>`;
+            try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
+            if (skill.heal) {
+                this.playerHP = Math.min(100, this.playerHP + skill.heal);
+                log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
+            }
+            try { this.updateEnemyStats(); } catch (e) {}
+            log.scrollTop = log.scrollHeight;
+            // Compassion formation bonus before victory rewards (clamped).
+            try {
+                if (this.game && this.game.playerStats) {
+                    this.game.playerStats.compassion = Math.min(100, Math.max(0, (Number(this.game.playerStats.compassion) || 0) + 5));
+                    this.game.updateStats();
+                }
+            } catch (e) {}
+            try { if (this.game && typeof this.game._funToast === 'function') this.game._funToast('🤲 Spared — mercy triumphs (Jas 2:13)', null); } catch (e) {}
+            this.victory();
+            return;
+        }
         
+        // Heal-only path (sanctuary: damage 0): skip the damage block
+        // entirely so a heal can never chip the enemy via the max(1, ...)
+        // floor. No combo, no victory check — then the enemy answers.
+        if (!skill.damage || skill.damage <= 0) {
+            log.innerHTML += `<div class="text-blue-400">You invoked ${skill.name}!</div>`;
+            if (skill.heal) {
+                this.playerHP = Math.min(100, this.playerHP + skill.heal);
+                log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
+                try { this.updatePlayerStats(); } catch (e) {}
+            }
+            log.scrollTop = log.scrollHeight;
+            setTimeout(() => this.enemyTurn(), 1500);
+            return;
+        }
+
         // Calculate damage
         let damage = skill.damage;
+        // Fun layer (1.4.0-1.5.0): last-stand check at hit start (HP<=25, deterministic, no RNG).
+        const funLastStand = (this.playerHP <= 25) && ((skill.damage || 0) > 0);
         
         // Apply enemy defense (unless piercing)
         const enemyDefense = this.currentEnemy.defense || 0;
@@ -468,6 +569,28 @@ class SpiritualBattle {
         if (this.combo > 0) {
             damage = Math.floor(damage * (1 + (this.combo * 0.1)));
             log.innerHTML += `<div class="text-yellow-400">${window.I18N.t("⚡ Combo x")}${this.combo + 1}${window.I18N.t(" bonus!")}</div>`;
+        }
+
+        // Fun layer (1.4.0-1.5.0): last stand + deterministic crits + overcharge,
+        // applied after weakness x2 + combo scaling (untouched above). No RNG.
+        // Thresholds: last stand +5 at HP<=25 (hit start), crit 1.5x every 3rd
+        // damaging hit per battle (_funHits%3==0), overcharge +4 when MP>=30.
+        if (funOvercharge) {
+            damage += 4;
+            log.innerHTML += `<div class="text-cyan-300 font-bold">⚡ Overcharge +4 (8 MP)</div>`;
+            try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
+        }
+        if (funLastStand) {
+            damage += 5;
+            log.innerHTML += `<div class="text-orange-400 font-bold">⚔️ Last stand +5</div>`;
+        }
+        if ((skill.damage || 0) > 0) {
+            this._funHits = (this._funHits || 0) + 1;
+            if (this._funHits % 3 === 0) {
+                damage = Math.round(damage * 1.5);
+                log.innerHTML += `<div class="text-yellow-300 font-bold">💥 CRIT! Heaven strikes true!</div>`;
+                try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
+            }
         }
         
         // Deceiver evasion
@@ -511,7 +634,17 @@ class SpiritualBattle {
         
         const log = document.getElementById('battle-log');
         if (!log) return;
-        
+
+        // Tick down skill cooldowns one turn (see useSkill — durations are
+        // set there; the old code compared the static config every time).
+        try {
+            if (this.cooldowns) {
+                for (const k of Object.keys(this.cooldowns)) {
+                    if (this.cooldowns[k] > 0) this.cooldowns[k]--;
+                }
+            }
+        } catch (e) {}
+
         // Process Intercession heal over time
         if (this.intercessionActive) {
             this.playerHP = Math.min(100, this.playerHP + this.intercessionHeal);
@@ -525,8 +658,21 @@ class SpiritualBattle {
             log.scrollTop = log.scrollHeight;
         }
         
-        // Enemy attack
+        // Enemy attack — executes the telegraphed intent (strike, or heavy
+        // every 3rd turn at 1.5x). Phase specials below add on top untelegraphed
+        // (documented chaos, phase-locked); the base pattern stays readable.
         let damage = this.currentEnemy.damage;
+        // Blessed Guard (grace-shop perk): reduce battle damage. Guarded;
+        // zero perks in suites means zero behavior change there.
+        try {
+            const red = window.progressionSystem && typeof window.progressionSystem.getPassiveBonus === 'function'
+                ? Number(window.progressionSystem.getPassiveBonus('damage_reduction')) || 0 : 0;
+            if (red > 0) damage = Math.max(1, Math.floor(damage * (1 - red)));
+        } catch (e) {}
+        if (this.intentKind === 'heavy') {
+            damage = Math.round(damage * 1.5);
+            log.innerHTML += `<div class="text-orange-400 font-bold">💢 ${this.currentEnemy.name} gathers itself for a heavy blow! (${damage})</div>`;
+        }
         
         // Player defense debuff
         if (this.playerDefenseDebuff > 0) {
@@ -593,10 +739,14 @@ class SpiritualBattle {
         // Player took a hit
         document.dispatchEvent(new CustomEvent('battleHit'));
         
-        // Reset combo
-        if (damage > 0) {
-            this.combo = 0;
-            log.innerHTML += `<div class="text-gray-400">${window.I18N.t("Combo broken!")}</div>`;
+        // Reset combo — but only heavy blows (15+) break it, so early-game
+        // chains survive chipped hits and the combo system actually exists
+        // (before: every scratch reset it, so the bonus never fired).
+        if (damage >= 15) {
+            if (this.combo > 0) {
+                this.combo = 0;
+                log.innerHTML += `<div class="text-gray-400">${window.I18N.t("Combo broken!")}</div>`;
+            }
         }
         
         this.updatePlayerStats();
@@ -608,16 +758,36 @@ class SpiritualBattle {
             return;
         }
         
-        // Next turn
+        // Next turn — roll the next intent (deterministic strike/strike/heavy
+        // cycle; damage recomputed from current stats so enrages apply).
         this.battleTurn++;
+        this.intentTurn = (this.intentTurn || 0) + 1;
+        this.intentKind = ((this.intentTurn + 1) % 3 === 0) ? 'heavy' : 'strike';
+        try { this.renderIntent(); } catch (e) {}
         const turnEl = document.querySelector('#battle-overlay .text-yellow-400');
         if (turnEl) turnEl.innerHTML = `${window.I18N.t("Turn")} ${this.battleTurn + 1} | ${window.I18N.t("Combo:")} <span id="combo">${this.combo}</span>x`;
         
-        // Regenerate MP
-        this.playerMP = Math.min(50, this.playerMP + 2);
+        // Regenerate MP (3/turn sustains wisdom-weak midgame rotations;
+        // was 2 — sim showed OOM death spirals on 100+HP foes).
+        this.playerMP = Math.min(50, this.playerMP + 3);
         this.updatePlayerStats();
     }
     
+    renderIntent() {
+        // Perfect-information display: kind + current damage. Recomputed from
+        // live stats every render so enrage/summon buffs show immediately.
+        try {
+            const el = document.getElementById('enemy-intent');
+            if (!el || !this.currentEnemy) return;
+            const base = Number(this.currentEnemy.damage) || 0;
+            if (this.intentKind === 'heavy') {
+                el.textContent = `💢 Heavy ~${Math.round(base * 1.5)}`;
+            } else {
+                el.textContent = `⚔️ Strike ~${base}`;
+            }
+        } catch (e) {}
+    }
+
     updateEnemyStats() {
         document.getElementById('enemy-hp').textContent = Math.max(0, this.currentEnemy.hp);
         document.getElementById('enemy-hp-bar').style.width = `${Math.max(0, (this.currentEnemy.hp / this.currentEnemy.maxHp) * 100)}%`;
@@ -635,8 +805,9 @@ class SpiritualBattle {
             }
         }
         
-        // Boss enrage phases
-        if (this.currentEnemy && this.currentEnemy.isBoss) {
+        // Boss enrage phases (Archdemon script — gated to its own type so
+        // future bosses like the Hollow Crown run their own mechanics).
+        if (this.currentEnemy && this.currentEnemy.isBoss && this.currentEnemy.type === 'despair') {
             if (hpPercent < 0.4 && !this.triggeredEnrages.has(4)) {
                 this.triggeredEnrages.add(4);
                 this.currentEnemy.phase2 = true;
@@ -656,6 +827,8 @@ class SpiritualBattle {
                 }
             }
         }
+        // Buffs above changed live damage — refresh the telegraphed intent.
+        try { this.renderIntent(); } catch (e) {}
     }
     
     updatePlayerStats() {
@@ -663,6 +836,30 @@ class SpiritualBattle {
         document.getElementById('player-hp-bar').style.width = `${Math.max(0, this.playerHP)}%`;
         document.getElementById('player-mp').textContent = this.playerMP;
         document.getElementById('player-mp-bar').style.width = `${(this.playerMP / 50) * 100}%`;
+        try { this.updateCooldownUI(); } catch (e) {}
+    }
+
+    updateCooldownUI() {
+        try {
+            const overlay = document.getElementById('battle-overlay');
+            if (!overlay) return;
+            const btns = overlay.querySelectorAll('button[data-skill]');
+            if (!btns || !btns.length) return;
+            btns.forEach((btn) => {
+                const name = btn.getAttribute('data-skill');
+                if (!name) return;
+                const cd = (this.cooldowns && this.cooldowns[name]) || 0;
+                const pip = btn.querySelector('.cd-pip');
+                if (pip) pip.textContent = cd > 0 ? `CD ${cd}` : '';
+                if (cd > 0) btn.classList.add('on-cooldown');
+                else btn.classList.remove('on-cooldown');
+                try {
+                    const cost = this.skills && this.skills[name] ? this.skills[name].mpCost : 0;
+                    if (typeof this.playerMP === 'number' && typeof cost === 'number' && this.playerMP < cost) btn.classList.add('no-mp');
+                    else btn.classList.remove('no-mp');
+                } catch (e) {}
+            });
+        } catch (e) {}
     }
     
     victory() {
@@ -689,10 +886,23 @@ class SpiritualBattle {
         this.game.playerStats.faith += reward.faith;
         this.game.playerStats.wisdom += reward.wisdom;
         this.game.playerStats.compassion += reward.compassion;
+        // Stakes (1.5.0): clamp 0-100 after victory rewards so repeated wins
+        // never inflate bars past 100% (updateStats re-clamps centrally too).
+        try {
+            this.game.playerStats.faith = Math.min(100, Math.max(0, this.game.playerStats.faith));
+            this.game.playerStats.wisdom = Math.min(100, Math.max(0, this.game.playerStats.wisdom));
+            this.game.playerStats.compassion = Math.min(100, Math.max(0, this.game.playerStats.compassion));
+        } catch (e) {}
         this.game.updateStats();
+
+        // Fun layer (1.4.0): victory restores +10 MP (intercession/sanctuary
+        // costs untouched — this only adds comeback tension, never scarcity).
+        this.playerMP = Math.min(50, this.playerMP + 10);
+        try { this.updatePlayerStats(); } catch (e) {}
         
         if (log) {
             log.innerHTML += `<div class="text-yellow-400">${window.I18N.t("Rewards:")} +${reward.faith} ${window.I18N.t("Faith,")} +${reward.wisdom} ${window.I18N.t("Wisdom,")} +${reward.compassion} ${window.I18N.t("Compassion!")}</div>`;
+            log.innerHTML += `<div class="text-blue-300">✨ +10 MP restored — breathe and press onward!</div>`;
             log.scrollTop = log.scrollHeight;
         }
         

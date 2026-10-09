@@ -256,7 +256,9 @@ class EnhancedGameplay {
         // Add prayer/meditation mini-game
         const ritualButton = document.createElement('button');
         ritualButton.id = 'ritual-button';
-        ritualButton.className = 'fixed bottom-32 left-4 bg-purple-600 text-white p-3 rounded-full shadow-lg hover:bg-purple-700 transition-colors z-40';
+        ritualButton.className = 'fixed left-4 bg-purple-600 text-white p-3 rounded-full shadow-lg hover:bg-purple-700 transition-colors z-40';
+        ritualButton.style.bottom = '68px';
+        ritualButton.style.left = '141px';
         ritualButton.innerHTML = '<i class="fas fa-spa text-xl"></i>';
         ritualButton.title = 'Enter Prayer Meditation';
         
@@ -444,6 +446,14 @@ class EnhancedGameplay {
     }
     
     addDivineIntervention() {
+        // Hermetic mode (test seam, documented): ?hermetic=1 or
+        // window.__TDQ_HERMETIC disables ambient blessings so automated runs
+        // are fully deterministic. Default play is untouched (blessings on).
+        try {
+            if (typeof window !== 'undefined' &&
+                (window.__TDQ_HERMETIC ||
+                 (window.location && /[?&]hermetic=1/.test(window.location.search || '')))) return;
+        } catch (e) {}
         // Random divine events
         setInterval(() => {
             if (Math.random() < 0.1) { // 10% chance every 10 seconds
@@ -474,7 +484,10 @@ class EnhancedGameplay {
         const event = events[Math.floor(Math.random() * events.length)];
         
         const notification = document.createElement('div');
-        notification.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 rounded-xl shadow-2xl z-50 max-w-sm text-center';
+        // Non-modal toast (top-right, below battle/puzzle overlays): the old
+        // screen-center modal sat over battle buttons and ate clicks (a known
+        // browser-run flake). Rewards still apply on their own timer.
+        notification.className = 'fixed top-4 right-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 rounded-xl shadow-2xl z-40 max-w-xs text-center';
         notification.innerHTML = `
             <div class="text-3xl mb-3">✨</div>
             <h4 class="font-bold text-lg mb-2">${event.title}</h4>
@@ -485,6 +498,12 @@ class EnhancedGameplay {
         `;
         
         document.body.appendChild(notification);
+        
+        // Auto-dismiss so a random blessing can never trap clicks behind it
+        // (e.g. during puzzle/battle play) — the reward still applies.
+        setTimeout(() => {
+            if (notification.parentNode) notification.remove();
+        }, 15000);
         
         // Apply effects
         setTimeout(() => {

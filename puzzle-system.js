@@ -365,10 +365,14 @@ class DivinePuzzles {
     
     createChoicePuzzle(puzzle) {
         const scenarioBlock = puzzle.scenario ? `<p class="text-lg text-gray-200 mb-6 italic">"${puzzle.scenario}"</p>` : '';
+        // The fragment to identify (creed_match/solas_match carry it as
+        // `verse`). Without it the puzzle shows options with no question.
+        const verseBlock = (!puzzle.scenario && puzzle.verse) ? `<p class="text-xl italic text-yellow-100 bg-black bg-opacity-40 rounded-lg p-4 mb-2">"${puzzle.verse}"</p><p class="text-sm text-gray-300 mb-6">Which source is this from?</p>` : '';
         return `
             <div class="bg-gray-800 rounded-lg p-6">
                 <div class="text-center mb-6">
                     ${scenarioBlock}
+                    ${verseBlock}
                     <div class="space-y-3">
                         ${puzzle.options.map((option, index) => `
                             <button onclick="window.puzzles.submitAnswer(${index})" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">

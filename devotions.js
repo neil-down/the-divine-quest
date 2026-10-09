@@ -69,6 +69,14 @@ window.DevotionCenter = (function () {
             document.body.appendChild(modal);
         }
 
+        // free.bible chapter link (1.8.0, render-only, no fetch, offline-safe).
+        let dailyUrl = null;
+        try {
+            if (daily && daily.ref) {
+                if (typeof window.freeBibleChapterUrl === 'function') dailyUrl = window.freeBibleChapterUrl(daily.ref);
+                else if (window.VerseSystem && typeof window.VerseSystem.chapterUrl === 'function') dailyUrl = window.VerseSystem.chapterUrl(daily.ref);
+            }
+        } catch (e) { dailyUrl = null; }
         const dailyCard = daily
             ? `<div class="bg-black bg-opacity-40 border border-yellow-500 border-opacity-30 rounded-2xl p-6 mb-6">
                 <div class="flex items-center justify-between mb-2">
@@ -79,6 +87,7 @@ window.DevotionCenter = (function () {
                 <p class="text-sm text-indigo-300 font-semibold mb-3">${daily.ref}</p>
                 ${daily.text ? `<p class="italic text-indigo-100 leading-relaxed mb-4">"${daily.text}"</p>` : ''}
                 ${daily.reflection ? `<p class="text-sm text-gray-200 leading-relaxed">${daily.reflection}</p>` : ''}
+                ${dailyUrl ? `<div class="mt-2 text-sm"><a href="${dailyUrl}" target="_blank" rel="noopener" class="text-indigo-300 underline">Read full chapter →</a></div>` : ''}
             </div>`
             : '<div class="text-gray-400 mb-6">No devotionals available yet.</div>';
 

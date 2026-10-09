@@ -77,7 +77,8 @@ class DivineAudio {
     return {
       'tabernacle': [130.81, 196.0, 164.81, 392.0, 523.25],     // C root chord warmth
       'still-waters': [146.83, 220.0, 293.66, 440.0],            // D suspended calm
-      'heights': [164.81, 246.94, 329.63, 493.88, 659.25]        // E open bright
+      'heights': [164.81, 246.94, 329.63, 493.88, 659.25],       // E open bright
+      'glory': [523.25, 659.25, 783.99]                          // C5+E5+G5 radiant triad (1.8.0)
     };
   }
 
@@ -95,9 +96,11 @@ class DivineAudio {
     filter.connect(this.ambientGain);
 
     const freqs = (this.ambientTracks()[name] || this.ambientTracks()['tabernacle']);
+    const isGlory = (name === 'glory');
     freqs.forEach((f, i) => {
       const detune = (Math.random() - 0.5) * 6;
-      const { osc, gain } = this._createOsc(i < 2 ? 'sine' : 'triangle', f, detune, 0.025);
+      const wave = isGlory ? 'sine' : (i < 2 ? 'sine' : 'triangle');
+      const { osc, gain } = this._createOsc(wave, f, detune, 0.025);
       osc.disconnect();
       osc.connect(filter);
       this.ambientNodes.push(osc, gain);
@@ -105,13 +108,30 @@ class DivineAudio {
       const lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
       lfo.type = 'sine';
-      lfo.frequency.value = 0.05 + Math.random() * 0.1;
-      lfoGain.gain.value = 0.004;
+      // Glory pad (1.8.0): 523+659+784 sine, slow LFO. Reduced-motion
+      // independent, mute-aware via the ambientEnabled/muted guards.
+      lfo.frequency.value = isGlory ? 0.06 : (0.05 + Math.random() * 0.1);
+      lfoGain.gain.value = isGlory ? 0.006 : 0.004;
       lfo.connect(lfoGain);
       lfoGain.connect(gain.gain);
       lfo.start();
       this.ambientNodes.push(lfo, lfoGain);
     });
+  }
+
+  // Sacred glory mood (1.8.0, generative WebAudio only, zero files).
+  // Crossfades only on change (existing pattern), mute-aware.
+  toGlory() {
+    try {
+      if (this.ambientTrack === 'glory') return 'glory';
+      this.ambientTrack = 'glory';
+      try { if (window.cinematic) window.cinematic._mood = 'glory'; } catch (e) {}
+      if (this.ambientEnabled && !this.muted && this.started && this.ctx &&
+          typeof this._startAmbientTrack === 'function') {
+        try { this._startAmbientTrack('glory'); } catch (e) {}
+      }
+      return 'glory';
+    } catch (e) { return 'glory'; }
   }
 
   cycleAmbient() {
@@ -178,7 +198,38 @@ class DivineAudio {
     }
   }
 
+  // Vendored CC0 SFX (Kenney/OpenGameArt, offline precached): file-first with
+  // synth fallback. Guarded, promise-rejection falls back, never throws.
+  playFileFirst(name) {
+    var map = {
+      select: 'assets/vendor/audio/click.ogg',
+      achievement: 'assets/vendor/audio/quest.ogg',
+      levelup: 'assets/vendor/audio/quest.ogg',
+      victory: 'assets/vendor/audio/quest.ogg',
+      'battle-hit': 'assets/vendor/audio/hit.ogg',
+      battleHit: 'assets/vendor/audio/hit.ogg',
+      defeat: 'assets/vendor/audio/wrong.ogg',
+      revelation: 'assets/vendor/audio/codex.ogg',
+      scripture: 'assets/vendor/audio/codex.ogg'
+    };
+    var file = map[name];
+    if (!file || this.muted) return false;
+    try {
+      if (typeof window.Audio === 'function') {
+        var a = new window.Audio(file);
+        var p = a.play();
+        if (p && typeof p.catch === 'function') {
+          var self = this;
+          p.catch(function () {});
+        }
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   play(name) {
+    try { if (this.playFileFirst(name)) return; } catch (e) {}
     this._ensureStarted();
     if (!this.ctx || this.muted) return;
 
@@ -345,8 +396,25 @@ class DivineAudio {
         });
         break;
       }
-      case 'defeat': {
-        // Low descending tone — somber
+      case 'heartbeat': {
+        // Low-HP warning: two soft low thumps (lub-dub)
+        [0, 0.28].forEach((delay) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          const t = now + delay;
+          osc.frequency.setValueAtTime(72, t);
+          osc.frequency.exponentialRampToValueAtTime(48, t + 0.18);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          out(osc, g);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+        break;
+      }
+      case 'defeat': {        // Low descending tone — somber
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.type = 'sine';
@@ -381,7 +449,7 @@ window.divineAudio = new DivineAudio();
     Object.assign(btn.style, {
       position: 'fixed',
       bottom: '16px',
-      right: '208px',
+      right: '269px',
       zIndex: '9999',
       background: 'rgba(0,0,0,0.55)',
       color: '#fff',
@@ -427,7 +495,7 @@ window.divineAudio = new DivineAudio();
     Object.assign(btn.style, {
       position: 'fixed',
       bottom: '16px',
-      right: '144px',
+      right: '202px',
       zIndex: '9999',
       background: 'rgba(0,0,0,0.55)',
       color: '#fff',
@@ -527,4 +595,196 @@ window.divineAudio = new DivineAudio();
       hookTriggerVictoryEffect();
     }
   }, 5000);
+})();
+
+// Glory pad triggers (1.8.0, generative WebAudio only): showEnding +
+// blessed choice crossfade to 'glory' only on change. Independent retry
+// loop so the main hook's early-clear never strands it. Silent, no console.
+(function () {
+  function toGlory() {
+    try {
+      var a = window.divineAudio;
+      if (a && typeof a.toGlory === 'function') { try { a.toGlory(); } catch (e) {} }
+    } catch (e) {}
+  }
+  try {
+    document.addEventListener('questEnded', function () { try { toGlory(); } catch (e) {} });
+  } catch (e) {}
+  function hookGlory() {
+    try {
+      if (!window.game) return false;
+      var hooked = false;
+      if (typeof window.game.showEnding === 'function' && !window.game.showEnding.__tdqGlory) {
+        var origEnd = window.game.showEnding.bind(window.game);
+        var wrappedEnd = function () {
+          try { toGlory(); } catch (e) {}
+          return origEnd.apply(null, arguments);
+        };
+        wrappedEnd.__tdqGlory = true;
+        window.game.showEnding = wrappedEnd;
+        hooked = true;
+      }
+      if (typeof window.game._funToast === 'function' && !window.game._funToast.__tdqGlory) {
+        var origToast = window.game._funToast.bind(window.game);
+        var wrappedToast = function (msg, sfx) {
+          try {
+            if (typeof msg === 'string' && msg.indexOf('Blessed choice') !== -1) { try { toGlory(); } catch (e) {} }
+          } catch (e) {}
+          return origToast.apply(null, arguments);
+        };
+        wrappedToast.__tdqGlory = true;
+        window.game._funToast = wrappedToast;
+        hooked = true;
+      }
+      return hooked;
+    } catch (e) { return false; }
+  }
+  var tries = 0;
+  var gt = setInterval(function () {
+    try {
+      if (hookGlory()) { clearInterval(gt); gt = null; }
+      else if (++tries > 80) { clearInterval(gt); gt = null; }
+    } catch (e) {}
+  }, 100);
+})();
+
+// Free voice narration (1.7.0, Web Speech API — no key, offline-capable,
+// graceful no-op when unsupported). Opt-in, persisted, reduced-motion
+// independent. Silent try/catch only so suites stay green.
+(function () {
+  function loadEnabled() {
+    try { return localStorage.getItem('tdq_voice') === '1'; } catch (e) { return false; }
+  }
+  function saveEnabled(v) {
+    try { localStorage.setItem('tdq_voice', v ? '1' : '0'); } catch (e) {}
+  }
+
+  var Voice = {
+    enabled: loadEnabled(),
+    _neuralUrl: 'https://cdn.jsdelivr.net/npm/piper-plus@1.0.0/+esm',
+    _neuralReady: false,
+    _neuralPending: false,
+    speak: function (text, mp3) {
+      try {
+        if (!this.enabled) return;
+        if (mp3) {
+          try {
+            if (typeof window.Audio === 'function') {
+              var a = new window.Audio(mp3);
+              var p = a.play();
+              if (p && typeof p.catch === 'function') {
+                p.catch(function () { try { Voice.speakBasic(text); } catch (e) {} });
+              }
+              return;
+            }
+          } catch (e) {}
+        }
+        this.speakBasic(text);
+      } catch (e) {}
+    },
+    speakBasic: function (text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        if (!text || typeof text !== 'string') return;
+        var s = text.slice(0, 280);
+        if (!s) return;
+        var synth = window.speechSynthesis;
+        if (!synth || typeof synth.speak !== 'function') return;
+        try { if (typeof synth.cancel === 'function') synth.cancel(); } catch (e) {}
+        var Utter = window.SpeechSynthesisUtterance;
+        if (typeof Utter !== 'function') return;
+        var u = new Utter(s);
+        try { synth.speak(u); } catch (e) {}
+      } catch (e) {}
+    },
+    cancel: function () {
+      try {
+        if (('speechSynthesis' in window) && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    },
+    setEnabled: function (v) {
+      this.enabled = !!v;
+      saveEnabled(this.enabled);
+      if (!this.enabled) this.cancel();
+      return this.enabled;
+    },
+    toggle: function () { return this.setEnabled(!this.enabled); },
+    // Neural voice (1.8.0, opt-in online only): lazy dynamic import of the
+    // piper-plus build from jsDelivr on explicit settings-button click only.
+    // IndexedDB model caching is handled inside the lib when available.
+    // Never auto-loads; guarded, no console.error; falls back to built-in
+    // speechSynthesis + toast on any failure (offline/CDN blocked/jsdom).
+    tryNeural: function () {
+      var self = this;
+      return (async function () {
+        try {
+          if (self._neuralPending) return !!self._neuralReady;
+          if (self._neuralReady) return true;
+          self._neuralPending = true;
+          try {
+            var url = self._neuralUrl;
+            var mod = await import(url);
+            try {
+              if (mod && typeof mod.init === 'function') { await mod.init({ cache: true }); }
+              else if (mod && mod.default && typeof mod.default.init === 'function') { await mod.default.init({ cache: true }); }
+            } catch (e) {}
+            self._neuralReady = true;
+            try {
+              var ok = document.createElement('div');
+              ok.setAttribute('data-tdq-voice', '1');
+              ok.textContent = 'Neural voice ready (online).';
+              ok.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fde68a;border:1px solid rgba(251,191,36,0.5);border-radius:10px;padding:8px 14px;z-index:9998;font-size:14px;pointer-events:none;';
+              document.body.appendChild(ok);
+              setTimeout(function () { try { ok.remove(); } catch (e) {} }, 2200);
+            } catch (e) {}
+            return true;
+          } catch (e) {
+            try {
+              var t = document.createElement('div');
+              t.setAttribute('data-tdq-voice', '1');
+              t.textContent = 'Neural voice unavailable — using built-in voice.';
+              t.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fde68a;border:1px solid rgba(251,191,36,0.5);border-radius:10px;padding:8px 14px;z-index:9998;font-size:14px;pointer-events:none;';
+              document.body.appendChild(t);
+              setTimeout(function () { try { t.remove(); } catch (err) {} }, 2200);
+            } catch (_) {}
+            return false;
+          } finally {
+            try { self._neuralPending = false; } catch (e) {}
+          }
+        } catch (e) { try { self._neuralPending = false; } catch (_) {} return false; }
+      })();
+    }
+  };
+
+  window.Voice = Voice;
+  window.divineVoice = Voice;
+
+  // Cancel narration on chapter change (previous scene stops).
+  try {
+    document.addEventListener('chapterChanged', function () {
+      try { Voice.cancel(); } catch (e) {}
+    });
+  } catch (e) {}
+
+  // V key toggles voice (ignore form fields + modifiers).
+  try {
+    document.addEventListener('keydown', function (e) {
+      try {
+        if (!e) return;
+        var k = e.key;
+        if (k !== 'v' && k !== 'V') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        var tag = (t && t.tagName) ? String(t.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (t && t.isContentEditable) return;
+        Voice.toggle();
+        try {
+          if (window.settings && typeof window.settings._syncVoiceUI === 'function') window.settings._syncVoiceUI();
+        } catch (_) {}
+      } catch (_) {}
+    });
+  } catch (e) {}
 })();

@@ -3,7 +3,10 @@
 class VisualEffectsEngine {
     constructor() {
         this.particles = [];
-        this.screenShake = false;
+        // Shaking guard flag. Named _shaking (NOT screenShake) so it can
+        // never shadow the screenShake() method — that collision made every
+        // smite crash with "this.screenShake is not a function".
+        this._shaking = false;
         this.flashEffects = [];
         this.activeAnimations = [];
         this.init();
@@ -131,28 +134,28 @@ class VisualEffectsEngine {
     }
     
     screenShakeEffect() {
-        if (this.screenShake) return;
-        this.screenShake = true;
+        if (this._shaking) return;
+        this._shaking = true;
         
         const body = document.body;
         body.style.animation = 'screenShake 0.5s';
         
         setTimeout(() => {
             body.style.animation = '';
-            this.screenShake = false;
+            this._shaking = false;
         }, 500);
     }
     
     screenShake(intensity = 1) {
-        if (this.screenShake) return;
-        this.screenShake = true;
+        if (this._shaking) return;
+        this._shaking = true;
         
         const body = document.body;
         body.style.animation = `screenShake ${0.3 + intensity * 0.2}s`;
         
         setTimeout(() => {
             body.style.animation = '';
-            this.screenShake = false;
+            this._shaking = false;
         }, 600);
     }
     

@@ -50,7 +50,9 @@ class ChallengeMode {
         if (document.getElementById('meta-progress-hud')) return;
         const hud = document.createElement('div');
         hud.id = 'meta-progress-hud';
-        hud.className = 'fixed bottom-4 left-4 bg-gray-900 bg-opacity-80 rounded-lg p-3 text-white text-xs z-40 border border-gray-700';
+        hud.className = 'fixed bottom-4 bg-gray-900 bg-opacity-80 rounded-lg p-3 text-white text-xs z-40 border border-gray-700';
+        // Bottom-left contract: sits right of the collapsed faction header.
+        hud.style.left = '291px';
         hud.innerHTML = '<div class="text-gray-400">Loops Completed</div><div class="text-xl font-bold text-yellow-400" id="meta-loops-count">0</div>';
         document.body.appendChild(hud);
         this.updateMetaHUD();
@@ -236,7 +238,7 @@ class ChallengeMode {
         const messages = [
             "The cycle repeats. You've been here before.",
             "Reality is tearing apart at the seams.",
-            "The divine presence feels... wrong.",
+            "The night feels long — yet the Shepherd has not left (Ps 23).",
             "Your choices lead back to the beginning.",
             "The loop is closing in.",
             "Can you feel the pattern repeating?",
@@ -472,7 +474,7 @@ class ChallengeMode {
         this.corruptGame();
         this.recordFailure();
         
-        this.showNightmareEnd("Your sanity is gone. The nightmare has won... for now.");
+        this.showNightmareEnd("The trial has laid you low — yet the Lord keeps His own, and His grace is sufficient (Ps 23; 2 Cor 12:9).");
     }
     
     intenseNightmare() {
@@ -757,7 +759,7 @@ class ChallengeMode {
             <div class="text-center max-w-xl w-full mx-4">
                 <div class="text-6xl mb-4 animate-pulse">🌑</div>
                 <h2 class="text-3xl font-bold text-red-500 mb-2">THE UNMAKING</h2>
-                <p class="text-xl text-gray-300 mb-2">Reality is being unwritten.</p>
+                <p class="text-xl text-gray-300 mb-2">Affliction presses hard — yet the Lord reigns over it (Job; 2 Cor 12:9).</p>
                 <div class="w-full bg-gray-800 rounded-full h-3 mb-4">
                     <div id="unmaking-bar" class="bg-red-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
@@ -821,7 +823,7 @@ class ChallengeMode {
                 <div class="text-center">
                     <div class="text-6xl mb-4">🛡️</div>
                     <h2 class="text-3xl font-bold text-green-400 mb-4">THE UNMAKING HALTED</h2>
-                    <p class="text-xl text-gray-300 mb-6">You stitched reality back together, thread by thread.</p>
+                    <p class="text-xl text-gray-300 mb-6">The Lord has steadied you through it — His strength made perfect in weakness (2 Cor 12:9).</p>
                     <div class="text-lg text-yellow-400 mb-6">
                         <div>Reward: +20 Wisdom</div>
                     </div>
@@ -839,7 +841,7 @@ class ChallengeMode {
             this.currentFailures = 0;
         } else {
             this.recordFailure();
-            this.showNightmareEnd('The unmaking consumes all. The loop tightens.');
+            this.showNightmareEnd('The trial presses on — yet even here the Lord reigns, and His grace is sufficient (2 Cor 12:9).');
         }
     }
 
@@ -879,10 +881,10 @@ class ChallengeMode {
         const overlay = document.createElement('div');
         overlay.className = 'fixed inset-0 bg-black flex items-center justify-center z-50';
         let icon = '💀';
-        let title = 'NIGHTMARE CONSUMES';
+        let title = 'THE NIGHT PRESSES ON';
         let titleColor = 'text-red-500';
         let btnClass = 'bg-red-600 hover:bg-red-700';
-        let btnText = 'Face the Dawn';
+        let btnText = 'Cry to the Lord';
 
         if (type === 'awakening') {
             icon = '✨';
@@ -892,10 +894,10 @@ class ChallengeMode {
             btnText = 'Embrace Truth';
         } else if (type === 'consumption') {
             icon = '🌑';
-            title = 'CONSUMPTION';
+            title = 'SIFTED, YET KEPT';
             titleColor = 'text-purple-500';
             btnClass = 'bg-purple-600 hover:bg-purple-700';
-            btnText = 'Dissolve';
+            btnText = 'Rest in His Hand';
         }
 
         overlay.innerHTML = `

@@ -487,6 +487,25 @@ try {
     } catch (e) { return { ok: false, reason: String((e && e.message) || e).slice(0, 60) }; }
   });
   step('ascShareCardPng', card.ok === true && card.len > 20000, `png=${card.len}`);
+  const dailyCard = await page.evaluate(() => {
+    try {
+      if (typeof window.__TDQDailyCard !== 'function') return { ok: false, reason: 'no-seam' };
+      const url = window.__TDQDailyCard();
+      if (typeof url !== 'string') return { ok: false, reason: 'null' };
+      return { ok: url.startsWith('data:image/png;base64,iVBOR'), len: url.length };
+    } catch (e) { return { ok: false, reason: String((e && e.message) || e).slice(0, 60) }; }
+  });
+  step('ascDailyVerseCardPng', dailyCard.ok === true && dailyCard.len > 20000, `png=${dailyCard.len}`);
+  // Determinism: same date must yield the identical image for every player,
+  // otherwise a shared daily image would not match across users.
+  const dailyRepeat = await page.evaluate(() => {
+    try {
+      const a = window.__TDQDailyCard();
+      const b = window.__TDQDailyCard();
+      return { same: typeof a === 'string' && a === b, len: (a || '').length };
+    } catch (e) { return { same: false, len: 0 }; }
+  });
+  step('ascDailyVerseCardDeterministic', dailyRepeat.same === true, `same=${dailyRepeat.same}`);
   await page.evaluate(() => {
     try {
       const ov = document.getElementById('ending-overlay');

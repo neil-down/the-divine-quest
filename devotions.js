@@ -88,6 +88,7 @@ window.DevotionCenter = (function () {
                 ${daily.text ? `<p class="italic text-indigo-100 leading-relaxed mb-4">"${daily.text}"</p>` : ''}
                 ${daily.reflection ? `<p class="text-sm text-gray-200 leading-relaxed">${daily.reflection}</p>` : ''}
                 ${dailyUrl ? `<div class="mt-2 text-sm"><a href="${dailyUrl}" target="_blank" rel="noopener" class="text-indigo-300 underline">Read full chapter →</a></div>` : ''}
+                <button type="button" data-devotion-share class="mt-4 w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-indigo-950 font-bold px-4 py-3 rounded-xl border-2 border-amber-300 hover:scale-[1.02] transition-transform">${'\u{1F4F7}'} Share today's verse</button>
             </div>`
             : '<div class="text-gray-400 mb-6">No devotionals available yet.</div>';
 
@@ -118,6 +119,25 @@ window.DevotionCenter = (function () {
             </div>
         `;
         modal.querySelectorAll('[data-devotion-close]').forEach((el) => el.addEventListener('click', close));
+        // Share today's verse (YouVersion verse-image pattern). Same verse for
+        // everyone on a given date, so shared images match across players.
+        const shareBtn = modal.querySelector('[data-devotion-share]');
+        if (shareBtn && daily && daily.ref) {
+            shareBtn.addEventListener('click', () => {
+                try { if (window.game) window.game.currentStreak = streak; } catch (e) {}
+                let dataUrl = null;
+                try {
+                    if (window.game && typeof window.game.buildDailyVerseCard === 'function') {
+                        dataUrl = window.game.buildDailyVerseCard(daily);
+                    }
+                } catch (e) { dataUrl = null; }
+                if (!dataUrl || typeof window.game._sharePng !== 'function') {
+                    try { if (window.game && window.game._funToast) window.game._funToast('📜 Verse image unavailable here.'); } catch (e) {}
+                    return;
+                }
+                try { window.game._sharePng(dataUrl, 'divine-quest-verse.png', "Today's verse · The Divine Quest"); } catch (e) {}
+            });
+        }
         document.dispatchEvent(new CustomEvent('devotionOpened', { detail: { streak, ref: daily ? daily.ref : null } }));
         return modal;
     }

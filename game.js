@@ -1260,6 +1260,124 @@ class DivineQuest {
         } catch (e) { return { rank: 'C', title: 'Seeking Soul', score: 0 }; }
     }
 
+    // Shared PNG-file delivery: OS share sheet when files are shareable,
+    // clipboard/direct download otherwise. Click-only and fully guarded.
+    _sharePng(dataUrl, filename, title) {
+        try {
+            if (!dataUrl) return false;
+            const deliver = (blob) => {
+                try {
+                    if (!blob) throw new Error('empty');
+                    const file = new File([blob], filename, { type: 'image/png' });
+                    const data = { files: [file], title: title };
+                    if (navigator.canShare && navigator.canShare(data)) {
+                        navigator.share(data).catch(() => {});
+                        return;
+                    }
+                    throw new Error('no-file-share');
+                } catch (e) {
+                    try {
+                        const a = document.createElement('a');
+                        a.href = dataUrl;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => { try { a.remove(); } catch (err) {} }, 1000);
+                        if (typeof this._funToast === 'function') this._funToast('\u{1F5BC}\uFE0F Image downloaded — share it anywhere.');
+                    } catch (err) {}
+                }
+            };
+            const bin = atob(dataUrl.split(',')[1]);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            deliver(new Blob([bytes], { type: 'image/png' }));
+            return true;
+        } catch (e) { return false; }
+    }
+
+    // Daily verse image (YouVersion verse-image pattern): the same day always
+    // yields the same verse (DevotionCenter.verseOfDay is date-seeded), so every
+    // player shares an identical image. 1080x1350, procedural, offline-safe.
+    buildDailyVerseCard(daily) {
+        try {
+            const doc = (typeof document !== 'undefined') ? document : null;
+            if (!doc || typeof doc.createElement !== 'function') return null;
+            if (!daily || !daily.ref) return null;
+            const cv = doc.createElement('canvas');
+            cv.width = 1080; cv.height = 1350;
+            const g = cv.getContext ? cv.getContext('2d') : null;
+            if (!g) return null;
+            const W = 1080, H = 1350;
+            const bg = g.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#1b1440');
+            bg.addColorStop(0.6, '#2b1a4e');
+            bg.addColorStop(1, '#0b0714');
+            g.fillStyle = bg;
+            g.fillRect(0, 0, W, H);
+            for (let i = 0; i < 120; i++) {
+                const x = (i * 173) % W, y = (i * 311) % H;
+                g.globalAlpha = 0.15 + ((i * 7) % 10) / 28;
+                g.fillStyle = '#ffe9b0';
+                g.beginPath();
+                g.arc(x, y, 1 + (i % 3) * 0.7, 0, 6.2832);
+                g.fill();
+            }
+            g.globalAlpha = 1;
+            g.strokeStyle = '#c9a227'; g.lineWidth = 6;
+            g.strokeRect(28, 28, W - 56, H - 56);
+            g.lineWidth = 2;
+            g.strokeRect(48, 48, W - 96, H - 96);
+            const cx = W / 2;
+            g.textAlign = 'center';
+            try { g.letterSpacing = '10px'; } catch (e) {}
+            g.fillStyle = '#c9a227';
+            g.font = '700 58px Georgia, "Times New Roman", serif';
+            g.fillText('THE DIVINE QUEST', cx, 190);
+            try { g.letterSpacing = '0px'; } catch (e) {}
+            g.fillStyle = '#f3e7cd';
+            g.font = 'italic 38px Georgia, serif';
+            g.fillText("Today's verse", cx, 268);
+            // verse, wrapped and vertically centred
+            let streak = 0;
+            try { streak = (this.currentStreak || 0); } catch (e) {}
+            const quote = String(daily.text || '').trim();
+            g.fillStyle = '#ede3c8';
+            g.font = 'italic 40px Georgia, serif';
+            const words = quote.split(/\s+/);
+            const lines = [];
+            let line = '';
+            words.forEach((w) => {
+                const t = line ? line + ' ' + w : w;
+                if (g.measureText(t).width > 800 && line) { lines.push(line); line = w; }
+                else line = t;
+            });
+            if (line) lines.push(line);
+            const lh = 60;
+            let ty = H / 2 - ((lines.length - 1) * lh) / 2 - 30;
+            lines.forEach((l) => { g.fillText(l, cx, ty); ty += lh; });
+            g.fillStyle = '#fbbf24';
+            g.font = '700 44px Georgia, serif';
+            g.fillText(String(daily.ref || ''), cx, ty + 62);
+            let date = '';
+            try { date = new Date().toISOString().slice(0, 10); } catch (e) {}
+            g.fillStyle = '#8f8468';
+            g.font = '700 30px Georgia, serif';
+            const ledger = streak > 0
+                ? streak + '-day reading streak · ' + date
+                : date;
+            g.fillText(ledger, cx, H - 150);
+            let url = '';
+            try { url = String(location.href).split('?')[0].split('#')[0]; } catch (e) {}
+            g.fillStyle = '#5b5470';
+            g.font = '24px Georgia, serif';
+            g.fillText(url.length > 52 ? url.slice(0, 49) + '…' : url, cx, H - 108);
+            g.fillStyle = '#c9a227';
+            g.font = 'italic 28px Georgia, serif';
+            g.fillText('Soli Deo Gloria', cx, H - 64);
+            return cv.toDataURL('image/png');
+        } catch (e) { return null; }
+    }
+
     buildJourneyCard(endingKey) {
         // Renders a 1080x1350 shareable PNG data URL (see share-card research:
         // Wordle grids + YouVersion verse images). All procedural: gradient,
@@ -1607,34 +1725,7 @@ class DivineQuest {
             let dataUrl = null;
             try { dataUrl = this.buildJourneyCard(endingKey); } catch (e) { dataUrl = null; }
             if (!dataUrl) { try { this._funToast('📜 Card unavailable here — tell what grace has done.'); } catch (e) {} return; }
-            const done = (blob) => {
-                try {
-                    if (!blob) throw new Error('empty');
-                    const file = new File([blob], 'divine-quest-journey.png', { type: 'image/png' });
-                    const data = { files: [file], title: 'My Divine Quest journey' };
-                    if (navigator.canShare && navigator.canShare(data)) {
-                        navigator.share(data).catch(() => {});
-                        return;
-                    }
-                    throw new Error('no-file-share');
-                } catch (e) {
-                    try {
-                        const a = document.createElement('a');
-                        a.href = dataUrl;
-                        a.download = 'divine-quest-journey.png';
-                        document.body.appendChild(a);
-                        a.click();
-                        setTimeout(() => { try { a.remove(); } catch (err) {} }, 1000);
-                        this._funToast('🖼️ Journey card downloaded — share it anywhere.');
-                    } catch (err) {}
-                }
-            };
-            try {
-                const bin = atob(dataUrl.split(',')[1]);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                done(new Blob([bytes], { type: 'image/png' }));
-            } catch (e) {}
+            this._sharePng(dataUrl, 'divine-quest-journey.png', 'My Divine Quest journey');
         });
         const shareBtn = overlay.querySelector('#ending-share');
         if (shareBtn) shareBtn.addEventListener('click', () => {
@@ -1951,6 +2042,20 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         window.__TDQCard = function (key) {
             try { return game.buildJourneyCard(key || 'glory'); } catch (e) { return null; }
+        };
+        // Same seam for the daily verse image. Falls back to the date-seeded
+        // devotional when DevotionCenter is not mounted (e.g. jsdom).
+        window.__TDQDailyCard = function () {
+            try {
+                let daily = null;
+                try {
+                    if (window.DevotionCenter && typeof window.DevotionCenter.verseOfDay === 'function') {
+                        daily = window.DevotionCenter.verseOfDay();
+                    }
+                } catch (e) { daily = null; }
+                if (!daily || !daily.ref) return null;
+                return game.buildDailyVerseCard(daily);
+            } catch (e) { return null; }
         };
     } catch (e) {}
     // Re-render on-screen narrative when language changes

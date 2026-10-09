@@ -153,13 +153,19 @@ if (missingBase.length) {
       push(`provenance: canonical translation must be WEB, found '${meta.canonical.translation}'`);
     }
     for (const [rel, expect] of Object.entries(meta.files || {})) {
-      const buf = readFileSync(join(ROOT, rel));
-      const got = createHash('sha256').update(buf).digest('hex');
+      // Normalise line endings before hashing: git checks out LF on CI and CRLF
+      // on Windows, so a raw byte hash would differ per platform for identical
+      // content.
+      const raw = readFileSync(join(ROOT, rel)).toString('utf8').replace(/\r\n/g, '\n');
+      const got = createHash('sha256').update(raw).digest('hex');
       if (got !== expect.sha256) {
         push(`provenance: ${rel} checksum mismatch (expected ${String(expect.sha256).slice(0, 12)}…, got ${got.slice(0, 12)}…). Run scripts/update-provenance.mjs if intentional.`);
       }
-      if (typeof expect.bytes === 'number' && buf.length !== expect.bytes) {
-        push(`provenance: ${rel} size mismatch (expected ${expect.bytes}, got ${buf.length})`);
+      if (typeof expect.bytes === 'number') {
+        const bytes = Buffer.byteLength(raw, 'utf8');
+        if (bytes !== expect.bytes) {
+          push(`provenance: ${rel} size mismatch (expected ${expect.bytes}, got ${bytes})`);
+        }
       }
     }
   } catch (e) {

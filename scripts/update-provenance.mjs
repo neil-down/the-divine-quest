@@ -21,12 +21,15 @@ for (const rel of Object.keys(meta.files)) {
     console.error(`MISSING: ${rel}`);
     process.exit(1);
   }
-  const sha256 = createHash('sha256').update(buf).digest('hex');
+  // Hash the LF-normalised text so checksums match on Windows and CI alike.
+  const text = buf.toString('utf8').replace(/\r\n/g, '\n');
+  const sha256 = createHash('sha256').update(text).digest('hex');
+  const bytes = Buffer.byteLength(text, 'utf8');
   const entry = meta.files[rel];
-  if (entry.sha256 !== sha256 || entry.bytes !== buf.length) {
-    console.log(`updated ${rel} (${entry.bytes || 0} -> ${buf.length} bytes)`);
+  if (entry.sha256 !== sha256 || entry.bytes !== bytes) {
+    console.log(`updated ${rel} (${entry.bytes || 0} -> ${bytes} bytes)`);
     entry.sha256 = sha256;
-    entry.bytes = buf.length;
+    entry.bytes = bytes;
     changed++;
   }
 }

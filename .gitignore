@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# local scratch harnesses (debug/browser probes, card generators)
+*-tmp*.mjs
+*-scratch*/
+scratch-*/

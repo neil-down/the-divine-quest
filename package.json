@@ -1,12 +1,13 @@
 {
   "name": "the-divine-quest",
-  "version": "1.0.2",
+  "version": "2.10.0",
   "private": true,
   "type": "module",
   "scripts": {
     "content": "node scripts/fetch-verses.mjs && node scripts/lint-content.mjs && node scripts/gen-content.mjs",
     "verses": "node scripts/fetch-verses.mjs",
     "lint": "node scripts/lint-content.mjs",
+    "assets:fetch": "node scripts/fetch-free-audio.mjs",
     "build": "node scripts/fetch-verses.mjs && node scripts/lint-content.mjs && node scripts/gen-content.mjs && node esbuild.config.js",
     "build:skipcontent": "node esbuild.config.js",
     "deploy": "node esbuild.config.js && npx --yes gh-pages -d dist",

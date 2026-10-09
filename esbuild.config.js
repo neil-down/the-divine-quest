@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { copyFileSync, cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { copyFileSync, cpSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync } from 'fs';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -23,6 +23,10 @@ build({
   // Copy styles.css
   copyFileSync(`${__dirname}/styles.css`, `${outDir}/styles.css`);
   console.log('Copied styles.css -> dist/');
+  if (existsSync(`${__dirname}/ascension.css`)) {
+    copyFileSync(`${__dirname}/ascension.css`, `${outDir}/ascension.css`);
+    console.log('Copied ascension.css -> dist/');
+  }
 
   // Copy PWA + static files (deployed to the site root).
   ['pwa.js', 'sw.js', 'offline.html', 'manifest.webmanifest'].forEach((file) => {
@@ -32,8 +36,10 @@ build({
     }
   });
 
-  // Copy vendor assets (self-hosted, offline-first).
+  // Copy vendor assets (self-hosted, offline-first). Wipe dist/assets first
+  // so stale/renamed vendor files can never linger across rebuilds.
   if (existsSync(`${__dirname}/assets`)) {
+    try { rmSync(`${outDir}/assets`, { recursive: true, force: true }); } catch (e) {}
     cpSync(`${__dirname}/assets`, `${outDir}/assets`, { recursive: true });
     console.log('Copied assets/ -> dist/');
   }

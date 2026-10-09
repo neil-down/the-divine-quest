@@ -1,5 +1,204 @@
 # Changelog — The Divine Quest
 
+## v2.10.0 — Shareable journey card (Wordle + YouVersion lesson) (2026-10-06)
+- **Journey card image**: one click in the ending overlay renders a 1080x1350 PNG (rank, stat bars, verse, X/30 ledger, date, URL) from procedural canvas — no external art, never taints, works offline. canShare(files)? OS sheet : PNG download. Text testimony button kept.
+- **Share-ready head**: SVG favicon (no more default icon) + OG/Twitter meta (title/description/type). No og:image (needs absolute URL by spec) — the card PNG is the shareable image instead.
+- **QA**: lint PASS; build clean; jsdom 0; browser 69/69 green.
+
+## v2.9.0 — Layout contract + minigame question + dilemma routing proof (2026-10-06)
+- **Minigame fix**: choice puzzles render the `verse` fragment (creed/solas matches showed options with no question — unsolvable).
+- **Debug panel gated**: SYSTEM CONTROL cheat panel hidden unless `?debug=1` / `tdq_debug`.
+- **Layout contract**: progression + faction panels collapsible (default collapsed); bottom-right single row [journal|gear|ambient|mute|devotions] with computed offsets (+ mobile row); toasts bottom-center; study backdrop; journey chips wrap 2 lines; scripture padding clears fixed rows; mobile faction strip + loops hidden.
+- **Dilemma routing proof**: suite asserts chapter advances 0→1 after Measured resolve.
+- **QA**: lint PASS; build clean; jsdom 0; browser 67/67 green.
+
+## v2.8.0 — Data-driven balance (simulated all 17 foes x rotations) (2026-10-06)
+- New `scripts/balance.mjs`: pure-math simulator (weakness/defense/pierce/combo/crit/overcharge/last-stand/MP+regen/heavy-intents/mercy; RNG specials excluded and documented). It proved: prayer-spam died to 9/17, combo never fired, smite's "holy" matched nothing, MP+2 starved 100+HP fights, random encounters could roll the 200HP boss, Blessed Guard did nothing in battle.
+- Fixes: smite type holy→faith (burst answer, 70 vs faith-weak); random pool excludes bosses; MP regen 2→3; combo breaks only on 15+ hits; compassion 10/5→14/8; wisdom cost 10→8; Pharisee 150→120HP (now exactly killable by 6 wisdom hits); Archdemon 200→180HP, 25→22dmg (still boss-tier); Blessed Guard reduction wired into enemy turns. Crown kept as fleeable NG+ wall.
+- Post-tune sim: every non-boss winnable by weakness-matching, Archdemon falls to sword play, prayer-only still rightly fails 8/17.
+- **QA**: lint PASS; build clean; jsdom 0; browser 67/67 green.
+
+## v2.7.0 — Source-grounded: verse fidelity, Filioque, enemy intents (2026-10-06)
+- **Verse fidelity (verified against live getbible, not assumed)**: spot-checked 10 refs live — file matches getbible v2 byte-for-byte, so free.bible diffs are edition differences and were correctly NOT applied. One genuine upstream typo fixed at both layers: Matthew 28:19 "Go,and" → "Go, and" (cache + verses.json). Pipeline now documents the canonical-source policy (getbible v2; Yahweh rendering intentional).
+- **Filioque restored**: Nicene text now reads "who proceedeth from the Father and the Son" with a source note (WCF 2.3; original 381 Greek noted).
+- **Enemy intents (Spire-style perfect information)**: strike/strike/heavy cycle by turn count, telegraphed with damage in the enemy panel, executed verbatim; specials stay untelegraphed chaos (documented). Deterministic — no RNG added. First-battle log teaches reading them (once, localStorage flag).
+- **QA**: lint PASS; build clean; jsdom 0; browser 67/67 green.
+
+## v2.6.0 — Hermetic test mode + permanent dilemma coverage (2026-10-05)
+- **Hermetic mode (documented test seam)**: `?hermetic=1` or `window.__TDQ_HERMETIC` disables ambient blessing rolls so automated runs are fully deterministic; default play untouched. Both suites opt in (browser URL, jsdom beforeParse). Root-caused three intermittent single-probe flakes to ambient RNG + loaded-renderer rAF stalls, not regressions.
+- **Dilemma suite coverage**: 5 permanent browser probes (modal, Measured +6, Bold +12/-4, Escape-pill no-strand guarantee, reopen) with snapshot/restore; proves blessedCount slot math (preset 2 → 3rd slot).
+- **Double-victory guard back to exact equality** under hermetic runs.
+- **QA**: lint PASS; build clean; jsdom 0; browser 67/67 green.
+
+## v2.5.0 — Reformed doctrinal audit: grace alone, Christ alone (2026-10-05)
+- **Syncretism repaired (Acts 17; 1 Tim 2:5)**: README inspirations rewritten — Westminster Standards + five solas confessed; all truth God's truth, every tradition tested by Scripture, Christ alone mediates; no equal paths. Study 0 commentary drops "prevenient grace" for sovereign effectual grace and reframes three portals as three graces of the one life in Christ; Study 3 + village text drop "capacity for faith" for image-bearers addressed with faith itself God's gift (Eph 2:8).
+- **Merit reframed (Eph 2:8-10)**: momentum/blessed toasts read "received, not earned"; shop/achievements display "Tokens of Thanks (received, never earned)"; "Enlightened Master" → "Established in Grace" (game.js + honors gallery); milestone 100 "Divine Incarnate / ultimate reality" → "Soli Deo Gloria / Kept by Grace"; skill "Enlightenment" → "Illumination by the Word". Mechanics untouched (effects, costs, gracePoints ledger, rank thresholds).
+- **Fruit-not-root (Eph 2:10)**: Path of Service (README, JSON, fallback, index) now "bear the fruit of serving ... in Christ's love — created FOR good works, never BY them."
+- **Prayer as parable (Eph 6:12)**: battle intro + log carry "As in a parable — prayer pictures trust in Christ's finished victory, never a spell"; prayer/compassion skill descriptions reframed. Damage/MP/cooldowns untouched.
+- **Assurance kept unconditional**: debrief keeps Heb 11:1/Prov 9:10/Matt 22:39 refs, now "Grace in Christ restores ... (received, never earned)"; vocation now "cloud of witnesses cheers you in Christ (Communion, Heb 12:1)"; mercy keeps Jas 2:13. Dilemma README now documents the real Bold/Measured modal (no auto-pick).
+- **Affliction under sovereignty (Job; 2 Cor 12:9)**: unmaking/nightmare lines reworded — the Lord reigns over affliction; darkness never an equal power. Overlay/bar/stage ids + mechanics untouched. Every ending now closes "all rest in Christ, kept by grace alone (Eph 2:8)" with glory-by-grace for all three keys.
+- **QA**: lint PASS; build clean; jsdom 0; browser 62/62 green.
+- **Test hardening (same release)**: stat-tween gains a setTimeout safety net so numbers settle exact even with throttled rAF (real UX fix too — tab-switching mid-tween froze numbers); count-up probe polls for the settle; double-victory guard tolerates ambient-blessing drift (≤3; real double-payouts re-grant ≥5); blessing notes moved from screen-center modal to top-right toast so they can never cover battle buttons (the click-eating flake), and the suite dismisses blessing notes before battle clicks (rewards apply on their own timer regardless).
+
+## v2.4.0 — AAA cinematic depth (2026-10-05)
+- **Choice-button 3D tilt** (`ascension.css`, `@media (pointer:fine)` only): transform-only hover `translateY(-2px) scale(1.01)` + `.99` press (no layout shift), neutralized in the reduced-motion kill-list.
+- **Film grain** (`ascension.css` `body::after`): static fixed overlay, pointer-events none, 0.05 opacity, z-index 5 (below modals) — screenshots only, widget rects untouched, no reduced-motion rule needed.
+- **Victory slow-zoom** (`battle-ascension.js` + `ascension.css`): victory path adds `tdq-victory-zoom` to the overlay (scale 1→1.04 over 2.6s ease-out, removed by the existing 3s cleanup); defeat untouched; reduced-motion kills it.
+- **Epilogue watermark** (`game.js` `showEnding` + `ascension.css`): decorative `assets/vendor/art/star.png` (already precached — `sw.js` stays v6) absolutely positioned at 0.14 opacity, aria-hidden, `onerror` hides — ending text byte-identical.
+- **QA**: lint PASS; build clean; jsdom 0; browser 62/62 green.
+
+## v2.3.0 — LIVE battle cooldown pips (2026-10-04)
+- **Cooldown display** (`battle-system.js`, `ascension.css`): skill buttons carry `data-skill` + `<span class="cd-pip">`; new `updateCooldownUI()` shows "CD n" + `.on-cooldown` dim when `cooldowns[name]>0` and `.no-mp` grayscale when MP short — visual-only, never `disabled`. Refreshed at end of `updatePlayerStats()` + after `createBattleUI`, guarded try/catch. Config untouched (prayer/wisdom/compassion 0; smite 1; sanctuary/sword 2; ultimate/intercession 3).
+- **QA**: lint PASS; build clean; jsdom 0; browser 62/62 green.
+
+## v2.2.0 — Battle fixes: cooldowns actually tick + smite VFX crash (2026-10-03)
+- **Cooldowns tick** (`battle-system.js`): the check read the static skill config, so smite/sanctuary/intercession/ultimate/sword were locked forever and only prayer/wisdom/compassion ever worked. Now per-battle `cooldowns{}` set on use, ticked each enemy turn, reset on `startBattle`. Proven: smite 50→11 HP, immediate re-use blocked with log, available after one enemy turn.
+- **Smite VFX crash** (`visual-effects.js`): instance flag `this.screenShake = false` shadowed the `screenShake()` method, so `triggerAttackEffect` (smite-only path — prayer never calls it, which is why no suite ever caught it) threw every time. Flag renamed `_shaking`. Found because the cooldown fix made smite reachable.
+- **QA**: lint PASS; build clean; jsdom 0; browser 62/62 green.
+
+## v2.1.0 — Outside the box: word studies + shareable testimony (2026-10-03)
+- **Original-tongue lens** (`words-data.js`, bundled): 8 Hebrew/Greek words (or/yeshuah/hesed/logos/agape/charis/pistis/eirene) as study topics 104 (NT) + 105 (OT) with script/translit/gloss/ref/note + appendix buttons. PD glosses, offline.
+- **Shareable testimony**: ending overlay "Share this testimony" button (Web Share API → clipboard → toast fallback). Click-only, guarded.
+- **QA**: lint PASS; build clean; jsdom 0; browser 62/62 green.
+
+## v2.0.0 — Real art: Kenney CC0 sprites + UI icons (2026-10-03)
+- **Vendored art** (13 files, 209KB, CC0): `glow`/`slash`/`star` 512px sprites (particle-pack) + 10 white UI icons (game-icons: trophy/star/music/audio/gear/check/map/close). Sources: kenney.nl game-icons + particle-pack, CC0.
+- **Clash canvas** draws glow sprites with arc fallback; **journey** current chip gets star icon; **honors** earned rows get trophy medals (text kept, probes untouched). Guarded for jsdom.
+- **SW** v5→v6 (27→40 URLs); esbuild copies assets; version 1.9.0→2.0.0.
+
+## v1.9.0 — Real assets: Kenney CC0 SFX, Edge-TTS voice, free.bible offline (2026-10-03)
+- **Vendored SFX** (8 Kenney/OpenGameArt CC0 OGGs, 103KB): click/pickup(handleCoins)/codex(bookOpen)/swing(chop)/hit(knifeSlice)/quest(confirmation_001)/portal(doorOpen_1)/wrong(error_001). File-first `Audio().play()` with synth fallback, guarded, zero console errors.
+- **Vendored voice**: `crossroads.mp3` (54KB, Edge TTS AriaNeural, build-time, offline) plays for ch0 when voice enabled; other chapters use speechSynthesis.
+- **Vendored scripture**: 8 free.bible WEB chapters (genesis-1, exodus-14, psalms-23, john-1, john-3, romans-1, ephesians-2, hebrews-11, PD) precached; `sw.js` v4→v5 (10→27 URLs); esbuild copies `assets/`→`dist/assets/`.
+- **QA**: lint 30 chapters/47 verses PASS; build clean; jsdom 0 errors; browser 62/62 green x3 (single cold-cache 61/62 flake on first SW-v5 run, then stable).
+
+## v1.8.0 — Yea Next Wins: Glory Pad, Free-Bible Links, Lazy Neural Voice (2026-10-03)
+- **Opt-in audio fetcher** (`scripts/fetch-free-audio.mjs`, new, `npm run assets:fetch` only): non-fatal template for Kenney OpenGameArt mirror + Pixabay loops (placeholder URLs commented, `PIXABAY_KEY` guarded), writes `assets/vendor/audio/`, appends a run line to `assets/ATTRIBUTION.md`, always exits 0 (offline-safe). Never called by build/lint/smoke. `sw.js` stays **v4** with zero new precache files.
+- **Generative glory pad** (`audio.js` extend, WebAudio only, zero files): `ambientTracks()` gains 4th `glory` pad (523.25+659.25+783.99 sine, slow 0.06 LFO) + `toGlory()` (crossfade only on change, mute-aware, reduced-motion independent, syncs `cinematic._mood`). Triggered on `showEnding` (game.js + audio hook + `questEnded` listener) and blessed choice (`makeChoice` + `_funToast` wrapper with independent retry so the legacy hook early-clear never strands it). `cycleAmbient` now cycles 4 moods; smoke never asserts track names — safe.
+- **free.bible chapter links** (`verses.js` + render-only, no fetch, offline-safe): `window.freeBibleChapterUrl(ref)` (`John 3:16→john/3`, `Psalm 23:1→psalms/23`, `1 Corinthians 12:12→1-corinthians/12`, `Jude 3→jude/1`) + `VerseSystem.chapterUrl`. `game.js` theme/legacy verse (`#scripture-read-more` sibling div, `#scripture-reference` textContent untouched), `study-guide.js renderContent` Key Scripture footer sibling, `devotions.js open` daily card sibling — all `<a href="https://free.bible/bible/web/<book>/<ch>" target=_blank rel=noopener>Read full chapter →</a>`.
+- **Piper lazy neural voice** (`audio.js Voice.tryNeural()` + settings button only): dynamic `import()` of jsDelivr `piper-plus` on explicit `Try neural voice (online)` click, IndexedDB cache via lib, fallback built-in `speechSynthesis` + toast on fail. Never auto-loads, guarded, no `console.error`. jsdom (no network) → toast + `false`.
+- **Polish**: version bump 1.7.0 → **1.8.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the v1.8.0 layer line + mechanics.
+- **QA**: lint **PASS 30 chapters/47 verses**; esbuild clean; jsdom 0 errors; browser **62/62 green, 0 console errors**. Offline/PWA intact, reduced-motion aware.
+
+## v1.7.0 — Free Voice + Theology Depth (2026-10-03)
+- **Free voice narration** (`audio.js` extend, no new files): `window.Voice`/`window.divineVoice` `{enabled default false persisted tdq_voice, speak(text) guarded `if(!('speechSynthesis' in window))return` + try/catch, 280-char cap, cancel on chapter change}`. `game.js loadChapter` after render speaks story-text 200 chars if enabled (deferred so the `chapterChanged` cancel for the old scene runs first). `settings.js` adds Voice Narration toggle (persisted, reduced-motion independent) + `_syncVoiceUI`. `V` key toggles (ignores INPUT/TEXTAREA/SELECT/contentEditable + modifiers). Never `console.error/warn`. jsdom (no speechSynthesis) → no-op. Browser with no voices → safe no-op.
+- **Vendored creeds (public domain, no API)**: `content/creeds.json` `{apostles, nicene (325/381 concise), chalcedon excerpt, westminsterQ1}` each with source/license (public domain) + scripture/questions/commentary. No `mergeInto: chapters`, so `lint-content` still **PASS 30 chapters/47 verses** and `gen-content` exposes `packs.creeds`.
+- **Study Guide appendix** (`study-guide.js`, append-only): topics **100–103** (Apostles, Nicene, Chalcedon excerpt, Westminster Q1) with Key Scripture + creed-text section (from `packs.creeds` when present) + always-on **Appendix — Creeds & Confessions** jump buttons. Existing 16–25/26–33 keys untouched so smoke `studyGuideActII` probes `c17`/`c25` intact.
+- **Attribution** (`assets/ATTRIBUTION.md`, new): CC0 art/audio (Kenney), music/SFX (Pixabay no-attrib, Sonniss royalty-free, Freesound CC0-filter, Incompetech CC-BY credit), voice (Web Speech API shipped; Piper WASM MIT rejected now heavy, opt-in later), theology (free.bible JSON PD + getBible 47 WEB verses, creeds/catechisms PD). Vendoring rule: never runtime CDN, add to `sw.js` precache if vendored later. `sw.js` stays **v4 precache count>=10** (no churn).
+- **Polish**: version bump 1.6.0 → **1.7.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the v1.7.0 layer line + mechanics.
+- **QA**: build clean; jsdom 0 errors; browser **62/62 green, 0 console errors**. Offline/PWA intact, reduced-motion aware.
+
+## v1.6.0 — Formation: Debrief, Study Link, Vocation & Mercy (2026-10-03)
+- **Dilemma debrief** (`game.js makeChoice`, deterministic auto-line via `_funToast` second call, no DOM id changes, ending-rank untouched): after the 1.5.0 auto-bold (+12 dominant / -4 lowest) appends pastoral `🕊️ Debrief (<ref>) — Grace restores what boldness costs.` Verse by dominant — faith→Heb 11:1, wisdom→Prov 9:10, compassion→Matt 22:39 (all exact WEB in `content/verses.json`). Pastoral tone, grace-alone (restoration is received, not earned); no moralism/prosperity. Smoke only asserts faith increase — safe.
+- **Study link: play→catechesis** (`game.js _funStudyLink`, silent if missing): when blessed/dilemma/momentum fires, `VerseSystem.unlock` the related memory verse (faith→Hebrews 11:1, wisdom→Proverbs 9:10, compassion→John 14:6) with no UI changes. Links choices to the Study Guide shelf deterministically; smoke `memoryVerseUnlock` (John 3:16) still passes.
+- **Vocation weight** (`game.js _funVocationCheck` from `updateStats` central gate, once via `flags.add('vocation')`): at stat-sum>=180 first time, toast `🕊️ Vocation stirs — the saints watch (Communion)`. Formation gate (faith/wisdom/compassion weight opens the long-arc Communion hook). Deterministic, no RNG.
+- **Battle meaning: mercy** (`battle-system.js useSkill`, deterministic, no RNG, no JSON): weakness ×2 + SUPER EFFECTIVE badge untouched; compassion skill at enemy hp<=8 (hit start) spares — hp→0, `spared` flag, +5 compassion (clamped) + log/toast `🤲 Spared — mercy triumphs (Jas 2:13)`, resolved as victory. Smoke prayer-spams Shadow of Doubt — never fires.
+- **Doctrine refs (WEB, in context)**: Heb 11:1 (assurance of things hoped for — bold witness), Prov 9:10 (fear of the LORD is wisdom's beginning — costly choices), Matt 22:39 (love of neighbor — compassion's cost), John 14:6 (Christ the way — study's object), Jas 2:13 (mercy triumphs over judgment — spare), Eph 2:8 (grace-alone ground, ch0 crossroads + study topic 0). Heresy repair already evidenced in content: ch14 Church Fathers — Athanasius vs Arianism (full deity of Christ, Nicaea), ch13 Reformation solas vs indulgences/tradition (Sola Fide/Sola Gratia), ch11 Communion vs saint-veneration/Mariolatry (Christ alone mediator, 1 Tim 2:5).
+- **Polish**: version bump 1.5.0 → **1.6.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the v1.6.0 layer line + mechanics.
+- **QA**: build clean; jsdom 0 errors; browser **62/62 green, 0 console errors**. No RNG, no content JSON edits, reduced-motion aware.
+
+## v1.5.0 — Deeper Fun: Dilemmas, Stakes & Overcharge (2026-10-03)
+- **Tradeoff dilemmas** (`game.js makeChoice`, deterministic auto-bold, no UI modal, no RNG, no content JSON edits): shared `blessedCount` counter, offset slot **`blessedCount%4==3` (n=3,7,11…)** so early game interleaves with blessed every-5th (rare 20-cycle overlap e.g. n=15 stacks both deterministically). Bold witness auto-applies **+12 dominant, -4 lowest (net +8, lowest floored at 0 gain)** with toast `⚖️ Dilemma: +12 Faith, -4 Wisdom (bold witness)` (or `+8 <Attr>` when dominant==lowest) + `scripture` SFX via `_funToast` (reduced-motion aware). Smoke makes ~2-3 choices — 4th may not trigger, and even when it does faith still rises (base effects stay positive).
+- **Stakes: clamp 0-100** (`game.js _funClampStats` + `updateStats` central gate, `battle-system.js victory()` explicit clamp): victories/puzzles/blessings/dilemmas can no longer inflate stats beyond 100 — bars no longer drift past 100% (`Math.min(100)` belt-and-braces on bar widths) and HUD text always shows the clamped value. Smoke's 50→65 faith rise stays below cap, still passes.
+- **Risk/reward overcharge** (`battle-system.js useSkill`, deterministic, no RNG, no modal): if `playerMP>=30` at hit start and the skill deals damage, **+4 damage, -8 MP extra** with log `⚡ Overcharge +4 (8 MP)` + `battle-hit` SFX. Applied after weakness ×2 + combo scaling alongside last-stand/crit (crits can multiply it — bigger clash bursts automatically, reduced-motion gated). Opt out by spending down via sanctuary/intercession. Smoke starts 50 MP and prayer-spams twice — overcharged hits still win in ≤12 guards.
+- **Polish**: version bump 1.4.0 → **1.5.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the v1.5.0 layer line + mechanics.
+- **QA**: build clean; jsdom 0 errors; browser **62/62 green, 0 console errors**. No RNG, no content JSON edits, reduced-motion aware.
+
+## v1.4.0 — Make It Fun: Momentum, Blessings, Crits & Ranks (2026-10-02)
+- **Choice momentum** (`game.js makeChoice`, deterministic, no RNG): tracks `window.game.momentum {streak,last}` by dominant attr (faith/wisdom/compassion max, faith-first tiebreak). Same dominant 2+ in a row → **+3** to that attr with toast `🔥 Momentum +3 Faith (xN)`; switching dominant → **+2** to the current lowest attr with toast `⚖️ Balance +2 <Attr>`. First choice never bonuses (streak 1). Only adds — smoke's single first-choice click + battle rewards still pass (faith only higher).
+- **Blessed choice every 5th** (deterministic): `blessedCount` increments per `makeChoice`, persists per run, resets on `resetGame` (and syncs to `choices.length` on `loadGame`). Every 5th doubles all three effects, banner `✨ Blessed choice — doubled!` + `revelation` SFX. Smoke makes ~2-3 choices — may or may not hit 5th, only adds.
+- **Battle crits deterministic** (`battle-system.js useSkill`): `_funHits` counts damaging skills per battle (reset on `startBattle`); every 3rd hit crits **1.5× rounded** after weakness ×2 + combo scaling (untouched), banner `💥 CRIT! Heaven strikes true!` in the battle log + `battle-hit` SFX. Existing clash/slash hooks burst bigger automatically for large hits (reduced-motion gated). Smoke prayer-spams Shadow of Doubt (50 HP, 30 dmg/hit) and wins in 2 hits — crit never fires, win + double-victory block intact.
+- **MP tension + comeback**: `intercession`/`sanctuary` costs/effects unchanged; `victory()` restores **+10 MP** (capped 50) with log `✨ +10 MP restored` (visible during the 3 s victory pause before `endBattle` resets to full). **Last stand**: if `playerHP<=25` at hit start, next damaging hit gets **+5** with toast `⚔️ Last stand +5`. Smoke wins at full HP — unaffected.
+- **Ending rank** (`game.js showEnding`, additive DOM `id="ending-rank"`): `score = statsSum(0-300) + achievements×10 + (gifts+fruits)×5`. **S ≥280 — Radiant Saint / A ≥220 — Illumined Pilgrim / B ≥160 — Faithful Wanderer / C <160 — Seeking Soul**. Renders `Rank S — Radiant Saint` line under the title; existing overlay/restart/factions/echoes probes untouched.
+- **Polish**: version bump 1.3.0 → **1.4.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the fun layer line + mechanics section.
+- **QA**: build clean; jsdom 0 errors; browser **62/62 green, 0 console errors**. No RNG, no content JSON edits (effects stay positive — momentum/blessing layer on top).
+
+## Ascension XV — Storm Fury, Crown Mechanics & Presentation Polish (2026-10-02)
+- **Browser suite grows 52 → 62 probes**: 10 additive Ascension XV probes (storm-lightning RNG gate forced in rain draw with `Math.random` stubbed + restored, Hollow Crown +8 enrage below half HP via direct API, 22% late-pilgrimage stalk matrix — cycle-0 clean / cycle-1 ch12 stalks / cycle-1 early safe, crownfall letterbox bars + heaven-flash in addition to the sky burst, generic NG+ 1.12× scaling on a regular foe vs exact 1.0× at cycle 0, puzzle wrong-shake + correct gold-flash, stat count-up settles exact 73/73, journey-bar widths 33.3%/50.0%, loader veil gone after boot, choice-entrance stagger on chapter render). Every new probe cleans up after itself (random/cycle/chapter/stats restored, battle overlays removed + flags reset, crown deregistered, puzzle re-solve rolled back + error toast removed, flash/bars cleared, `gameState` back to playing) so the prior 52 stay green and console/page errors stay zero.
+- **Polish (no game-logic changes)**: version bump 1.2.0 → **1.3.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the Ascension XV layer line.
+- **QA**: build clean; jsdom 0 errors; browser **62/62 green, 0 console errors**.
+
+## Ascension XIV — Full Coverage for the Remaining Systems (2026-10-02)
+- **Browser suite grows 40 → 52 probes**: 12 additive Ascension XIV probes (word-reveal spans preserve textContent + click-to-finish, chapter sigil outside `#story-text`, live weather crossfade + biome palette lerp with `draw` safety, meteor-streak render path, rumored-chip travel, revealed/visited travel back, duel epithet banner on boss start, Hollow Crown NG+ cycle-1 spawn math 291/34, Giantslayer honor + grace via API victory, crownfall flag/honor/grace + sky burst, Crownbreaker Rev 19:16 epilogue block, heartbeat SFX wiring). Every new probe cleans up after itself (modals closed, battle overlays removed + flags reset, hollow-crown deregistered + cycle restored, grace/achievements restored, ending overlay removed + `gameState` back to playing, back at chapter 0) so the prior 40 stay green and console/page errors stay zero.
+- **Polish (no game-logic changes)**: version bump 1.1.0 → **1.2.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the Ascension XIV layer line.
+- **QA**: build clean; jsdom 0 errors; browser **52/52 green, 0 console errors**.
+
+## Ascension XIII — Smoke Harness Covers the Ascension (2026-09-28)
+- **Browser suite grows 24 → 40 probes**: 16 additive Ascension probes (cosmos canvas + weather mapping + reduced-motion static no-op, journey 30 chips + fog veil with locked-travel refusal, 14-row honors gallery, J/H shortcuts with modal toggle-shut, first-visit discovery toast, +10 Faith reward toast, clash canvas, damage-ghost + turn pill, slash/float hit FX with clash particles, low-HP `tdq-lowhp` pulse, grace-shop gilding, NG+ button + carryover note after `showEnding`). Every new probe cleans up after itself (modals closed, battle overlay removed + flags reset, shop overlay removed + grace restored, ending overlay removed + `gameState` back to playing) so the original 24 stay green and console/page errors stay zero.
+- **Polish (no game-logic changes)**: version bump 1.0.2 → **1.1.0** (`package.json`, `window.APP_VERSION`, browser boot assert); README gains the Ascension III–XII layer line.
+- **QA**: build clean; jsdom 0 errors; browser **40/40 green, 0 console errors**.
+
+## Ascension XII — Grace Gilding, Crownfall & Epilogue (2026-09-28)
+- **Affordable pulse**: shop perks you can buy glow gold with a sweeping sheen (post-processed on every `showShop`).
+- **Grace toasts**: milestone grace and every battle-won +1 grace announce via the shared announcer.
+- **Crownfall cutscene**: felling the Crown fires letterbox + heaven-flash + a 70-mote sky-burst (`screenBurst`).
+- **Crownbreaker epilogue**: endings render a Revelation 19:16 variant block when the flag is carried.
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**; direct proof — 4 perks gilded, bars + epilogue live, 0 errors.
+
+## Ascension XI — Giantslayer, Showers & Shortcuts (2026-09-28)
+- **Giantslayer** honor (+grace) for felling any boss; gallery now 14.
+- **Meteor showers**: rare 5-streak volleys cross the cosmos.
+- **J/H shortcuts** open the journey map and honors (inputs exempt, open modal toggles shut).
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**.
+
+## Ascension X — Discovery Toasts (2026-09-28)
+- Fog-of-war payoff: first visit to any chapter announces "📍 Discovered — <title>" via the shared announcer (persisted set — replays stay quiet on known lands).
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**.
+
+## Ascension IX — Reward Toasts (2026-09-28)
+- Every stat change surfaces as floating +N/−N toast lines (gold gains, red losses), baselined at boot so the first reward already toasts; shared announcer element, self-clearing, pointer-events none.
+- **QA**: direct proof — first choice toasted "+15 Faith+5 Wisdom+10 Compassion", 0 errors.
+
+## Ascension VIII — Low-HP Warning (2026-09-28)
+- Warrior's HP bar pulses red with a bleeding vignette at ≤30 HP, plus soft heartbeat thumps (new `heartbeat` WebAudio SFX, 2.6 s throttle). Auto-clears on heal. Verified set + clear in Chromium.
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**.
+
+## Ascension VII — Fog of War, Crownbreaker & Biome Skies (2026-09-28)
+- **Fog of war**: journey map veils unwalked lands (🔒 ??? chips, travel refused); chapters reachable from current choices show as dashed rumored chips; visited/current fully revealed with live counts.
+- **Crownbreaker**: felling the Hollow Crown grants the 👑 honor +1 grace + `crownbreaker` flag (gallery grew to 13).
+- **Biome skies**: the canvas base color + dust tint now follow chapter families (cold slate doubt, blood-violet war, amber heights, teal gardens), smoothly lerped.
+- **Real bug fixed** (`battle-system.js`): the Archdemon's enrage/heal script fired for *any* `isBoss` enemy — gated to `type === 'despair'`; the Crown got its own fury (+8 damage below half HP with a 👑 badge).
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**; direct proof — 26 veiled chips, locked travel refused, rumored travel to ch2, valley palette, crown kill → flag/honor/grace, 0 errors.
+
+## Ascension VI — Teleport, Duel Intros & The Hollow Crown (2026-09-28)
+- **Boss duel intros**: all 13 archetypes announce dread epithets ("The Abyssal Avatar — Devourer of Hope", "We Are Many…", "The Whitewashed Wall…"); victories now itemize spoils (+Faith/Wisdom/Compassion) in the banner.
+- **The Hollow Crown** (NG+ exclusive): cycle-1+ registers a 260 HP boss with full enrage-phase mechanics, 👑 aura and epithet; stalks late-pilgrimage (ch10+) random encounters at 22%. Cycle 0 pools byte-identical; fixed a double-scaling bug caught in verification (291/34 exact).
+- **Storm lightning**: distant sky-flash flicker while it rains.
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**; direct proof — teleport to ch6, Abyssal epithet, NG+ badge + 291 HP crown, 0 errors.
+## Ascension V — Weather, Clash Physics & New Game+ (2026-09-28)
+- **Living weather** (`divine-cosmos.js`): the sky follows the story — rain over valleys of doubt and night chapters, embers on battlefields, radiance with orbiting light-orbs at summits of glory. Crossfading levels, recycled pools (zero per-frame allocation), driven by `chapterChanged` + boot prime.
+- **Clash canvas** (`battle-ascension.js`): a real-time particle layer inside the arena — gravity, drag, and floor-bounce physics on every hit (crits burst bigger). Per-battle canvas, removed with the overlay, off under reduced-motion or without canvas 2D.
+- **New Game+** (`cinematic.js` + battle scaling): every ending now offers "Begin Cycle N — New Game+" next to the untouched restart button; gifts, memory verses and grace perks carry over while foes scale +12%/cycle (cycle 0 = exactly 1.0×, so all suites run unscaled). Cycle badge pinned bottom-center.
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**; direct Chromium proof — rain engaged on ch9, clash canvas live with 26 particles mid-fight, NG+ button + note rendered beside restart, 0 errors.
+## Ascension IV — Motion & Physics Everywhere (2026-09-28)
+- **Cosmos click physics** (`divine-cosmos.js`): every tap/click erupts golden motes with velocity, gravity, drag and fade (capped, pointer-events-safe, reduced-motion off).
+- **Puzzle feel** (`cinematic.js` + CSS): card pop-in entrances, tile glow-hover + press-down physics on every tile family, wrong-answer shake, correct-answer gold flash (hooked by retry-wrapping `submitAnswer`/`makeChoice`, solved-count diffed).
+- **Everywhere else**: stat-bar pulse + endless shimmer sweep, scripture glow re-trigger, warrior idle-bob in battle, nightmare dread-flicker + unmaking breath, overlay entrances for skill-tree/journal/devotion/study-guide, gold sheen sweep on choice hover, glowing achievement toasts + wisdom orb, mobile auto-scroll to the new scene.
+- **QA**: build clean; jsdom 0 errors; browser **24/24 green**; settled-screenshot verified (sigil, full narration, panel buttons, cosmos).
+## Ascension III — Journey Map, Honors & Living Music (2026-09-28)
+- **Journey map** (`cinematic.js` + 🗺️ panel button): all 30 chapters as a chip grid — walked / current / unvisited states, live "X of 30 walked" count from the real choice ledger. View-only, so routing and tests are untouched.
+- **Honors gallery** (🏆 panel button): all 12 achievements with earned-vs-locked states and unlock hints, read live from `game.earnedAchievements`.
+- **Living music**: the ambient soundscape now follows the story — `still-waters` for contemplative chapters, `heights` for glorious ones, `tabernacle` otherwise; crossfades only on change, primes at boot (the first `chapterChanged` fires before the engine subscribes), silent until the user-gesture audio unlock.
+- **Battle slash arcs**: diagonal light streaks across the enemy on every hit (heavier crit variant).
+- Both modals use bespoke `#tdq-modal` styling (never the `.fixed.inset-0.z-50` combo other systems query), with backdrop + ✕ + Escape close, reduced-motion safe.
+- **QA**: direct Chromium verification of the new UI (30 chips, current highlight, 12 honor rows, slash/ghost/turn-pill live, 0 errors) plus full suites — jsdom 0 errors, browser **24/24 green**.
+## Ascension II — Narration, Sigils & Arena Depth (2026-09-28)
+Second presentation push, same rules: additive, event-driven, textContent-preserving, reduced-motion aware.
+- **Word-reveal narration** (`cinematic.js`): story paragraphs split into staggered fade/blur word spans — `textContent` byte-identical, so smoke probes and screen readers are unaffected; click/tap the story to finish instantly; skips long scenes (>260 words) and reduced-motion.
+- **Chapter sigils**: theme-keyed sacred emblem (✝️/📖/🤲/⛰️/…) with gold ring + chapter kicker, prepended to `#story-container` (decorative, outside `#story-text`).
+- **Battle arena depth** (`battle-ascension.js`): white damage-ghost HP trails on enemy + player bars (slow 0.9 s drain behind the real bar), TURN pill, clash-spark bursts on hits (crits throw 14).
+- **Choice SFX**: `divineAudio.play('select')` on choice clicks (guarded, mute-aware).
+- **Flake killer** (`enhancements.js`): random divine-event blessings auto-dismiss after 15 s — they could previously sit over puzzle/battle buttons and eat clicks (this exact interception failed a browser run mid-pass).
+- **QA**: build clean; jsdom smoke 0 errors; browser smoke **24/24 green, 0 console errors**.
+## Ascension Layer — Cosmos, Cinematics & Battle Juice (2026-09-28)
+Presentation overhaul: the game now renders like a modern cinematic web RPG. No game-logic changes — all additive, event-driven, reduced-motion aware.
+- **Divine Cosmos** (`divine-cosmos.js`, new): single-canvas background engine replacing DOM-spam particles — 3-layer parallax starfield with twinkle, 4 drifting nebulae, rising golden dust with mouse parallax, shooting stars, god-rays, vignette. DPR-capped, pauses when tab hidden, static frame under reduced-motion, silent no-op when canvas 2D is unavailable (jsdom).
+- **Cinematic Engine** (`cinematic.js`, new): chapter-title cinematics + letterbox bars on `chapterChanged`, staggered choice entrance and scene reveal (CSS-only — full story text stays in the DOM instantly for tests/screen readers), animated stat count-up that always settles exact, gold journey-progress bar (chapter/total), loading-veil fade (`#tdq-loader`).
+- **Battle Ascension** (`battle-ascension.js`, new): hooks (never edits) `SpiritualBattle` — intro banner with enemy name/description, floating damage numbers, enemy hit-flash + arena shake, SUPER EFFECTIVE weakness badge, combo-pop celebrations, victory/defeat fullscreen banners parented to the overlay (existing 3 s cleanup removes them), per-archetype enemy aura/emoji.
+- **Glassmorphism UI** (`ascension.css`, new): deep-space glass cards with gold borders, glowing scripture panel, choice-button gold glass, journey bar shimmer, full battle-juice keyframes, mobile + reduced-motion + print handling. Mobile de-collision: devotions pill lifted above the Settings gear at ≤480px.
+- **Wiring fixes found along the way**: `styles.css` was copied to `dist/` but never `<link>`ed — the entire mobile/responsive pass was silently dead. Now linked in `index.html` (survives the dist derivation), copied by esbuild, and precached (`sw.js` v3 → v4). `bundle-entry.js` imports the three new modules; dist bundle 364 KB → ~413 KB.
+- **QA**: build clean; jsdom smoke `{"errors": [], "total": 0}`; browser smoke **24/24 green, 0 console/page errors** (includes a new baseline check: clean-tree 24/24 to prove the one layout failure caught mid-pass was caused by activating the previously-dead mobile CSS, fixed at source).
+
 ## v1.0.2 — Robustness Audit: Battle, Puzzle & Co (2026-09-24)
 Verifies the user's skepticism: several legacy mechanics were crash-prone or silently dead. Each defect was reproduced under real-execution jsdom, fixed at source, and driven to green by new smoke probes.
 - **Battle hardening** (`battle-system.js`): on-screen skills/intercession stay clickable during the 3 s victory/defeat pause — late clicks hit a removed overlay (`null` read) and could double-pay rewards. Now `battleEnded`/`inBattle` guards in victory/defeat/flee + `endBattle`, null-safe log writes, and a mount guard in `enemyTurn` (missing `#battle-overlay` → return). **Battle-hit VFX re-wired**: enemyTurn now dispatches a `battleHit` CustomEvent (visual-effects/audio consume it) — the old `battleEncounters.useSkill/…` hooks targeted a wrong/wrong-object global and never fired.

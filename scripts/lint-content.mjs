@@ -71,6 +71,7 @@ else {
 
     ch.scenes.forEach((scene, si) => {
       const at = `ch ${ci}/${si} ("${ch.title}")`;
+      const sceneCount = ch.scenes.length;
       if (!scene.text || typeof scene.text !== 'string') push(`${at}: scene text missing`);
       if (!Array.isArray(scene.choices) || scene.choices.length < 2 || scene.choices.length > 4) {
         push(`${at}: expected 2-4 choices, got ${scene.choices && scene.choices.length}`);
@@ -90,8 +91,24 @@ else {
             if (typeof v2 !== 'number' || v2 < 0 || v2 > 50) push(`${cAt}: effects.${a} = ${v2} (allow 0-50)`);
           }
         }
-        if (typeof c.next !== 'number' || c.next < 0 || c.next >= chapters.length) {
-          push(`${cAt}: next=${c.next} out of range 0..${chapters.length - 1}`);
+        // A choice either advances a chapter (`next`) or stays inside the
+        // current one (`nextScene`, see content/DEPTH.md). Requiring `next`
+        // made multi-scene chapters impossible to author.
+        const hasNext = typeof c.next === 'number' && c.next >= 0 && c.next < chapters.length;
+        const hasNextScene = typeof c.nextScene === 'number'
+          && c.nextScene >= 0 && c.nextScene < sceneCount;
+        if (!hasNext && !hasNextScene) {
+          push(`${cAt}: neither next (0..${chapters.length - 1}) nor a valid nextScene (0..${(sc.scenes || []).length - 1})`);
+        }
+        // `cost` is authored as a positive magnitude ("this choice costs 4 wisdom")
+        // and SUBTRACTED at apply time. Negative values would be a double minus.
+        if (c.cost) {
+          for (const a of ATTRS) {
+            const v2 = c.cost[a];
+            if (v2 !== undefined && (typeof v2 !== 'number' || v2 <= 0 || v2 > 50)) {
+              push(`${cAt}: cost.${a} = ${v2} (author as a positive magnitude 1-50)`);
+            }
+          }
         }
         if (c.gift && !GIFTS.includes(c.gift)) push(`${cAt}: unknown gift "${c.gift}"`);
         if (c.fruit && !FRUITS.includes(c.fruit)) push(`${cAt}: unknown fruit "${c.fruit}"`);

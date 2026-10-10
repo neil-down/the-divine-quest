@@ -8,36 +8,239 @@
       "verse": "John 14:6",
       "scenes": [
         {
-          "text": "You stand at the crossroads of God's grace, where His divine providence guides your path. The Holy Scriptures speak of a journey of faith—not of works, but of understanding God's sovereign grace. Before you lies a path that will test not just your beliefs, but your understanding of Christ's redemptive work. Suddenly, the ground trembles as three divine portals materialize before you, each radiating different colors of sacred light.",
-          "setting": "Wind stirs between three glowing portals — gold, blue, and green — each humming with a different promise.",
+          "text": "You have been walking since before you could name the road. Now it stops at a fork, and the ground beneath your feet is warm, which is the first thing that tells you this place is not ordinary.\n\nThree arches stand across the path, and each one is already occupied. To the left, gold light pools around a woman seated on a low stone bench, reading aloud from a book that has no cover. She is not reading to you. To the right, a blue arch stands open on nothing at all — no room behind it, no floor, just a cold draught that smells of old paper and rain. Straight ahead, green light flickers over what you now see clearly is a battlefield that has been quiet a very long time: a broken chariot, a spear sunk point-first in the earth, a helmet still lying where its owner fell.\n\nThe woman in gold looks up. 'You have come to the crossroads,' she says, and her voice is unhurried, the way someone speaks who has said it many times. 'Most people arrive believing there is a correct door. There are three. What you carry in decides which one will not kill you.'",
+          "setting": "Warm ground. Three arches: gold and a reader, blue and a draught, green and a dead battlefield.",
           "choices": [
             {
-              "text": "The Path of Faith",
-              "description": "Step through the golden portal of trusting in Christ's finished work on the cross.",
-              "effects": { "faith": 15, "wisdom": 5, "compassion": 10 },
-              "next": 1,
-              "special": "portal_gold",
-              "gift": "faith",
-              "fruit": "joy",
-              "memoryVerse": "Hebrews 11:1"
+              "text": "Ask the woman what she is carrying",
+              "description": "She has been at this crossroads longer than you have been walking.",
+              "effects": {
+                "faith": 2,
+                "wisdom": 8,
+                "compassion": 2
+              },
+              "nextScene": 1,
+              "setFlag": "asked_the_reader",
+              "memoryVerse": "Proverbs 9:10"
             },
             {
-              "text": "The Path of Scripture",
-              "description": "Enter the blue portal of studying God's Word and sound doctrine.",
-              "effects": { "faith": 5, "wisdom": 15, "compassion": 5 },
-              "next": 2,
-              "special": "portal_blue",
+              "text": "Walk to the blue arch and feel the draught",
+              "description": "The cold air knows your name before you cross the threshold.",
+              "effects": {
+                "faith": 0,
+                "wisdom": 10,
+                "compassion": 0
+              },
+              "nextScene": 2,
+              "setFlag": "chose_the_blue_first"
+            },
+            {
+              "text": "Go to the battlefield and pick up the fallen helmet",
+              "description": "Something inside it is still warm.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 2,
+                "compassion": 6
+              },
+              "nextScene": 3,
+              "setFlag": "touched_the_helmet"
+            }
+          ]
+        },
+        {
+          "text": "She closes the book — gently, the way you close something read so often that the spine has learned the shape of your hands.\n\n'I carry a list,' she says. 'Not of sins. That is the other list, and it is much shorter than people think.' She turns it toward you so you can see it: names, dozens of them, some crossed out, some not. 'These are people who read this and did nothing. Not because they were wicked. Because they were busy, and then comfortable, and then too late to be the sort of person who finishes a book.'\n\nShe looks up from the page. 'I am asked the same question here at every crossroads, and it is never the one people expect. They do not ask what the doors are. They ask whether they are strong enough. Strength is irrelevant. The doors do not test what you can do. They reveal what you are already carrying, so that you will finally stop pretending you arrived empty-handed.'\n\nShe holds the book out. 'Take it. You will want to put it down within a mile, and that is fine. Putting it down is the only way you will learn how heavy it was.'",
+          "setting": "The gold arch hums. The book has no cover and no title, only names.",
+          "variant": {
+            "flag": "touched_the_helmet",
+            "text": "She closes the book — gently, the way you close something read so often that the spine has learned the shape of your hands.\n\n'You were at the battlefield,' she says, and something in her manner sharpens with interest. 'Good. That is where most of them go first, and it is where they learn the size of what they are fighting.' She holds up the book. 'I keep two lists: who picked it up, and who put it down again. Yours would have been on both. Instead you came to me.'\n\n'I carry a list,' she says. 'Not of sins — that is the other list, and it is much shorter than people think. These are people who read this and did nothing. Not because they were wicked. Because they were busy, and then comfortable, and then too late to be the sort of person who finishes a book.'\n\nShe holds it out. 'Take it. You will want to drop it within a mile, and that is fine. Putting it down is the only way you learn how heavy it was.'"
+          },
+          "choices": [
+            {
+              "text": "Take the book of names",
+              "description": "A debt you did not ask for and did not create.",
+              "effects": {
+                "faith": 5,
+                "wisdom": 6,
+                "compassion": 5
+              },
+              "next": 1,
+              "cost": {
+                "wisdom": 4
+              },
+              "setFlag": "carried_the_book",
+              "fruit": "goodness",
+              "memoryVerse": "Matthew 25:13"
+            },
+            {
+              "text": "Refuse — you did not come here to be assigned guilt",
+              "description": "Grace you did not earn, and do not want to owe.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 4,
+                "compassion": 2
+              },
+              "next": 1,
+              "setFlag": "refused_the_book",
+              "fruit": "love",
+              "memoryVerse": "Romans 8:1"
+            },
+            {
+              "text": "Ask who wrote the book",
+              "description": "Someone kept this tally long before you arrived.",
+              "effects": {
+                "faith": 2,
+                "wisdom": 12,
+                "compassion": 0
+              },
+              "next": 1,
+              "setFlag": "asked_who_wrote_it",
               "gift": "knowledge",
+              "fruit": "self-control"
+            }
+          ]
+        },
+        {
+          "text": "The blue arch is not a door to a room. Standing in it is like standing in the space between two pages of a very large book, where the paper has worn thin enough to show the shape of what is written on the other side.\n\nThe draught moves the pages. You can feel the pressure of words being turned, and now and then a sentence breaks the surface whole — a clause here, a name there — before the paper closes over it again. Standing there, you understand why people are afraid of this door. Knowledge of this kind does not come to you. You are permitted to overhear it, and permitted to walk away, and it will not follow you if you leave.\n\nA voice that is not a voice says from somewhere inside the turning: *You may ask one question. Choose carefully. Most people ask about themselves and learn nothing, because everything they wanted to know was in the asking.*\n\nThen the pages settle, and the question is yours.",
+          "setting": "Paper thin as skin. You are between pages, overhearing a very large book.",
+          "choices": [
+            {
+              "text": "\"Why did God let me walk this far only now?\"",
+              "description": "The question about yourself. It will cost you the answer.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 2
+              },
+              "cost": {
+                "faith": 4
+              },
+              "nextScene": 4,
+              "setFlag": "asked_self_first",
+              "gift": "knowledge",
+              "fruit": "peace"
+            },
+            {
+              "text": "\"What is the difference between your patience and God's?\"",
+              "description": "A question about the difference between the two.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 2
+              },
+              "nextScene": 4,
+              "setFlag": "asked_the_hard_one",
+              "fruit": "patience",
+              "memoryVerse": "Psalm 86:5"
+            },
+            {
+              "text": "Ask nothing. Walk out while asking is still possible.",
+              "description": "Knowing when to stop asking is its own kind of wisdom.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 4,
+              "setFlag": "asked_nothing"
+            }
+          ]
+        },
+        {
+          "text": "The helmet comes apart in your hands the way armour does when it has waited a long time to be asked.\n\nIt is not bronze. It is lighter than it should be and warm on the inside, and when you tilt it, something falls out that you did not expect: a small folded scrap of paper, dry and perfectly legible — paper only stays legible when something protected it from the weather.\n\nIt is a list. Not the woman's list; this one is shorter, and the names on it are ones you recognise, though you have no idea how you know them. Beside each name is a single line, and the lines are not judgements. They are instructions. *Take the long way. Forgive him first. Do not answer the letter tonight. Say the name out loud.*\n\nYou understand what you are holding. Not a record of what these people did — a record of what they were about to do. Kept by someone who could see that far, and saved from the weather by the inside of a helmet nobody had bothered to recover.\n\nThe spear is still sunk point-first in the earth. It would take both hands, and it would mean standing in the open with no shield, which is what the person whose helmet this was apparently chose.",
+          "setting": "The field is quiet. The paper is dry. Your hands are not steady.",
+          "choices": [
+            {
+              "text": "Pocket the list and keep it",
+              "description": "Instructions for people who are not you.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 4
+              },
+              "next": 1,
+              "setFlag": "kept_the_list",
+              "gift": "knowledge",
+              "memoryVerse": "Ephesians 2:8",
               "fruit": "patience"
             },
             {
-              "text": "The Path of Service",
-              "description": "Walk through the green portal to bear the fruit of serving others in Christ's love (Eph 2:10 — created FOR good works, never BY them).",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 15 },
-              "next": 3,
+              "text": "Read one name aloud and ask who they were",
+              "description": "The field is listening. Something answers.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 10,
+                "compassion": 6
+              },
+              "next": 1,
+              "setFlag": "named_one_aloud"
+            },
+            {
+              "text": "Pull the spear out of the ground",
+              "description": "No shield, open field, both hands.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 2,
+                "compassion": 4
+              },
+              "cost": {
+                "wisdom": 6
+              },
+              "next": 1,
+              "setFlag": "took_up_the_spear",
+              "gift": "faith",
+              "fruit": "faithfulness"
+            }
+          ]
+        },
+        {
+          "text": "The arch resolves into a room that is somehow also the crossroads, because the crossroads is the only place on this road where all three roads can be seen at once.\n\nThe woman in gold has not moved. The battlefield has not gone anywhere. The blue draught still turns pages behind you, and you are aware — distantly, the way you are aware of weather — that it will keep turning whether or not anyone is listening.\n\n'There,' she says, and points. Not at a door. At the space between them, where there is a floor you had not noticed: flat grey stone, worn smooth in the middle by a great many feet going in more than one direction. 'That is the whole of it. People spend their lives looking for the road that is correct. The correct road is the one you are willing to keep walking.'\n\nShe stands, which is the first time she has. 'Choose. Not because I cannot tell you which one is best — I could, and it would not help. Choose because you will be on it a long time, and whatever you chose, you will still be the one who chose it.'",
+          "setting": "One room, three roads, a floor worn smooth by many feet going different directions.",
+          "variant": {
+            "flag": "carried_the_book",
+            "text": "The arch resolves into a room that is somehow also the crossroads, because the crossroads is the only place on this road where all three roads can be seen at once.\n\nThe book of names is heavier than it was. You have carried it less than an hour and your forearm already aches, which is exactly what she said would happen, and she is watching to see whether you noticed.\n\n'There,' she says, and points at the space between the arches, where there is a floor you had not noticed — flat grey stone, worn smooth in the middle by a great many feet going in more than one direction. 'That is the whole of it. People spend their lives looking for the correct road. The correct road is the one you are willing to keep walking.'\n\nShe stands, which is the first time she has. 'Choose. I could tell you which is best and it would not help. Choose because you will be on it a long time, and whatever you chose, you will still be the one who chose it.'"
+          },
+          "choices": [
+            {
+              "text": "Take the gold road — the reader's road",
+              "description": "You want to know how it ends before you have finished reading it.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 4,
+                "compassion": 8
+              },
+              "next": 1,
+              "special": "portal_gold",
+              "setFlag": "road_gold",
+              "gift": "faith",
+              "fruit": "joy"
+            },
+            {
+              "text": "Take the blue road — the listening road",
+              "description": "You would rather overhear the truth than be told it.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 14,
+                "compassion": 2
+              },
+              "next": 1,
+              "special": "portal_blue",
+              "setFlag": "road_blue",
+              "gift": "knowledge",
+              "fruit": "self-control"
+            },
+            {
+              "text": "Take the green road — the field, where it went wrong",
+              "description": "You would rather stand in the open with no shield than watch from a safe arch.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 10
+              },
+              "next": 1,
               "special": "portal_green",
-              "gift": "service",
-              "fruit": "kindness"
+              "setFlag": "road_green",
+              "gift": "mercy",
+              "fruit": "goodness"
             }
           ]
         }
@@ -56,7 +259,11 @@
             {
               "text": "Join in corporate prayer",
               "description": "Gather with the pastor in prayer, seeking God's will through intercession.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 2,
               "gift": "faith",
               "fruit": "peace"
@@ -64,7 +271,11 @@
             {
               "text": "Study the Scriptures together",
               "description": "Open the Bible with the pastor to understand sound doctrine and God's revelation.",
-              "effects": { "faith": 5, "wisdom": 15, "compassion": 0 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 15,
+                "compassion": 0
+              },
               "next": 3,
               "gift": "teaching",
               "fruit": "self-control"
@@ -72,7 +283,11 @@
             {
               "text": "Practice biblical fellowship",
               "description": "Serve alongside the pastor in ministering to others through Christ's love.",
-              "effects": { "faith": 5, "wisdom": 5, "compassion": 15 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 5,
+                "compassion": 15
+              },
               "next": 8,
               "gift": "service",
               "fruit": "love"
@@ -94,7 +309,11 @@
             {
               "text": "Study the Old Testament",
               "description": "Delve into the Law and Prophets that point forward to Christ's coming.",
-              "effects": { "faith": 15, "wisdom": 10, "compassion": 0 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 10,
+                "compassion": 0
+              },
               "next": 13,
               "gift": "wisdom",
               "fruit": "patience"
@@ -102,7 +321,11 @@
             {
               "text": "Read the New Testament",
               "description": "Explore the Gospels and Epistles that reveal Christ's redemptive work.",
-              "effects": { "faith": 0, "wisdom": 20, "compassion": 5 },
+              "effects": {
+                "faith": 0,
+                "wisdom": 20,
+                "compassion": 5
+              },
               "next": 4,
               "gift": "knowledge",
               "fruit": "goodness"
@@ -110,7 +333,11 @@
             {
               "text": "Examine the Reformation writings",
               "description": "Learn from Luther, Calvin, and other Reformers who recovered biblical truth.",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 4,
               "gift": "discernment",
               "fruit": "faithfulness"
@@ -132,7 +359,11 @@
             {
               "text": "Preach the Gospel",
               "description": "Share the good news of Jesus Christ and His salvation.",
-              "effects": { "faith": 20, "wisdom": 5, "compassion": 5 },
+              "effects": {
+                "faith": 20,
+                "wisdom": 5,
+                "compassion": 5
+              },
               "next": 14,
               "gift": "evangelism",
               "fruit": "joy"
@@ -140,7 +371,11 @@
             {
               "text": "Teach sound doctrine",
               "description": "Instruct the people in biblical truth and Reformed theology.",
-              "effects": { "faith": 5, "wisdom": 10, "compassion": 10 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 10,
+                "compassion": 10
+              },
               "next": 4,
               "gift": "teaching",
               "fruit": "goodness",
@@ -149,7 +384,11 @@
             {
               "text": "Demonstrate Christ's love",
               "description": "Serve the community through practical acts of Christian charity.",
-              "effects": { "faith": 5, "wisdom": 5, "compassion": 20 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 5,
+                "compassion": 20
+              },
               "next": 4,
               "gift": "mercy",
               "fruit": "kindness"
@@ -171,7 +410,11 @@
             {
               "text": "Worship in spirit and truth",
               "description": "Surrender completely to God, worshiping Him as revealed in Scripture.",
-              "effects": { "faith": 25, "wisdom": 25, "compassion": 25 },
+              "effects": {
+                "faith": 25,
+                "wisdom": 25,
+                "compassion": 25
+              },
               "next": 5,
               "gift": "worship",
               "fruit": "joy"
@@ -179,7 +422,11 @@
             {
               "text": "Serve as Christ's ambassador",
               "description": "Return to the world as an ambassador for Christ, sharing the Gospel.",
-              "effects": { "faith": 15, "wisdom": 15, "compassion": 35 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 15,
+                "compassion": 35
+              },
               "next": 5,
               "gift": "evangelism",
               "fruit": "love"
@@ -187,7 +434,11 @@
             {
               "text": "Glorify God in all things",
               "description": "Live your life to bring glory to God in every thought, word, and deed.",
-              "effects": { "faith": 20, "wisdom": 20, "compassion": 20 },
+              "effects": {
+                "faith": 20,
+                "wisdom": 20,
+                "compassion": 20
+              },
               "next": 5,
               "gift": "faith",
               "fruit": "faithfulness"
@@ -209,7 +460,11 @@
             {
               "text": "Continue in grace",
               "description": "With renewed faith, continue walking in God's grace each day.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 10 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 10
+              },
               "next": 6,
               "gift": "faith",
               "fruit": "goodness"
@@ -217,7 +472,11 @@
             {
               "text": "Share the Gospel",
               "description": "Tell others about Christ's love and the salvation found in Him.",
-              "effects": { "faith": 5, "wisdom": 15, "compassion": 10 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 15,
+                "compassion": 10
+              },
               "next": 11,
               "gift": "evangelism",
               "fruit": "gentleness"
@@ -225,7 +484,11 @@
             {
               "text": "Live for God's glory",
               "description": "Devote your life to bringing glory to God in all things.",
-              "effects": { "faith": 15, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 6,
               "gift": "faith",
               "fruit": "self-control"
@@ -247,7 +510,11 @@
             {
               "text": "Drink deeply of the living water",
               "description": "Receive the grace of Christ that satisfies the soul forever.",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 5 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 5,
+                "compassion": 5
+              },
               "next": 7,
               "gift": "faith",
               "fruit": "peace"
@@ -255,7 +522,11 @@
             {
               "text": "Listen to the stranger's teaching",
               "description": "Sit in humility and learn from the wisdom being shared.",
-              "effects": { "faith": 5, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 9,
               "gift": "wisdom",
               "fruit": "patience"
@@ -263,7 +534,11 @@
             {
               "text": "Share your water with someone nearby",
               "description": "Demonstrate Christ's love through practical generosity.",
-              "effects": { "faith": 5, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 7,
               "gift": "mercy",
               "fruit": "kindness"
@@ -285,7 +560,11 @@
             {
               "text": "Pray and wait for the Spirit",
               "description": "Join in persistent prayer, surrendering to the Spirit's timing.",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 10,
               "gift": "faith",
               "fruit": "peace"
@@ -293,7 +572,11 @@
             {
               "text": "Teach the gathered crowd",
               "description": "Boldly proclaim the truth of Christ to all who are listening.",
-              "effects": { "faith": 5, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 0,
               "gift": "teaching",
               "fruit": "joy"
@@ -301,7 +584,11 @@
             {
               "text": "Break bread in fellowship",
               "description": "Share a meal in unity, remembering Christ's sacrifice together.",
-              "effects": { "faith": 5, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 0,
               "gift": "service",
               "fruit": "love"
@@ -323,7 +610,11 @@
             {
               "text": "Cry out to God in honesty",
               "description": "Pour out your doubt before the Lord, trusting that He hears even the faintest whisper.",
-              "effects": { "faith": 15, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 5,
               "gift": "faith",
               "fruit": "peace"
@@ -331,7 +622,11 @@
             {
               "text": "Search for answers in Scripture",
               "description": "Open the Word to find the promises that hold firm when feelings fade.",
-              "effects": { "faith": 5, "wisdom": 20, "compassion": 0 },
+              "effects": {
+                "faith": 5,
+                "wisdom": 20,
+                "compassion": 0
+              },
               "next": 4,
               "gift": "knowledge",
               "fruit": "self-control",
@@ -340,7 +635,11 @@
             {
               "text": "Wait in silence before the Lord",
               "description": "Sit quietly and let God renew your strength as you rest in His presence.",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 12,
               "gift": "prophecy",
               "fruit": "peace"
@@ -362,7 +661,11 @@
             {
               "text": "Put on the full armor of God",
               "description": "Clothe yourself in truth, righteousness, faith, and the Word of God.",
-              "effects": { "faith": 20, "wisdom": 5, "compassion": 5 },
+              "effects": {
+                "faith": 20,
+                "wisdom": 5,
+                "compassion": 5
+              },
               "next": 4,
               "gift": "faith",
               "fruit": "self-control",
@@ -371,7 +674,11 @@
             {
               "text": "Intercede for others in prayer",
               "description": "Lift up the needs of the world, standing in the gap through persistent prayer.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 20 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 20
+              },
               "next": 5,
               "gift": "faith",
               "fruit": "love"
@@ -379,7 +686,11 @@
             {
               "text": "Stand firm in the authority of Christ",
               "description": "Exercise the authority of Jesus' name over every scheme of darkness.",
-              "effects": { "faith": 15, "wisdom": 15, "compassion": 10 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 15,
+                "compassion": 10
+              },
               "next": 7,
               "gift": "discernment",
               "fruit": "faithfulness"
@@ -401,7 +712,11 @@
             {
               "text": "Worship the risen Christ",
               "description": "Fall before the Lord in adoration, for He is worthy of all praise.",
-              "effects": { "faith": 15, "wisdom": 10, "compassion": 15 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 10,
+                "compassion": 15
+              },
               "next": 0,
               "gift": "worship",
               "fruit": "joy"
@@ -409,7 +724,11 @@
             {
               "text": "Share the hope of glory with others",
               "description": "Tell the world about the living hope found in Christ's resurrection.",
-              "effects": { "faith": 10, "wisdom": 5, "compassion": 20 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 5,
+                "compassion": 20
+              },
               "next": 1,
               "gift": "evangelism",
               "fruit": "gentleness"
@@ -417,7 +736,11 @@
             {
               "text": "Live in light of eternity",
               "description": "Return to your journey with renewed purpose, keeping your eyes on the prize.",
-              "effects": { "faith": 10, "wisdom": 15, "compassion": 5 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 15,
+                "compassion": 5
+              },
               "next": 11,
               "gift": "faith",
               "fruit": "patience"
@@ -439,7 +762,11 @@
             {
               "text": "Honor the saints by imitating their faith",
               "description": "Their lives point beyond themselves to Christ, the alone mediator.",
-              "effects": { "faith": 15, "wisdom": 15, "compassion": 5 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 15,
+                "compassion": 5
+              },
               "next": 0,
               "gift": "teaching",
               "fruit": "faithfulness"
@@ -447,7 +774,11 @@
             {
               "text": "Rejoice in the unity of the body of Christ",
               "description": "Many members, one Spirit, one hope — the church catholic and reformed.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 20 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 20
+              },
               "next": 2,
               "gift": "exhortation",
               "fruit": "love"
@@ -455,7 +786,11 @@
             {
               "text": "Press on toward the prize in Christ",
               "description": "Forgetting what lies behind, straining forward to what lies ahead.",
-              "effects": { "faith": 12, "wisdom": 12, "compassion": 8 },
+              "effects": {
+                "faith": 12,
+                "wisdom": 12,
+                "compassion": 8
+              },
               "next": 3,
               "gift": "faith",
               "fruit": "self-control"
@@ -477,7 +812,11 @@
             {
               "text": "Rest in the finished work of Christ",
               "description": "It is by grace you have been saved, through faith — not of yourselves.",
-              "effects": { "faith": 20, "wisdom": 10, "compassion": 10 },
+              "effects": {
+                "faith": 20,
+                "wisdom": 10,
+                "compassion": 10
+              },
               "next": 1,
               "gift": "faith",
               "fruit": "peace"
@@ -485,7 +824,11 @@
             {
               "text": "Feed His sheep in the renewed world",
               "description": "Love one another as He has loved you, bearing the image of the city to come.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 25 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 25
+              },
               "next": 4,
               "gift": "mercy",
               "fruit": "love"
@@ -493,7 +836,11 @@
             {
               "text": "Begin the quest anew in gratitude",
               "description": "The old has passed away; behold, all things are made new.",
-              "effects": { "faith": 15, "wisdom": 15, "compassion": 15 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 15,
+                "compassion": 15
+              },
               "next": 6,
               "gift": "faith",
               "fruit": "joy"
@@ -515,16 +862,27 @@
             {
               "text": "Stand upon Sola Scriptura",
               "description": "Receive the Word of God alone as your supreme authority, rejecting all human traditions that contradict Scripture.",
-              "effects": { "faith": 15, "wisdom": 20, "compassion": 5 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 20,
+                "compassion": 5
+              },
               "next": 14,
               "gift": "discernment",
               "fruit": "faithfulness",
-              "requirement": { "attribute": "wisdom", "min": 55 }
+              "requirement": {
+                "attribute": "wisdom",
+                "min": 55
+              }
             },
             {
               "text": "Embrace Sola Fide",
               "description": "Rest in the blessed truth that you are justified by faith alone in Christ alone, not by any work of your own.",
-              "effects": { "faith": 25, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 25,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 15,
               "gift": "faith",
               "fruit": "peace",
@@ -533,7 +891,11 @@
             {
               "text": "Live for Soli Deo Gloria",
               "description": "Dedicate every thought, word, and deed to the glory of God alone, the ultimate end of all things.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 20 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 20
+              },
               "next": 13,
               "gift": "worship",
               "fruit": "goodness"
@@ -555,16 +917,27 @@
             {
               "text": "Defend the deity of Christ with Athanasius",
               "description": "Stand firm for the full divinity of the Son against every reduction of His glory.",
-              "effects": { "faith": 20, "wisdom": 10, "compassion": 5 },
+              "effects": {
+                "faith": 20,
+                "wisdom": 10,
+                "compassion": 5
+              },
               "next": 15,
               "gift": "discernment",
               "fruit": "faithfulness",
-              "requirement": { "attribute": "faith", "min": 60 }
+              "requirement": {
+                "attribute": "faith",
+                "min": 60
+              }
             },
             {
               "text": "Confess grace with Augustine",
               "description": "Admit your dependence on God's sovereign grace, as Augustine did in his Confessions.",
-              "effects": { "faith": 15, "wisdom": 15, "compassion": 10 },
+              "effects": {
+                "faith": 15,
+                "wisdom": 15,
+                "compassion": 10
+              },
               "next": 13,
               "gift": "wisdom",
               "fruit": "gentleness"
@@ -572,7 +945,11 @@
             {
               "text": "Contend for the faith once delivered",
               "description": "Follow Irenaeus in guarding the apostolic teaching against every false philosophy.",
-              "effects": { "faith": 10, "wisdom": 20, "compassion": 5 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 20,
+                "compassion": 5
+              },
               "next": 13,
               "gift": "knowledge",
               "fruit": "self-control"
@@ -594,7 +971,11 @@
             {
               "text": "Persevere in the power of the Spirit",
               "description": "Trust that He who began a good work in you will carry it on to completion until the day of Christ Jesus.",
-              "effects": { "faith": 25, "wisdom": 5, "compassion": 10 },
+              "effects": {
+                "faith": 25,
+                "wisdom": 5,
+                "compassion": 10
+              },
               "next": 16,
               "gift": "faith",
               "fruit": "faithfulness",
@@ -603,7 +984,11 @@
             {
               "text": "Anticipate the New Heavens & New Earth",
               "description": "Set your hope fully on the grace to be revealed when the heavens are renewed and all things are made new.",
-              "effects": { "faith": 10, "wisdom": 20, "compassion": 10 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 20,
+                "compassion": 10
+              },
               "next": 17,
               "gift": "hope",
               "fruit": "patience"
@@ -611,7 +996,11 @@
             {
               "text": "Surrender to the consummation",
               "description": "Yield the final chapter of your story into the hands of the Author and Finisher of faith.",
-              "effects": { "faith": 10, "wisdom": 10, "compassion": 25 },
+              "effects": {
+                "faith": 10,
+                "wisdom": 10,
+                "compassion": 25
+              },
               "next": 18,
               "gift": "faith",
               "fruit": "love"

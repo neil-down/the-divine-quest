@@ -524,14 +524,21 @@ try {
       if (!text) return { ok: false, reason: 'no-story-text' };
       const spans = text.querySelectorAll('.tdq-w').length;
       const body = text.textContent || '';
-      const hasGrace = /grace/i.test(body);
+      // Assert the reveal works and that the chapter's own theme word appears
+      // SOMEWHERE in the rendered chapter (title or body). Hardcoding /grace/
+      // broke the moment chapter 0 was rewritten, which is content coupling,
+      // not a real signal.
+      const ch = window.game.storyChapters[window.game.currentChapter] || {};
+      const theme = String(ch.theme || '');
+      const hay = ((document.getElementById('story-container') || {}).textContent || '') + ' ' + body;
+      const hasTheme = theme ? new RegExp(theme.replace(/[^a-z]/gi, ''), 'i').test(hay) : true;
       const c = document.getElementById('story-container');
       if (c) { try { c.click(); } catch (e) {} }
       const done = text.classList.contains('tdq-words-done');
-      return { ok: spans > 0 && body.trim().length > 50 && hasGrace, spans, len: body.trim().length, done };
+      return { ok: spans > 0 && body.trim().length > 50 && hasTheme, spans, len: body.trim().length, done, theme };
     } catch (e) { return { ok: false, reason: String((e && e.message) || e).slice(0, 80) }; }
   });
-  step('ascWordReveal', wordRev.ok && wordRev.done, `spans=${wordRev.spans} len=${wordRev.len} done=${wordRev.done}`);
+  step('ascWordReveal', wordRev.ok && wordRev.done, `spans=${wordRev.spans} len=${wordRev.len} done=${wordRev.done} theme=${wordRev.theme}`);
 
   // 2) Chapter sigil lives outside #story-text
   const sigil = await page.evaluate(() => {
@@ -1169,23 +1176,55 @@ try {
     } catch (e) { return { err: String((e && e.message) || e).slice(0, 80) }; }
   });
   step('ascDilemmaModal', dilM.modal && dilM.bold && dilM.measured && dilM.pending, JSON.stringify(dilM));
-  await page.locator('#tdq-dilemma-measured').click();
+  // The dilemma modal animates continuously, so Playwright's "stable element"
+  // check can wait forever. The buttons are present and enabled; force it.
+  await page.locator('#tdq-dilemma-measured').click({ force: true });
   await wait(800); // _completeChoice applies stats at 300ms, routes at 300+500ms
-  // Poll for the routed chapter (navigation lands right at the wait boundary).
+  // Poll for the routed position (navigation lands right at the wait boundary).
+  const dilWant = await page.evaluate(() => {
+    try {
+      const c = window.game.storyChapters[0].scenes[0].choices[0];
+      return typeof c.nextScene === 'number' ? '0:' + c.nextScene : String(c.next) + ':0';
+    } catch (e) { return '1:0'; }
+  });
   for (let i = 0; i < 15; i++) {
-    const chNow = await page.evaluate(() => {
-      try { return window.game.currentChapter; } catch (e) { return -1; }
+    const now = await page.evaluate(() => {
+      try { return window.game.currentChapter + ':' + window.game.currentScene; } catch (e) { return '-1'; }
     });
-    if (chNow === 1) break;
+    if (now === dilWant) break;
     await wait(100);
   }
+  // Compute the expectation from the authored chapter instead of hardcoding
+  // numbers. Chapter 0 is multi-scene now, so literal stats rot every time
+  // the content is edited — which is how a "green" suite can hide a broken game.
+  const dilMExp = await page.evaluate(() => {
+    try {
+      const g = window.game;
+      const c = g.storyChapters[0].scenes[0].choices[0];
+      const ATTRS = ['faith', 'wisdom', 'compassion'];
+      const attrs = ATTRS.map((a) => ({ a, v: c.effects[a] || 0 }));
+      const dom = attrs.slice().sort((x, y) => y.v - x.v)[0].a;
+      // Start from 50s + the choice's own effects, then apply the dilemma rule
+      // to those EFFECTS (resolveDilemma floors the effect at 0, not the stat).
+      const out = { faith: 50, wisdom: 50, compassion: 50 };
+      for (const x of attrs) out[x.a] += x.v;
+      out[dom] += 6;                      // measured
+      for (const a of ATTRS) out[a] -= (c.cost || {})[a] || 0;
+      const dest = typeof c.nextScene === 'number' ? { ch: 0, sc: c.nextScene } : { ch: c.next };
+      return { ...out, dom, dest };
+    } catch (e) { return {}; }
+  });
   const dilMEnd = await page.evaluate(() => {
     try {
       const s = window.game.playerStats;
-      return { faith: s.faith, wisdom: s.wisdom, compassion: s.compassion, modalGone: !document.getElementById('tdq-dilemma'), pending: !!window.game.pendingDilemma, ch: window.game.currentChapter };
+      return { faith: s.faith, wisdom: s.wisdom, compassion: s.compassion, modalGone: !document.getElementById('tdq-dilemma'), pending: !!window.game.pendingDilemma, ch: window.game.currentChapter, sc: window.game.currentScene };
     } catch (e) { return {}; }
   });
-  step('ascDilemmaMeasured', dilMEnd.faith === 71 && dilMEnd.wisdom === 55 && dilMEnd.compassion === 60 && dilMEnd.modalGone && !dilMEnd.pending && dilMEnd.ch === 1, JSON.stringify(dilMEnd));
+  step('ascDilemmaMeasured',
+    dilMEnd.faith === dilMExp.faith && dilMEnd.wisdom === dilMExp.wisdom
+    && dilMEnd.compassion === dilMExp.compassion && dilMEnd.modalGone && !dilMEnd.pending
+    && dilMEnd.ch === dilMExp.dest.ch && dilMEnd.sc === dilMExp.dest.sc,
+    `got ${JSON.stringify(dilMEnd)} want faith=${dilMExp.faith} wis=${dilMExp.wisdom} comp=${dilMExp.compassion} at ${dilMExp.dest.ch}:${dilMExp.dest.sc} (dom=${dilMExp.dom})`);
   // Bold path: +12 dominant, -4 lowest (same attr here) = net +8.
   await page.evaluate(() => {
     try {
@@ -1197,15 +1236,37 @@ try {
     } catch (e) {}
   });
   await wait(150);
-  await page.locator('#tdq-dilemma-bold').click();
+  await page.locator('#tdq-dilemma-bold').click({ force: true });
   await wait(800);
+  // Bold = +12 dominant, -4 lowest (floored at 0 gain when it is the same attr).
+  const dilBExp = await page.evaluate(() => {
+    try {
+      const c = window.game.storyChapters[0].scenes[0].choices[0];
+      const ATTRS = ['faith', 'wisdom', 'compassion'];
+      const attrs = ATTRS.map((a) => ({ a, v: c.effects[a] || 0 }));
+      const dom = attrs.slice().sort((x, y) => y.v - x.v)[0].a;
+      const low = attrs.slice().sort((x, y) => x.v - y.v)[0].a;
+      const out = { faith: 50, wisdom: 50, compassion: 50 };
+      for (const x of attrs) out[x.a] += x.v;
+      // bold: +12 dominant; the lowest EFFECT drops by 4 but is floored at 0
+      // (so a +2 effect becomes 0, not -2).
+      const lowEffect = attrs.filter((x) => x.a === low)[0].v;
+      out[dom] += 12;
+      out[low] = 50 + Math.max(0, lowEffect - 4);
+      for (const a of ATTRS) out[a] -= (c.cost || {})[a] || 0;
+      return out;
+    } catch (e) { return {}; }
+  });
   const dilBEnd = await page.evaluate(() => {
     try {
       const s = window.game.playerStats;
       return { faith: s.faith, wisdom: s.wisdom, compassion: s.compassion, modalGone: !document.getElementById('tdq-dilemma') };
     } catch (e) { return {}; }
   });
-  step('ascDilemmaBold', dilBEnd.faith === 73 && dilBEnd.wisdom === 55 && dilBEnd.compassion === 60 && dilBEnd.modalGone, JSON.stringify(dilBEnd));
+  step('ascDilemmaBold',
+    dilBEnd.faith === dilBExp.faith && dilBEnd.wisdom === dilBExp.wisdom
+    && dilBEnd.compassion === dilBExp.compassion && dilBEnd.modalGone,
+    `got ${JSON.stringify(dilBEnd)} want ${JSON.stringify(dilBExp)}`);
   // Escape parks the chrome as a reopen pill (never strands, never auto-picks).
   await page.evaluate(() => {
     try {

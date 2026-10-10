@@ -446,12 +446,21 @@
         var cur = window.game ? window.game.currentChapter : 0;
         // Fog of war: visited/current chapters are known; chapters reachable
         // from the current scene's choices are rumored; the rest are veiled.
-        var rumored = new Set();
+var rumored = new Set();
         try {
-          var scene = window.game.storyChapters[cur].scenes[window.game.currentScene || 0];
-          (scene.choices || []).forEach((c) => {
-            if (typeof c.next === 'number') rumored.add(c.next);
+          // Rumoured = chapters you could walk to from here. Scan the whole
+          // current chapter, not just the active scene: multi-scene chapters
+          // route with `nextScene` inside the chapter and `next` out of it, so
+          // scene-only scanning found nothing.
+          var chapter = window.game.storyChapters[cur] || { scenes: [] };
+          var scan = [chapter.scenes[window.game.currentScene || 0]].concat(chapter.scenes);
+          scan.forEach(function (scene) {
+            if (!scene) return;
+            (scene.choices || []).forEach(function (c) {
+              if (typeof c.next === 'number' && c.next !== cur) rumored.add(c.next);
+            });
           });
+          if (chapter.verse && typeof cur === 'number') rumored.delete(cur);
         } catch (e) {}
 var known = 0;
         // Illustrated map: chapters sit as waypoints along a winding road

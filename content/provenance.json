@@ -16,8 +16,8 @@
   ],
   "files": {
     "content/verses.json": {
-      "sha256": "4a55fe5c003968b989d17c9c4c40fe5c04bb064cd6b2c06b791b272a89f4fec3",
-      "bytes": 11817
+      "sha256": "152794d988b3512af35a3b3e93894dd2c97eccd329095c1a1b5a803beb3a85f5",
+      "bytes": 12519
     },
     "assets/bible/john-3.json": {
       "sha256": "c2e649aa25c18208048ed44bc881ba0aa87d66a2cfbe137814667d350cb5d670",
@@ -27,5 +27,5 @@
   "knownTypos": {
     "matthew 28:19": "Fixed 2025-09: cached copy read 'only in the nameof' — an OCR-era transcription error, not the WEB text. The canonical getbible string is authoritative."
   },
-  "updated": "2026-10-09"
+  "updated": "2026-10-10"
 }

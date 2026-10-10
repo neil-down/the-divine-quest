@@ -692,7 +692,14 @@ class DivineQuest {
         
         // Update story
         document.querySelector('#story-container h2').textContent = window.I18N ? window.I18N.t(chapter.title) : chapter.title;
-        let storyHtml = `<p class="mb-4">${window.I18N ? window.I18N.t(scene.text) : scene.text}</p>`;
+        // Paragraph breaks are authored into scene text (blank-line separated).
+        // Rendering it as one <p> made long chapters an unreadable grey block
+        // AND let the cinematic title overlay sit on top of the prose.
+        const paras = String(window.I18N ? window.I18N.t(scene.text) : scene.text)
+            .split(/\n\s*\n/)
+            .map((t) => t.trim())
+            .filter(Boolean);
+        let storyHtml = paras.map((p) => `<p class="mb-4">${p}</p>`).join('');
         if (scene.setting) {
             storyHtml += `<p class="mb-4 italic text-sm text-gray-300 border-l-2 border-yellow-500 pl-3">${window.I18N ? window.I18N.t(scene.setting) : scene.setting}</p>`;
         }
@@ -830,6 +837,11 @@ class DivineQuest {
         if (Array.isArray(choice.flags)) {
             choice.flags.forEach((f) => this.flags.add(f));
         }
+        // Singular `setFlag` (content/DEPTH.md): the consequence channel new
+        // chapters author against. Kept separate from legacy `flags[]`.
+        if (typeof choice.setFlag === 'string' && choice.setFlag) {
+            this.flags.add(choice.setFlag);
+        }
 
         // Fun layer (1.4.0-1.5.0, deterministic, additive): momentum + blessed + dilemma.
         // No RNG, no content edits — pure layer on top of positive effects.
@@ -934,6 +946,29 @@ class DivineQuest {
                 choice: choiceIndex,
                 text: choice.text
             });
+
+            // Consequences (content/DEPTH.md): a choice can plant a flag that a
+            // later scene tests via `variant`/`variantIf`. Without this, every
+            // decision was stat-only and nothing the player chose came back.
+            try {
+                const flag = choice.setFlag;
+                if (flag) {
+                    if (typeof this.flags === 'string' || !this.flags || typeof this.flags.add !== 'function') {
+                        this.flags = new Set(this.flags || []);
+                    }
+                    this.flags.add(flag);
+                }
+                // `cost` is authored as a positive magnitude and subtracted.
+                if (choice.cost && typeof choice.cost === 'object') {
+                    for (const a of ['faith', 'wisdom', 'compassion']) {
+                        const v = choice.cost[a];
+                        if (typeof v === 'number') {
+                            this.playerStats[a] = Math.min(100, Math.max(0, this.playerStats[a] - v));
+                        }
+                    }
+                    this.updateStats();
+                }
+            } catch (e) {}
             
             // Phase 1: unlock a memory verse when the choice teaches one.
             if (choice.memoryVerse && window.VerseSystem) {
@@ -950,9 +985,20 @@ class DivineQuest {
                 return;
             }
 
-            // Load next chapter — `next` on the choice is canonical; the
-            // routeMap literal above remains as a legacy fallback.
+            // Advance. `nextScene` stays inside the current chapter (multi-scene
+            // chapters, see content/DEPTH.md); otherwise `next` is canonical
+            // and the routeMap literal remains a legacy fallback.
             setTimeout(() => {
+                if (typeof choice.nextScene === 'number') {
+                    const chapter = this.storyChapters[this.currentChapter];
+                    const target = Math.max(0, Math.min(choice.nextScene, (chapter.scenes || []).length - 1));
+                    this.currentScene = target;
+                    this.loadChapter(this.currentChapter, target);
+                    document.dispatchEvent(new CustomEvent('chapterChanged', {
+                        detail: { chapter: this.currentChapter, scene: target }
+                    }));
+                    return;
+                }
                 const routeKey = `${this.currentChapter}-${this.currentScene}-${choiceIndex}`;
                 const nextChapter = (typeof choice.next === 'number')
                     ? choice.next

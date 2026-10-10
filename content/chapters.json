@@ -249,48 +249,234 @@
     {
       "title": "The Garden of Prayer",
       "theme": "prayer",
-      "location": "The Garden of Prayer",
-      "verse": "James 5:16",
+      "location": "A walled garden at first light",
+      "verse": "Matthew 6:6",
       "scenes": [
         {
-          "text": "You find yourself in a sacred garden where every leaf whispers God's truth. The air is thick with the presence of the Holy Spirit. A wise pastor sits beneath an ancient tree, their eyes holding the depth of years spent studying God's Word and shepherding His flock.",
-          "setting": "Cypress and olive trees frame a stone garden bench; incense-thin mist curls through the branches.",
+          "text": "The wall is higher than it needs to be and the gate is unlocked, which tells you something about who keeps this place.\n\nInside, the garden is not tended. That is the first surprise. You expected rows, and stakes, and a keeper with pruning shears; what you get is a narrow path between waist-high growth that has simply continued in every direction it was free to take. Someone planted this. Nobody has weeded it in a long time.\n\nAt the centre there is a low stone basin, and the water in it is not still. It moves — slowly, continuously, in a way water has no business moving when nothing is stirring it. Beside the basin an old man sits on an upturned crate with a ledger open on his knees and a pencil behind his ear. He has clearly been sitting a while.\n\n'You took the gold road,' he says, without looking up. 'Or the blue, or the field. They all end here. Everyone ends here eventually, because everything worth doing is done in rooms like this one, and nowhere else.'",
+          "setting": "High wall, unlocked gate, an untended garden, water that will not sit still.",
           "choices": [
             {
-              "text": "Join in corporate prayer",
-              "description": "Gather with the pastor in prayer, seeking God's will through intercession.",
+              "text": "\"What is in the ledger?\"",
+              "description": "He has been writing while you were deciding.",
+              "effects": {
+                "faith": 2,
+                "wisdom": 8,
+                "compassion": 2
+              },
+              "nextScene": 1,
+              "setFlag": "asked_about_ledger",
+              "memoryVerse": "Luke 18:1"
+            },
+            {
+              "text": "Look at the water first",
+              "description": "It has not stopped moving since you arrived.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 2,
+              "setFlag": "watched_the_water"
+            },
+            {
+              "text": "Kneel at the basin and say nothing",
+              "description": "He will still be here. Words can wait.",
               "effects": {
                 "faith": 10,
-                "wisdom": 10,
-                "compassion": 5
+                "wisdom": 2,
+                "compassion": 6
+              },
+              "nextScene": 3,
+              "setFlag": "kneeled_first"
+            }
+          ]
+        },
+        {
+          "text": "He turns the ledger so you can see it, and it takes you a moment to understand that you are looking at requests.\n\nLines and lines of them, in at least four different hands, some in ink and some in pencil and one in what appears to be charcoal. Dates going back years. *Heal my mother. Keep my brother from the bottle. Let me find work. Let me not be found. Tell her it was not my fault.*\n\n'Most of these will not be answered the way they were asked,' he says. 'That is not the sad part. The sad part is that most of these were never asked out loud.'\n\nHe taps a line near the bottom, recent, in a hand that shook. *Let me want it. Just let me want it.*\n\n'I write what people bring me. I do not write what they say to God, because that is between them and God, and I have no business there. But I write it down so it stops being only inside a head. The basin does the rest.'\n\nHe caps his pencil. 'You will notice the basin is not decorative. Drink if you are thirsty. But understand what you are drinking: this is other people's asking, kept moving so it does not settle.'",
+          "setting": "Years of requests in four hands. One recent line in charcoal.",
+          "variant": {
+            "flag": "kneeled_first",
+            "text": "He tips his head toward the ledger. 'You knelt before you asked. Good. Sit — no, stay where you are, that is fine, most people kneel and then immediately want to talk.'\n\nYou look down. Lines and lines of requests, in at least four different hands, some in ink and some in pencil and one in charcoal. Dates going back years. *Heal my mother. Keep my brother from the bottle. Let me find work. Let me not be found. Tell her it was not my fault.*\n\nHe taps a recent line, in a hand that shook. *Let me want it. Just let me want it.*\n\n'Most of these will not be answered the way they were asked. That is not the sad part.' He caps his pencil. 'The sad part is that most of these were never asked out loud. I write what people bring me so it stops being only inside a head. The basin does the rest — this is other people's asking, kept moving so it does not settle.'"
+          },
+          "choices": [
+            {
+              "text": "Add your own line to the ledger",
+              "description": "Your handwriting will be in a book of strangers.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 4,
+                "compassion": 6
               },
               "next": 2,
-              "gift": "faith",
-              "fruit": "peace"
+              "cost": {
+                "wisdom": 3
+              },
+              "setFlag": "wrote_in_ledger",
+              "gift": "service",
+              "memoryVerse": "Philippians 4:6",
+              "fruit": "goodness"
             },
             {
-              "text": "Study the Scriptures together",
-              "description": "Open the Bible with the pastor to understand sound doctrine and God's revelation.",
+              "text": "Read the oldest line aloud",
+              "description": "Someone's handwriting from years ago, still waiting.",
               "effects": {
-                "faith": 5,
-                "wisdom": 15,
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 2,
+              "setFlag": "read_the_oldest",
+              "fruit": "kindness"
+            },
+            {
+              "text": "Ask why he does not pray these himself",
+              "description": "He writes them down. He does not seem to be asking for them.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 12,
                 "compassion": 0
               },
-              "next": 3,
-              "gift": "teaching",
-              "fruit": "self-control"
+              "next": 2,
+              "setFlag": "asked_why_not_he"
+            }
+          ]
+        },
+        {
+          "text": "You put a finger in the basin, expecting cold. It is not cold.\n\nThe movement of the water stops the instant you touch it — not stilling, but *organising*, the way a crowd organises when someone important has come to the edge of it. Then it resumes, and something has changed in it that you can feel but not describe.\n\nThe old man has not moved, but he is watching now. 'Most people try to make it stop entirely,' he says. 'They want it calm. Calm means nothing is being asked for. This water is not calm because people are asking. It is not restless either, and that is the part people never understand — being asked and being anxious are not the same thing.'\n\nHe taps the ledger without looking at it. 'A person who wants nothing is not at peace. A person who is not asking for anything has simply gone quiet, and going quiet is not the same as being answered.'\n\nYou realise your own breathing has changed. You did not decide to change it. It has simply stopped the shallow, held-breath, waiting-for-a-verdict rhythm you have been carrying since the crossroads, and started keeping time with the basin instead.",
+          "setting": "The water organises around your finger, then resumes, changed.",
+          "choices": [
+            {
+              "text": "Drink from the basin",
+              "description": "Other people's asking, kept moving.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 4,
+                "compassion": 12
+              },
+              "next": 2,
+              "cost": {
+                "wisdom": 5
+              },
+              "setFlag": "drank_from_basin",
+              "fruit": "self-control",
+              "memoryVerse": "John 7:37"
             },
             {
-              "text": "Practice biblical fellowship",
-              "description": "Serve alongside the pastor in ministering to others through Christ's love.",
+              "text": "Pull your hand out and let it resume",
+              "description": "Not everything touching is the same as staying.",
               "effects": {
-                "faith": 5,
-                "wisdom": 5,
-                "compassion": 15
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 2
               },
-              "next": 8,
+              "next": 2,
+              "setFlag": "let_it_resume"
+            },
+            {
+              "text": "Put your hand back and keep it there",
+              "description": "Stay in the crowd while it is moving.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 2,
+                "compassion": 8
+              },
+              "next": 2,
+              "setFlag": "stayed_in_the_water"
+            }
+          ]
+        },
+        {
+          "text": "You kneel, and for a while nothing happens, which turns out to be the whole point.\n\nThe old man does not interrupt. He goes back to his ledger. A bird that you did not notice starts up somewhere high in the overgrowth and is abruptly not there. Somewhere beyond the wall a cart goes past on a road you cannot see, and does not come back.\n\nThen he says, conversationally, without any particularity at all: 'The one who built the wall did not build it to keep you out. He built it so that what is in here would not be disturbed by what is out there. You will find that most walls people build are one or the other and never both, and it is usually the second kind that teaches the hardest thing.'\n\nHe does not ask whether you prayed. He does not ask what you said. He turns a page.\n\n'When you are ready,' he says, 'there is a door on the far side of the garden. It comes out somewhere people will want to talk to you. That is usually the harder half.'",
+          "setting": "A bird, a cart, a page turned. No one asks what you prayed.",
+          "choices": [
+            {
+              "text": "Ask him what he prays for",
+              "description": "The man who writes other people's asking.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 8
+              },
+              "nextScene": 4,
+              "setFlag": "asked_him_his_own"
+            },
+            {
+              "text": "Get up and find the far door",
+              "description": "The harder half starts now.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 6
+              },
+              "nextScene": 4,
+              "setFlag": "went_to_the_door",
+              "fruit": "faithfulness"
+            },
+            {
+              "text": "Stay kneeling and ask him to keep sitting",
+              "description": "Some minutes are worth more once you are in them.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 2,
+                "compassion": 6
+              },
+              "nextScene": 4,
+              "setFlag": "asked_him_to_stay",
+              "memoryVerse": "Psalm 46:10"
+            }
+          ]
+        },
+        {
+          "text": "He looks up for the first time, and his face is older than you assumed.\n\n'Mine?' he says. 'I pray one line, and I have prayed it so long it has worn smooth.' He turns the ledger to a blank page at the very back, where there is a single entry in the same four hands as the rest — but older. Much older. The pencil has been gone over many times.\n\n*Let them come.*\n\n'Everyone who walks into this garden wants something,' he says. 'They come in asking, or they come in raging, or they come in pretending they have already asked. I only ever wanted one thing, and I have never been able to say it out loud in a way that sounded like a person rather than a beggar. So I write it here, and I do not know whether it has been answered, and I have kept this garden a very long time on the strength of not knowing.'\n\nHe closes the book. 'The basin moves because they ask. The book exists because I asked. If the door out there is where you find out what any of it was for, you will find out there. But I will tell you the honest thing first, which is that people who find out tend to need this garden again within a year, and that is not discouragement. That is just what asking turns out to be.'",
+          "setting": "One line, gone over many times. Let them come.",
+          "variant": {
+            "flag": "went_to_the_door",
+            "text": "He looks up as you reach the far door, and his face is older than you assumed.\n\n'You are going,' he says. 'Go. But take the book with you for a moment — no, just open it, I will hold it.' He turns to the back page, where a single line sits in the same four hands as the rest but far older, gone over many times with a pencil.\n\n*Let them come.*\n\n'Everyone who comes into this garden wants something,' he says. 'They come asking, or raging, or pretending they have already asked. I only ever wanted one thing and have never been able to say it out loud in a way that sounded like a person rather than a beggar. So I write it here, and I do not know whether it has been answered, and I have kept this garden a very long time on the strength of not knowing.'\n\nHe holds the book out. 'People who find out at the far door tend to need this garden again within a year. That is not discouragement. That is what asking turns out to be.'"
+          },
+          "choices": [
+            {
+              "text": "\"Let them come,\" you say, out loud",
+              "description": "Said it the way you would say it to God.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 6,
+                "compassion": 10
+              },
+              "next": 2,
+              "setFlag": "said_it_out_loud",
+              "gift": "faith",
+              "memoryVerse": "Matthew 7:7",
+              "fruit": "joy"
+            },
+            {
+              "text": "Take the ledger and carry it with you",
+"description": "Other people's asking, going out the door with you.",
+          "effects": {
+            "faith": 8,
+            "wisdom": 10,
+            "compassion": 8
+          },
+          "next": 8,
+              "setFlag": "carried_the_ledger",
               "gift": "service",
               "fruit": "love"
+            },
+            {
+              "text": "Leave the ledger and open the far door",
+              "description": "Some things stay here so others can find them.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 12,
+                "compassion": 4
+              },
+              "next": 2,
+              "cost": {
+                "compassion": 4
+              },
+              "setFlag": "left_it_behind",
+              "gift": "discernment",
+              "fruit": "self-control"
             }
           ]
         }

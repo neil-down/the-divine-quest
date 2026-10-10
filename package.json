@@ -13,6 +13,8 @@
     "deploy": "node esbuild.config.js && npx --yes gh-pages -d dist",
     "dev": "node esbuild.config.js --watch",
     "smoke": "node smoke-test.mjs",
+    "depth": "node scripts/depth-gate.mjs",
+    "depth:enforce": "node scripts/depth-gate.mjs --enforce",
     "browser:smoke": "node browser-smoke.mjs"
   },
   "devDependencies": {

@@ -49,6 +49,13 @@ jobs:
       - name: real-Chromium browser suite
         run: npm run browser:smoke
 
+      # Reports the content depth (scenes/chapter, words/scene, branching,
+      # consequences) without failing, so the number is visible in CI while the
+      # writing is still in progress. Flip to `npm run depth:enforce` once the
+      # chapters are actually deep.
+      - name: Content depth (report)
+        run: npm run depth
+
   # GitHub Pages cannot serve a private repository on the Free plan, so this
   # job fails with a 404 on "Creating Pages deployment" when the repo is
   # private. The tests in `tests` are the point of this workflow; deploy is

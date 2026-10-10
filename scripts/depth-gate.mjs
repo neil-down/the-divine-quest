@@ -78,7 +78,10 @@ for (const ch of chapters) {
 }
 
 const deepCount = rows.filter((r) => r.deep).length;
-const wordsPerChapter = totals.chapters ? Math.round(totals.words / chapters.length) : 0;
+// NOTE: divide by chapters.length, not totals.chapters - that key does not
+// exist, so wordsPerChapter silently read 0 and reddened the gate for the
+// wrong reason.
+const wordsPerChapter = chapters.length ? Math.round(totals.words / chapters.length) : 0;
 
 console.log(`depth: ${chapters.length} chapters · ${totals.scenes} scenes · ${totals.words} narrative words`);
 console.log(`words/chapter ${wordsPerChapter} · choices ${totals.choices} · branching choices ${totals.branchPoints} · consequences ${totals.consequenceFlags}`);

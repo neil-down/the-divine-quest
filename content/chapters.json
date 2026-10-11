@@ -451,13 +451,13 @@
             },
             {
               "text": "Take the ledger and carry it with you",
-"description": "Other people's asking, going out the door with you.",
-          "effects": {
-            "faith": 8,
-            "wisdom": 10,
-            "compassion": 8
-          },
-          "next": 8,
+              "description": "Other people's asking, going out the door with you.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 8
+              },
+              "next": 8,
               "setFlag": "carried_the_ledger",
               "gift": "service",
               "fruit": "love"
@@ -485,48 +485,228 @@
     {
       "title": "The Library of God's Word",
       "theme": "scripture",
-      "location": "The Library of God's Word",
+      "location": "A library with no ceiling",
       "verse": "2 Timothy 3:16",
       "scenes": [
         {
-          "text": "Before you stands the sacred library, containing the complete canon of Scripture and the writings of the Reformers. The books glow with the light of divine inspiration, and you can hear the collective wisdom of God's people throughout the ages. A guardian appears, holding a key that can unlock any biblical truth you seek.",
-          "setting": "Endless shelves of glowing manuscripts rise toward a vaulted ceiling lit like a starry sky.",
+          "text": "You expected a library. You have not got a library. You have got a shaft — a vertical shaft, wide as a city block, descending past every estimate of depth you are willing to make, and every surface of it is shelf.\n\nShelves on the walls. Shelves that cantilever out into the open air and hold by some principle of their own. Ladders set into the rock face at angles that should not be possible. Lamps at intervals that are lit, and stay lit, and cast light that falls the way light falls in a garden at four in the afternoon — long, angled, unhurried. Between the shelves, walkways. Between the walkways, more shelves going the other way.\n\nAnd the quiet. The quiet is the architectural detail nobody warns you about. It is not the silence of an empty room. It is the silence of a place where the things that make noise are being read by something that has been doing it a very long time and has stopped turning pages.\n\nA woman is shelving books three levels below you, moving with the unhurried competence of someone who has been doing this since before you could read. She does not look up. 'You will want to see the catalogue,' she says. 'Everyone does. The catalogue is not what you think it is, but it is where you have to start.'",
+          "setting": "A vertical shaft. Every surface is a shelf. The light is four in the afternoon and the quiet has weight.",
           "choices": [
             {
-              "text": "Study the Old Testament",
-              "description": "Delve into the Law and Prophets that point forward to Christ's coming.",
+              "text": "Ask her what the catalogue actually is",
+              "description": "She has been shelving here longer than you have been reading.",
               "effects": {
-                "faith": 15,
+                "faith": 2,
+                "wisdom": 8,
+                "compassion": 2
+              },
+              "nextScene": 1,
+              "setFlag": "asked_the_catalogue",
+              "memoryVerse": "Psalm 119:105"
+            },
+            {
+              "text": "Take a book from the nearest shelf and open it",
+              "description": "Whatever it is, it has been waiting to be opened.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 2,
+              "setFlag": "opened_blind"
+            },
+            {
+              "text": "Go to the ladder and start climbing",
+              "description": "The higher shelves are where the light is best and the reading is hardest.",
+              "effects": {
+                "faith": 6,
                 "wisdom": 10,
                 "compassion": 0
               },
-              "next": 13,
-              "gift": "wisdom",
-              "fruit": "patience"
-            },
-            {
-              "text": "Read the New Testament",
-              "description": "Explore the Gospels and Epistles that reveal Christ's redemptive work.",
-              "effects": {
-                "faith": 0,
-                "wisdom": 20,
-                "compassion": 5
+              "cost": {
+                "compassion": 3
               },
-              "next": 4,
+              "nextScene": 3,
+              "setFlag": "climbed_for_it"
+            }
+          ]
+        },
+        {
+          "text": "She shelves the book she is holding, squares it, and turns around for the first time.\n\n'It is a library,' she says, 'in the sense that a body is a collection of cells. Technically true, and it will not help you if you break your arm.' She starts up the ladder without waiting to see whether you follow. You do.\n\nThe catalogue is at a reading desk. It is not a card index and it is not a screen. It is a single enormous book, open, with two columns of names going down both pages, and the names are not titles. They are people. Some you recognise. Most you do not. Beside each name is a line, and the line is what that person found in here — not what they read, what they *found*, which is a different thing, and the difference is the whole point of the catalogue.\n\nShe puts a finger on one of the lower lines. 'This one came in looking for an argument and found a sentence he had been carrying for thirty years without knowing it had an address.' She moves her finger three lines up. 'That one came in for comfort and left with an instruction. She was furious about it for a fortnight. She is back on Thursdays.'\n\nThe catalogue has no subject headings. It has people.",
+          "setting": "The catalogue is a book of names with a line each. No subject headings.",
+          "variant": {
+            "flag": "climbed_for_it",
+            "text": "She notices the chalk on your hands from the ladder. 'You climbed,' she says. 'Good. That is how most of them start, though most of them start by accident.'\n\nThe catalogue is at a reading desk. It is not a card index and it is not a screen. It is a single enormous book, open, with two columns of names going down both pages, and the names are not titles. They are people. Some you recognise. Most you do not. Beside each name is a line, and the line is what that person found in here — not what they read, what they *found*, which is a different thing, and the difference is the whole point.\n\nShe puts a finger on one of the lower lines. 'This one came in looking for an argument and found a sentence he had been carrying for thirty years without knowing it had an address.' She moves it three lines up. 'That one came in for comfort and left with an instruction. She was furious for a fortnight. She is back on Thursdays.'"
+          },
+          "choices": [
+            {
+              "text": "Find your own line in the catalogue",
+              "description": "You are not here yet. But you are going to be.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 2
+              },
+              "next": 3,
+              "setFlag": "found_your_line",
               "gift": "knowledge",
-              "fruit": "goodness"
+              "fruit": "peace"
             },
             {
-              "text": "Examine the Reformation writings",
-              "description": "Learn from Luther, Calvin, and other Reformers who recovered biblical truth.",
+              "text": "Read the unfilled page at the back",
+              "description": "Blank lines. Waiting for names.",
               "effects": {
                 "faith": 10,
-                "wisdom": 5,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "next": 3,
+              "setFlag": "read_the_blank_page"
+            },
+            {
+              "text": "Ask why she stays in the shaft instead of reading",
+              "description": "She has the run of the place and is shelving other people's books.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 3,
+              "setFlag": "asked_why_she_stays"
+            }
+          ]
+        },
+        {
+          "text": "The book is light, and it opens badly, the way a book opens when it has been read so often it has lost all interest in behaving like an object.\n\nThe page it falls open at is not the beginning. Somebody has been here recently — you can tell by the way the page has spring, and by a pencil line under a clause. The line under the clause is not under the words you would expect. It is under four words in the middle of a sentence, and the sentence is about a harvest, and the four words make it mean something else entirely.\n\nYou read the sentence three times. The first time you read it as a statement about agriculture. The second time you read it as a statement about patience. The third time you understand that you have read this sentence a hundred times in a hundred different places and never once read *these four words*, because until now you had no reason to stop there.\n\nNothing in the shaft changes. The lamps are as they were. And yet you are holding a book that has been sitting within arm's reach of the walkway, available to anyone, for however long this shaft has stood, and you are the first person in that time to have opened it at that page and stopped at that clause.",
+          "setting": "The page falls open at a harvest sentence with four words underlined.",
+          "choices": [
+            {
+              "text": "Take the book with you",
+              "description": "Some explanations do not survive being put down.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 2
+              },
+              "next": 3,
+              "setFlag": "kept_the_light_book",
+              "gift": "knowledge",
+              "memoryVerse": "Psalm 119:130",
+              "fruit": "self-control"
+            },
+            {
+              "text": "Look for what else was underlined elsewhere in it",
+              "description": "Someone read this before you and marked it.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 12,
+                "compassion": 2
+              },
+              "next": 3,
+              "setFlag": "followed_the_pencil"
+            },
+            {
+              "text": "Put it back exactly where it was",
+              "description": "It was waiting for the next person, and it can wait.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 4,
+                "compassion": 6
+              },
+              "next": 3,
+              "setFlag": "reshelved_it",
+              "fruit": "faithfulness"
+            }
+          ]
+        },
+        {
+          "text": "The ladder goes further than it should. You notice this at about the point where the light stops being four in the afternoon and becomes simply light, without a time attached.\n\nThere are no shelves on the upper levels. That is the first thing. Or rather, there are shelves, and the shelves are empty, and they have been empty long enough that the dust on them has been disturbed by nothing for a long while. But the ladders carry on up, and the dust on the ladder rungs does not.\n\nShe is not following you. That is how you know she is not mocking you.\n\nAt the top there is no door, because there is no top. There is the last rung and then the air, and the sense that you are standing on the surface of something that has a far side you cannot see from here, and never will, from here. The lamps below are going out in sequence now, one every few seconds, all the way down the shaft. It is not ominous. It is closing time for that level.\n\nYou have climbed a long way to learn that the reading is not better up here. It is only further from the shelves that are full.",
+          "setting": "Empty shelves, no dust on the rungs, then no rungs. The lamps below going out in sequence.",
+          "choices": [
+            {
+              "text": "Climb back down past the empty shelves",
+              "description": "The books are down there, and you did not come here to look at the view.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 4
+              },
+              "next": 3,
+              "setFlag": "came_back_down",
+              "fruit": "self-control"
+            },
+            {
+              "text": "Ask the woman, when you reach her, why the upper levels exist",
+              "description": "Somebody ladders up there. The rungs are clean.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 2
+              },
+              "next": 3,
+              "setFlag": "asked_why_empty_shelves"
+            },
+            {
+              "text": "Start shelving alongside her, without being asked",
+              "description": "The way to learn what a place is for.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 6,
+                "compassion": 12
+              },
+              "next": 3,
+              "setFlag": "shelved_beside_her",
+              "gift": "service",
+              "memoryVerse": "Colossians 3:23",
+              "fruit": "faithfulness"
+            }
+          ]
+        },
+        {
+          "text": "The shelf you are looking for is not where the ladder says it should be, and the woman explains why without being asked.\n\n'Nothing in here is organised by subject,' she says, reshelving. 'Subjects are what you use when you do not know what you are looking for. Everything here is shelved by what it does to the person who opens it.' She gestures at the stack in your arms — three books you have picked up and cannot put down, none of which have anything to do with the other. 'You are holding an argument, an elegy, and a set of instructions. They are on the same shelf because they arrive in the same hands at the same time of life.'\n\nShe takes one of the three, reads the spine, and puts it back three feet to the left. 'People who come here looking for the former prophets get sent down a level. People who came here to *find* the former prophets are already on the right shelf, and they usually have no idea they came for that.'\n\nThe catalogue, you now understand, is not a finding aid. It is a record of people. And the shelves are not a classification. They are a picture of what the reading does, which means the only way to find your shelf is to have read enough of it to know where you hurt.",
+          "setting": "Shelved by what the book does to the person who opens it: an argument, an elegy, and a set of instructions.",
+          "variant": {
+            "flag": "found_your_line",
+            "text": "The woman is not surprised to see you holding your own line.\n\n'You found yourself,' she says. 'Almost everyone does, and almost everyone is thrown by it for a week.' She takes the book in your hands, reads the spine, and puts it back three feet to the left. 'Your line says you came here looking for a proof. You will notice your shelf is on the same run as the laments.'\n\n'Nothing here is organised by subject. Subjects are for when you do not know what you want. Everything is shelved by what it does to the person who opens it.' She gestures at your stack — an argument, an elegy, and a set of instructions, none related. 'Those three are on the same shelf because they arrive in the same hands at the same time of life.'"
+          },
+          "choices": [
+            {
+              "text": "Take the laments off the shelf you are standing at",
+              "description": "The shelf you did not come here for.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 3,
+              "setFlag": "took_the_laments",
+              "gift": "mercy",
+              "memoryVerse": "Psalm 34:18",
+              "fruit": "kindness"
+            },
+            {
+              "text": "Ask her to shelve something with you",
+              "description": "Two people, one stack, whatever it is she is doing.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
                 "compassion": 10
               },
-              "next": 4,
-              "gift": "discernment",
-              "fruit": "faithfulness"
+              "next": 3,
+              "setFlag": "shelved_alongside",
+              "fruit": "gentleness"
+            },
+            {
+              "text": "Go down to the former prophets, where you were sent",
+              "description": "You came for a proof. The proof is down a level.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 12,
+                "compassion": 2
+              },
+              "next": 13,
+              "setFlag": "went_down_a_level",
+              "fruit": "patience"
             }
           ]
         }

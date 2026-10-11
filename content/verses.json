@@ -9,6 +9,13 @@
       "text": "Yahweh is my shepherd: I shall lack nothing."
     },
     {
+      "ref": "Psalm 34:18",
+      "book": "Psalm",
+      "chapter": 34,
+      "verse": 18,
+      "text": "Yahweh is near to those who have a broken heart, and saves those who have a crushed spirit."
+    },
+    {
       "ref": "Psalm 46:10",
       "book": "Psalm",
       "chapter": 46,
@@ -28,6 +35,13 @@
       "chapter": 119,
       "verse": 105,
       "text": "Your word is a lamp to my feet, and a light for my path."
+    },
+    {
+      "ref": "Psalm 119:130",
+      "book": "Psalm",
+      "chapter": 119,
+      "verse": 130,
+      "text": "The entrance of your words gives light. It gives understanding to the simple."
     },
     {
       "ref": "Proverbs 3:5",
@@ -280,6 +294,13 @@
       "chapter": 4,
       "verse": 6,
       "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God."
+    },
+    {
+      "ref": "Colossians 3:23",
+      "book": "Colossians",
+      "chapter": 3,
+      "verse": 23,
+      "text": "And whatever you do, work heartily, as for the Lord, and not for men,"
     },
     {
       "ref": "2 Timothy 1:7",

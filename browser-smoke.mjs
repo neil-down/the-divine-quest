@@ -203,13 +203,21 @@ try {
   await dismissBlessings();
   await page.locator('#battle-overlay button', { hasText: 'Prayer' }).first().click().catch(() => {});
   await wait(4000); // victory pause (3s) + cleanup
-  const battleOver = await page.evaluate(() => ({
-    overlayGone: !document.getElementById('battle-overlay') ||
-      document.getElementById('battle-overlay').classList.contains('hidden'),
-    faith: window.game.playerStats.faith,
-    battleEnded: !!window.battle && window.battle.battleEnded,
-    inBattle: !!(window.battle && window.battle.inBattle)
-  }));
+  // Victory closes the overlay on a timer. A single check raced it and failed
+  // intermittently (the stat had already risen, the overlay had not yet gone).
+  // Poll for the overlay to actually clear, exactly as a player would wait.
+  let battleOver = null;
+  for (let i = 0; i < 40; i++) {
+    battleOver = await page.evaluate(() => ({
+      overlayGone: !document.getElementById('battle-overlay') ||
+        document.getElementById('battle-overlay').classList.contains('hidden'),
+      faith: window.game.playerStats.faith,
+      battleEnded: !!window.battle && window.battle.battleEnded,
+      inBattle: !!(window.battle && window.battle.inBattle)
+    }));
+    if (battleOver.overlayGone) break;
+    await wait(100);
+  }
   step('browserBattleWon', battleOver.overlayGone && battleOver.faith > faithBefore,
     `faith ${faithBefore}->${battleOver.faith}`);
   // attempted double victory must be a no-op (guarded)

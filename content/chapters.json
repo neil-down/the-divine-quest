@@ -714,50 +714,218 @@
     },
     {
       "title": "The Mission Field",
-      "theme": "mission",
-      "location": "A Village in Need",
-      "verse": "Romans 10:14",
+      "theme": "evangelism",
+      "location": "A street of stalls at holiday",
+      "verse": "Matthew 28:19",
       "scenes": [
         {
-          "text": "You arrive at a village where the need for the Gospel is great, yet so is the hope found in Christ. The people here face spiritual darkness, yet they bear God's image and can hear His call — and faith itself, when it comes, is His gift (Eph 2:8). Their cries rise toward the throne of grace, where Christ alone mediates (1 Tim 2:5).",
-          "setting": "Dusty streets and open doorways; children pause in their play to watch the stranger arrive.",
+          "text": "The road out of the library opens onto a festival street, and the festival is not yours.\n\nThat is the first thing. You have come from a place where every lamp is lit for the reading and the quiet is deep enough to stand in; here there is music from several directions at once, and smoke from something being cooked in oil, and a long line of stalls selling things you cannot identify, each with a vendor calling the price of it in a dialect you half-follow.\n\nThe crowd is thick. It moves in a current that has nothing to do with you, and the current is going somewhere. Twice you step aside for a cart and twice you step wrong. Nobody jostles you; there is simply no room for a person who is still deciding whether they are walking.\n\nAt the mouth of the street a woman stands with a table, not a stall. A table, and on it a stack of plain paper and a jar of ink and one small bell, and she is not calling a price for anything. She watches the street the way a person watches weather, and every so often she says something very short to somebody who is already going past, and they stop.\n\nYou do not hear what she says. You only see them stop.",
+          "setting": "Festival. Music from several directions. A table where the stalls are, with a bell on it.",
           "choices": [
             {
-              "text": "Preach the Gospel",
-              "description": "Share the good news of Jesus Christ and His salvation.",
+              "text": "Stand still and let the current pass you",
+              "description": "You cannot see the street while you are in it.",
               "effects": {
-                "faith": 20,
-                "wisdom": 5,
-                "compassion": 5
+                "faith": 4,
+                "wisdom": 8,
+                "compassion": 4
               },
-              "next": 14,
-              "gift": "evangelism",
-              "fruit": "joy"
+              "nextScene": 1,
+              "setFlag": "stood_still_first",
+              "memoryVerse": "Psalm 46:10"
             },
             {
-              "text": "Teach sound doctrine",
-              "description": "Instruct the people in biblical truth and Reformed theology.",
+              "text": "Go straight to the table and the bell",
+              "description": "Somebody is doing something here that works.",
               "effects": {
-                "faith": 5,
+                "faith": 8,
+                "wisdom": 4,
+                "compassion": 6
+              },
+              "nextScene": 2,
+              "setFlag": "went_to_the_table"
+            },
+            {
+              "text": "Follow the current to whatever they are all going to",
+              "description": "Four hundred people are going somewhere. That is information.",
+              "effects": {
+                "faith": 4,
                 "wisdom": 10,
+                "compassion": 2
+              },
+              "nextScene": 3,
+              "setFlag": "followed_the_crowd"
+            }
+          ]
+        },
+        {
+          "text": "You press into a doorway and wait, and the street teaches you what it is.\n\nIt is a street of people who are all carrying something and none of whom are going anywhere. Watch them. That is the whole lesson. The man carrying the cage of birds is going the same direction as the woman carrying the crate of oil, and neither is going to a place; they are walking to be seen walking, which is what a festival street is for.\n\nEvery third person stops at the table. It is not the toll, because there is no toll on a festival street, and there is no reason for anyone to stop anywhere. But they stop. She says something short. They listen. Some of them walk on after thirty seconds, and some of them sit down at the table's bench and stay, and some of them put something on the table and take paper with them when they go.\n\nWhat she says cannot be long. It cannot be a sermon; nobody gives a sermon in a doorway at a festival, and if they tried, the current would simply go around them, and it does not go around her.\n\nYou are still standing in the doorway when a child, who has nowhere to be, comes and stands beside you to see what you are looking at.",
+          "setting": "A street of people who are all going somewhere and none of whom are going anywhere.",
+          "choices": [
+            {
+              "text": "Ask the child what the woman at the table does",
+              "description": "Children know the streets. Adults only know the story of the streets.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 4,
+              "setFlag": "asked_the_child",
+              "fruit": "gentleness"
+            },
+            {
+              "text": "Count how many stop, and how many sit down",
+              "description": "You want to know whether it is the street or her.",
+              "effects": {
+                "faith": 2,
+                "wisdom": 12,
+                "compassion": 2
+              },
+              "next": 4,
+              "setFlag": "counted_the_stops"
+            },
+            {
+              "text": "Leave the doorway and work the current like she does",
+              "description": "Short sentences. People going past.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 4,
                 "compassion": 10
               },
               "next": 4,
-              "gift": "teaching",
-              "fruit": "goodness",
-              "memoryVerse": "1 Corinthians 15:3"
-            },
+              "setFlag": "worked_the_current"
+            }
+          ]
+        },
+        {
+          "text": "The table is plain. The paper is plain. The bell is the least plain thing on it, and she rings it only when somebody is paying for something.\n\n'You came from the library,' she says, without looking up. 'Everybody who comes from the library stands in a doorway for an hour first. The ones who come from the back streets go straight for the poor stalls and never find the bell at all.' She straightens a stack of paper that does not need straightening. 'The paper is free. That is what makes people suspicious. They have a price for this in the next street, and it is not low, and it is better printed.'\n\nShe taps the bell once. A woman carrying a crate of oil stops, sets the crate down, and sits at the bench. She does not call for anyone. She does not say anything. She simply waits, and the woman with the crate looks at her hands for a long moment, and then begins to speak.\n\n'That is the whole trade,' she says to you, when the woman with the crate has finished and gone. 'You do not have anything they need. You have a bench and the willingness to sit on it until they decide to tell you what they need. Most people want to sell. Very few want to sit.'",
+          "setting": "Free paper, a suspicious street, and a bench that is the whole trade.",
+          "variant": {
+            "flag": "stood_still_first",
+            "text": "The table is plain. The paper is plain. The bell is the least plain thing on it, and she rings it only when somebody is paying for something.\n\n'You stood in a doorway,' she says, without looking up. 'Good. You are the first from the library in three weeks who waited.' She straightens a stack of paper that does not need straightening. 'The paper is free. That is what makes people suspicious. They have a price for this in the next street, and it is not low, and it is better printed.'\n\nShe taps the bell once. A woman carrying a crate of oil stops, sets it down, and sits at the bench. She does not call for anyone. She does not say anything. She simply waits, and the woman with the crate looks at her hands for a long moment, and then begins to speak.\n\n'That is the whole trade,' she says, when the woman with the crate has finished and gone. 'You do not have anything they need. You have a bench and the willingness to sit on it until they decide to tell you what they need.'"
+          },
+          "choices": [
             {
-              "text": "Demonstrate Christ's love",
-              "description": "Serve the community through practical acts of Christian charity.",
+              "text": "Sit on the bench and wait",
+              "description": "No pitch. No price. Just the bench.",
               "effects": {
-                "faith": 5,
-                "wisdom": 5,
-                "compassion": 20
+                "faith": 10,
+                "wisdom": 6,
+                "compassion": 10
               },
               "next": 4,
-              "gift": "mercy",
+              "cost": {
+                "wisdom": 4
+              },
+              "setFlag": "sat_on_the_bench",
+              "fruit": "patience"
+            },
+            {
+              "text": "Take paper and try the sentence on the current",
+              "description": "Short is the only length that survives this street.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 8
+              },
+              "next": 4,
+              "setFlag": "tried_the_sentence",
+              "memoryVerse": "1 Peter 3:15"
+            },
+            {
+              "text": "Ask her how she decides who to ring the bell for",
+              "description": "There is a rule. There is always a rule at a table like this.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 12,
+                "compassion": 2
+              },
+              "next": 4,
+              "setFlag": "asked_the_rule"
+            }
+          ]
+        },
+        {
+          "text": "The current is going to a shrine at the far end of the street, and the shrine is nothing.\n\nYou expected: steps, and a priest, and an inner room. What is at the end of the street is a low stone box with a lid, and the lid has been left open, and there is nothing in the box but a coin somebody put there to test it.\n\nPeople are nonetheless queuing. Four abreast, orderly, patient — this is the queue of people who have been told what day it is. They come to the box. They look into it. They put in what they have. Some of them leave a small object. One man, at the front of the queue, looks into the empty box for a long time and then takes the coin out, holds it in his palm, and puts it back.\n\nThe vendors at the far end are selling nothing. They have baskets, and they will sell you whatever the shrine is supposed to have provided, at four times the price it costs, and they are doing well. Everybody knows this. The price is not the point.\n\nBy the time you reach the box, the coin someone laid there to test it has been joined by two others, both invisible from the queue.",
+          "setting": "A queue, four abreast, for a box with nothing in it but the coin somebody laid to test it.",
+          "choices": [
+            {
+              "text": "Get in the queue with everybody else",
+              "description": "You cannot understand a queue from outside it.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 4,
+              "setFlag": "queued_with_them"
+            },
+            {
+              "text": "Ask the man at the front why he put the coin back",
+              "description": "He held it. He was not sure. He put it back.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "next": 4,
+              "setFlag": "asked_the_coin_man"
+            },
+            {
+              "text": "Walk away and find the woman with the table",
+              "description": "The queue taught you what the street is for. She can teach you what to do.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 8,
+                "compassion": 4
+              },
+              "next": 4,
+              "setFlag": "left_the_queue"
+            }
+          ]
+        },
+        {
+          "text": "She does not have a sentence. That is what everybody has to learn, and she teaches it by not saying anything until they arrive at it themselves.\n\n'They want a sentence,' she says, folding a sheet of paper. 'One line, something they can say in the next street and be right for the rest of the day. I have a stack of one-liners people have tried to give me. None of them work, because the next street does not want one-liners, it wants to be asked.' She puts the folded paper down. 'You cannot preach a person. You can be the bench they sit on.'\n\nShe looks at you with something close to compassion. 'You are not from here and you are not from the library either. You have been sent, but nobody has told you what the sentence is, and that is not an oversight. The sentence is the one you will have said after you have sat on this bench for a long time and given away a great deal of paper.\n\nShe rings the bell, once, and the current goes on around the table, and the table stands exactly where it was.",
+          "setting": "No sentence. Paper, a bench, and the trade of asking.",
+          "choices": [
+            {
+              "text": "Take a stack of paper and sit down with the bench",
+              "description": "The whole trade is paper, a bench, and the willingness to sit.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 12
+              },
+              "next": 4,
+              "setFlag": "took_the_paper",
+              "gift": "evangelism",
               "fruit": "kindness"
+            },
+            {
+              "text": "Ask the next person who stops the hardest question you have",
+              "description": "Not the one-liner. The question that matters.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 14,
+              "setFlag": "asked_the_hard_question",
+              "gift": "faith",
+              "fruit": "love"
+            },
+            {
+              "text": "Tell her you will come back when you have the sentence",
+              "description": "You will. It just is not today.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "next": 4,
+              "setFlag": "promised_to_come_back",
+              "fruit": "faithfulness"
             }
           ]
         }

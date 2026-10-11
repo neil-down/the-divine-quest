@@ -116,6 +116,22 @@ async function build() {
     }
   }
 
+  // Devotionals are looked up at runtime by date, not by chapter, so their refs
+  // are not reachable by scanning the campaign. Omitting them meant the daily
+  // verse silently lost its text whenever a chapter rewrite stopped referencing
+  // the same ref - which is exactly how 1 Cor 15:3 and Rev 22:13 dropped out.
+  const devotionals = JSON.parse(readFileSync(join(ROOT, 'content', 'devotionals.json'), 'utf8'));
+  for (const d of devotionals.devotionals || []) {
+    if (d.ref) want.add(d.ref);
+  }
+  // Creeds/study-guide verses are also displayed at runtime.
+  try {
+    const creeds = JSON.parse(readFileSync(join(ROOT, 'content', 'creeds.json'), 'utf8'));
+    for (const c of creeds.creeds || creeds.detail || []) {
+      if (c && c.verse) want.add(c.verse);
+    }
+  } catch (e) {}
+
   const byRef = new Map();
   const fetched = new Map(); // `${num}:${chapter}` -> chapter json
 

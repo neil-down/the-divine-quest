@@ -21,5 +21,6 @@ import './audio.js';
 import './faction-system.js';
 import './divine-cosmos.js';
 import './cinematic.js';
+import './cinematic-fx.js';
 import './battle-ascension.js';
 import './pwa.js';

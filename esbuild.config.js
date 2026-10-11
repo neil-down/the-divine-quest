@@ -29,7 +29,7 @@ build({
   }
 
   // Copy PWA + static files (deployed to the site root).
-  ['pwa.js', 'sw.js', 'offline.html', 'manifest.webmanifest'].forEach((file) => {
+  ['pwa.js', 'sw.js', 'offline.html', 'manifest.webmanifest', 'cinematic-fx.js'].forEach((file) => {
     if (existsSync(`${__dirname}/${file}`)) {
       copyFileSync(`${__dirname}/${file}`, `${outDir}/${file}`);
       console.log(`Copied ${file} -> dist/`);

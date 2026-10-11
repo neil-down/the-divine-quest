@@ -1,0 +1,147 @@
+{
+  "voice": "en-GB-RyanNeural",
+  "rate": "-6%",
+  "pitch": "-2Hz",
+  "clips": {
+    "ch00s0": {
+      "file": "assets/vendor/voice/ch00s0.mp3",
+      "chapter": 0,
+      "scene": 0,
+      "title": "The Crossroads of Grace",
+      "text": "You have been walking since before you could name the road. Now it stops at a fork, and the ground beneath your feet is warm, which is the first thing that tells you this place is not ordinary."
+    },
+    "ch00s1": {
+      "file": "assets/vendor/voice/ch00s1.mp3",
+      "chapter": 0,
+      "scene": 1,
+      "title": "The Crossroads of Grace",
+      "text": "She closes the book — gently, the way you close something read so often that the spine has learned the shape of your hands."
+    },
+    "ch00s2": {
+      "file": "assets/vendor/voice/ch00s2.mp3",
+      "chapter": 0,
+      "scene": 2,
+      "title": "The Crossroads of Grace",
+      "text": "The blue arch is not a door to a room. Standing in it is like standing in the space between two pages of a very large book, where the paper has worn thin enough to show the shape of what is written on the other side."
+    },
+    "ch00s3": {
+      "file": "assets/vendor/voice/ch00s3.mp3",
+      "chapter": 0,
+      "scene": 3,
+      "title": "The Crossroads of Grace",
+      "text": "The helmet comes apart in your hands the way armour does when it has waited a long time to be asked."
+    },
+    "ch00s4": {
+      "file": "assets/vendor/voice/ch00s4.mp3",
+      "chapter": 0,
+      "scene": 4,
+      "title": "The Crossroads of Grace",
+      "text": "The arch resolves into a room that is somehow also the crossroads, because the crossroads is the only place on this road where all three roads can be seen at once."
+    },
+    "ch01s0": {
+      "file": "assets/vendor/voice/ch01s0.mp3",
+      "chapter": 1,
+      "scene": 0,
+      "title": "The Garden of Prayer",
+      "text": "The wall is higher than it needs to be and the gate is unlocked, which tells you something about who keeps this place."
+    },
+    "ch01s1": {
+      "file": "assets/vendor/voice/ch01s1.mp3",
+      "chapter": 1,
+      "scene": 1,
+      "title": "The Garden of Prayer",
+      "text": "He turns the ledger so you can see it, and it takes you a moment to understand that you are looking at requests."
+    },
+    "ch01s2": {
+      "file": "assets/vendor/voice/ch01s2.mp3",
+      "chapter": 1,
+      "scene": 2,
+      "title": "The Garden of Prayer",
+      "text": "You put a finger in the basin, expecting cold. It is not cold."
+    },
+    "ch01s3": {
+      "file": "assets/vendor/voice/ch01s3.mp3",
+      "chapter": 1,
+      "scene": 3,
+      "title": "The Garden of Prayer",
+      "text": "You kneel, and for a while nothing happens, which turns out to be the whole point."
+    },
+    "ch01s4": {
+      "file": "assets/vendor/voice/ch01s4.mp3",
+      "chapter": 1,
+      "scene": 4,
+      "title": "The Garden of Prayer",
+      "text": "He looks up for the first time, and his face is older than you assumed."
+    },
+    "ch02s0": {
+      "file": "assets/vendor/voice/ch02s0.mp3",
+      "chapter": 2,
+      "scene": 0,
+      "title": "The Library of God's Word",
+      "text": "You expected a library. You have not got a library. You have got a shaft — a vertical shaft, wide as a city block, descending past every estimate of depth you are willing to make, and every surface of it is shelf."
+    },
+    "ch02s1": {
+      "file": "assets/vendor/voice/ch02s1.mp3",
+      "chapter": 2,
+      "scene": 1,
+      "title": "The Library of God's Word",
+      "text": "She shelves the book she is holding, squares it, and turns around for the first time."
+    },
+    "ch02s2": {
+      "file": "assets/vendor/voice/ch02s2.mp3",
+      "chapter": 2,
+      "scene": 2,
+      "title": "The Library of God's Word",
+      "text": "The book is light, and it opens badly, the way a book opens when it has been read so often it has lost all interest in behaving like an object."
+    },
+    "ch02s3": {
+      "file": "assets/vendor/voice/ch02s3.mp3",
+      "chapter": 2,
+      "scene": 3,
+      "title": "The Library of God's Word",
+      "text": "The ladder goes further than it should. You notice this at about the point where the light stops being four in the afternoon and becomes simply light, without a time attached."
+    },
+    "ch02s4": {
+      "file": "assets/vendor/voice/ch02s4.mp3",
+      "chapter": 2,
+      "scene": 4,
+      "title": "The Library of God's Word",
+      "text": "The shelf you are looking for is not where the ladder says it should be, and the woman explains why without being asked."
+    },
+    "ch03s0": {
+      "file": "assets/vendor/voice/ch03s0.mp3",
+      "chapter": 3,
+      "scene": 0,
+      "title": "The Mission Field",
+      "text": "The road out of the library opens onto a festival street, and the festival is not yours."
+    },
+    "ch03s1": {
+      "file": "assets/vendor/voice/ch03s1.mp3",
+      "chapter": 3,
+      "scene": 1,
+      "title": "The Mission Field",
+      "text": "You press into a doorway and wait, and the street teaches you what it is."
+    },
+    "ch03s2": {
+      "file": "assets/vendor/voice/ch03s2.mp3",
+      "chapter": 3,
+      "scene": 2,
+      "title": "The Mission Field",
+      "text": "The table is plain. The paper is plain. The bell is the least plain thing on it, and she rings it only when somebody is paying for something."
+    },
+    "ch03s3": {
+      "file": "assets/vendor/voice/ch03s3.mp3",
+      "chapter": 3,
+      "scene": 3,
+      "title": "The Mission Field",
+      "text": "The current is going to a shrine at the far end of the street, and the shrine is nothing."
+    },
+    "ch03s4": {
+      "file": "assets/vendor/voice/ch03s4.mp3",
+      "chapter": 3,
+      "scene": 4,
+      "title": "The Mission Field",
+      "text": "She does not have a sentence. That is what everybody has to learn, and she teaches it by not saying anything until they arrive at it themselves."
+    }
+  }
+}

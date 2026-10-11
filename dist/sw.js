@@ -10,7 +10,7 @@
  * Kenney art sprites + UI icons (CC0).
  * esbuild copies assets/ -> dist/assets/ so these URLs resolve in prod.
  */
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const CACHE_NAME = `divine-quest-${CACHE_VERSION}`;
 const OFFLINE_URL = './offline.html';
 
@@ -34,6 +34,26 @@ const PRECACHE_URLS = [
   './assets/vendor/audio/portal.ogg',
   './assets/vendor/audio/wrong.ogg',
   './assets/vendor/voice/crossroads.mp3',
+  './assets/vendor/voice/ch00s0.mp3',
+  './assets/vendor/voice/ch00s1.mp3',
+  './assets/vendor/voice/ch00s2.mp3',
+  './assets/vendor/voice/ch00s3.mp3',
+  './assets/vendor/voice/ch00s4.mp3',
+  './assets/vendor/voice/ch01s0.mp3',
+  './assets/vendor/voice/ch01s1.mp3',
+  './assets/vendor/voice/ch01s2.mp3',
+  './assets/vendor/voice/ch01s3.mp3',
+  './assets/vendor/voice/ch01s4.mp3',
+  './assets/vendor/voice/ch02s0.mp3',
+  './assets/vendor/voice/ch02s1.mp3',
+  './assets/vendor/voice/ch02s2.mp3',
+  './assets/vendor/voice/ch02s3.mp3',
+  './assets/vendor/voice/ch02s4.mp3',
+  './assets/vendor/voice/ch03s0.mp3',
+  './assets/vendor/voice/ch03s1.mp3',
+  './assets/vendor/voice/ch03s2.mp3',
+  './assets/vendor/voice/ch03s3.mp3',
+  './assets/vendor/voice/ch03s4.mp3',
   './assets/bible/genesis-1.json',
   './assets/bible/exodus-14.json',
   './assets/bible/psalms-23.json',

@@ -770,6 +770,24 @@ class DivineQuest {
         // sibling div so #scripture-reference textContent stays exact for probes.
         try { this._renderFreeBibleLink(shownRef); } catch (e) {}
 
+        // Cinematic layer: letterbox on scene entry, parallax starfield behind
+        // the prose, and a subtitle cue for the scene's setting. Motion-reduced
+        // and fully guarded so jsdom/probes see no change.
+        try {
+          if (window.tdqFX && typeof window.tdqFX.enter === 'function') {
+            window.tdqFX.enter(scene);
+          }
+        } catch (e) {}
+
+        // Narration: play this scene's vendored Edge-TTS clip. Registered as a
+        // listener rather than called directly so a reloaded page (which
+        // reloads this script but keeps the listener intact) still narrates.
+        try {
+          document.dispatchEvent(new CustomEvent('tdq:narrate', {
+            detail: { chapter: this.currentChapter, scene: this.currentScene }
+          }));
+        } catch (e) {}
+
         // Free voice (1.7.0 opt-in, 1.9.0 vendored MP3): narrate the opening.
         // Chapter 0 uses vendored neural MP3 (Edge TTS, offline precached);
         // other chapters use speechSynthesis. Deferred so chapterChanged

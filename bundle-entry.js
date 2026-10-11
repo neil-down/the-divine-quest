@@ -22,5 +22,7 @@ import './faction-system.js';
 import './divine-cosmos.js';
 import './cinematic.js';
 import './cinematic-fx.js';
+import './voice-manifest.js';
+import './narration.js';
 import './battle-ascension.js';
 import './pwa.js';

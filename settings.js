@@ -140,6 +140,11 @@ class Settings {
       } else {
         try { localStorage.setItem('tdq_voice', on ? '1' : '0'); } catch (e) {}
       }
+      // Vendored narration follows the same switch: turning voice on plays the
+      // current scene, turning it off stops whatever is playing.
+      if (window.tdqNarration && typeof window.tdqNarration.setWanted === 'function') {
+        window.tdqNarration.setWanted(on);
+      }
     } catch (e) {}
   }
 

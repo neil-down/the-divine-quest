@@ -788,6 +788,14 @@ class DivineQuest {
           }));
         } catch (e) {}
 
+        // Score: theme the music from the chapter, seeded by the scene so the
+        // same scene always plays the same phrase.
+        try {
+          if (window.tdqMusic && typeof window.tdqMusic.setTheme === 'function') {
+            window.tdqMusic.setTheme(chapter.theme, scene.text);
+          }
+        } catch (e) {}
+
         // Free voice (1.7.0 opt-in, 1.9.0 vendored MP3): narrate the opening.
         // Chapter 0 uses vendored neural MP3 (Edge TTS, offline precached);
         // other chapters use speechSynthesis. Deferred so chapterChanged

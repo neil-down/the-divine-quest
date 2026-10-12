@@ -145,6 +145,11 @@ class Settings {
       if (window.tdqNarration && typeof window.tdqNarration.setWanted === 'function') {
         window.tdqNarration.setWanted(on);
       }
+      // The generative score follows the same switch.
+      if (window.tdqMusic) {
+        if (on && typeof window.tdqMusic.start === 'function') window.tdqMusic.start();
+        else if (!on && typeof window.tdqMusic.stop === 'function') window.tdqMusic.stop();
+      }
     } catch (e) {}
   }
 

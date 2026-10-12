@@ -1176,48 +1176,242 @@
     {
       "title": "The Christian Life",
       "theme": "sanctification",
-      "location": "A Quiet Valley at Dusk",
-      "verse": "2 Corinthians 5:17",
+      "location": "A house at the hour the lamps go on",
+      "verse": "Colossians 3:17",
       "scenes": [
         {
-          "text": "Your journey has transformed you through God's grace. You understand now that theology is not about having all the answers, but about living faithfully according to God's Word. Knowing Christ is not a destination to be reached, but a relationship to be nurtured daily. As you reflect on your path, you realize that every choice, every struggle, and every moment of doubt was part of God's sovereign plan to draw you closer to Himself.",
-          "scripture": true,
+          "text": "You had expected another chamber. What is here is a house.\n\nIt is not a large house. It is the sort of house you have walked past a thousand times in a thousand towns, the sort with a low fence and a lamp behind a curtain and a garden that somebody intends to attend to. The difference is that you are standing at its gate with the door already open, and there is a light on, and the light means somebody is expecting you without having been told.\n\nInside, the room is warm and the warmth has a smell attached to it — bread, or the memory of bread, or a woodfire that was put out an hour ago and has not yet finished saying so. There is a table with two places set. Not one. Two.\n\nAnd there is a basin in the corner by the door, filled with clean water, with a cloth folded over the rim. Whoever lives here filled it before you arrived. You did not ask for it.",
+          "setting": "A house with the door already open, two places set, and water in the basin by the door.",
           "choices": [
             {
-              "text": "Continue in grace",
-              "description": "With renewed faith, continue walking in God's grace each day.",
+              "text": "Wash before you sit at the table",
+              "description": "The water was put there for you. Take it.",
               "effects": {
                 "faith": 10,
-                "wisdom": 10,
+                "wisdom": 4,
                 "compassion": 10
               },
-              "next": 6,
-              "gift": "faith",
-              "fruit": "goodness"
-            },
-            {
-              "text": "Share the Gospel",
-              "description": "Tell others about Christ's love and the salvation found in Him.",
-              "effects": {
-                "faith": 5,
-                "wisdom": 15,
-                "compassion": 10
-              },
-              "next": 11,
-              "gift": "evangelism",
+              "nextScene": 1,
+              "setFlag": "washed_first",
               "fruit": "gentleness"
             },
             {
-              "text": "Live for God's glory",
-              "description": "Devote your life to bringing glory to God in all things.",
+              "text": "Go straight to the table",
+              "description": "Somebody set two places. One of them is yours.",
               "effects": {
-                "faith": 15,
+                "faith": 10,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 2,
+              "setFlag": "went_straight_to_table"
+            },
+            {
+              "text": "Stand at the basin and ask why it was filled before you came",
+              "description": "Nobody was asked. Nobody volunteered. The filling is older than you are.",
+              "effects": {
+                "faith": 8,
                 "wisdom": 10,
-                "compassion": 5
+                "compassion": 6
+              },
+              "nextScene": 3,
+              "setFlag": "asked_about_the_basin"
+            }
+          ]
+        },
+        {
+          "text": "The water is cold, which is the whole of it, and exactly as much of it as you needed.\n\nYou wash. There is nothing in the washing. No words say themselves, and nothing is announced, and the cloth is rougher than it is soft. When you are done you are not cleaner in any way that will show; the road is still on you, and it will be on you tomorrow, and the water has not removed it so much as returned you to a condition in which you can sit down with other people.\n\nYou cross to the table. There are two chairs because there have always been two chairs. One of them has been pulled out. The bread is not warm but it is not stale either, and it was cut before you came in, and there is butter.\n\nNobody comes to check on you. That is the part you will remember.",
+          "setting": "Cold water. A cloth rougher than it is soft. Two chairs, one already pulled out.",
+          "variant": {
+            "flag": "went_straight_to_table",
+            "text": "The table has two chairs. You sit. The bread is cold and cut and there is butter, and nobody comes to check on you, and the not-coming is not neglect — it is the ordinary fact of a house where a guest has arrived and been given the whole of the room.\n\nYou can hear someone in the next room. It is the sound of a person doing something with their hands — sorting, or folding, or putting things where they belong, in the way a person does who has been in the house long enough that the house no longer needs watching.\n\nIt is not a large house. It will not be a large house. You are already beginning to understand that the size was never the offer."
+          },
+          "choices": [
+            {
+              "text": "Eat without waiting",
+              "description": "Some hospitality has a clock and this one does not.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 8
               },
               "next": 6,
-              "gift": "faith",
+              "setFlag": "ate_at_once",
+              "fruit": "joy"
+            },
+            {
+              "text": "Call out and ask who else lives here",
+              "description": "Someone in the next room is doing something with their hands.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 8
+              },
+              "next": 6,
+              "setFlag": "asked_who_else",
+              "gift": "knowledge",
               "fruit": "self-control"
+            },
+            {
+              "text": "Wait, because the two places mean someone is coming",
+              "description": "It was set for two, and only one is seated.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 6,
+                "compassion": 6
+              },
+              "cost": {
+                "faith": 4
+              },
+              "next": 6,
+              "setFlag": "waited_for_the_second",
+              "fruit": "patience"
+            }
+          ]
+        },
+        {
+          "text": "The basin is by the door. It has always been by the door, in every house you have ever been in, and you have never once noticed it was in that position until now, and the noticing is the entire content of the scene.\n\nBy the door, not by the table. You are not required to be clean before you may enter. You are required to be willing to be handled. The water is not a test. It is a fixture, like the lamp and the coat-hook, and it was filled at some hour of the morning by someone who was not asked, and it will be filled again.\n\nThe door, you notice, has no lock. Not a lock that is open — no lock at all. There is nothing on it. The thing that holds the door shut is the decision of whoever is inside the house.",
+          "setting": "By the door, not the table. No lock at all, not an open lock.",
+          "variant": {
+            "flag": "went_straight_to_table",
+            "text": "The basin is by the door and you walked past it, and nobody says anything about that either.\n\nIt has always been by the door, in every house, and you have never once noticed the position until now. By the door, not by the table. You are not required to be clean before you may enter. You are required to be willing.\n\nThe door has no lock — not an open lock, no lock at all. The thing that holds it shut is the decision of whoever is inside."
+          },
+          "choices": [
+            {
+              "text": "Go back and wash now",
+              "description": "The water was there the whole time. That is the point of the position.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 6,
+                "compassion": 10
+              },
+              "next": 6,
+              "setFlag": "went_back_to_the_basin",
+              "fruit": "goodness"
+            },
+            {
+              "text": "Leave the water for whoever comes after you",
+              "description": "It was filled for you. It can be filled again by you.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 12
+              },
+              "next": 6,
+              "setFlag": "left_it_for_the_next",
+              "gift": "service",
+              "fruit": "joy"
+            },
+            {
+              "text": "Ask whether the door has ever needed a lock",
+              "description": "Some houses have had to. Ask about those too.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 12,
+                "compassion": 4
+              },
+              "next": 6,
+              "setFlag": "asked_about_the_lock",
+              "gift": "discernment",
+              "fruit": "love"
+            }
+          ]
+        },
+        {
+          "text": "There is someone in the next room. It is a person, not a presence — that distinction arrives in the first half-second, the way you can tell from the sound of a drawer that it contains spoons.\n\nThey are doing something with their hands. The sound is small and regular and it does not stop when you come in and it does not stop when you ask; only the tempo shifts, the way a person's breathing shifts when you speak to them in another room. Whatever the work is, it is not urgent, and it is not for display, and it is going to continue whether or not you walk in.\n\nThey are not hiding from you. They have not gone quiet in a way that expects you to come and find them. They are simply at work, in a house where the door is unlocked, at the hour the lamps go on, and you have been at the table for a while now.",
+          "setting": "Somebody in the next room, at work. The tempo shifts when you speak. It does not stop.",
+          "choices": [
+            {
+              "text": "Go in and ask what they are doing",
+              "description": "Not what it means. What it is.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 10
+              },
+              "next": 6,
+              "setFlag": "went_into_the_next_room",
+              "gift": "knowledge",
+              "fruit": "goodness"
+            },
+            {
+              "text": "Sit down and do the same thing without being asked",
+              "description": "Whatever it is, there is enough of it for two.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 6,
+                "compassion": 12
+              },
+              "next": 6,
+              "cost": {
+                "wisdom": 5
+              },
+              "setFlag": "joined_the_work",
+              "gift": "service",
+              "fruit": "goodness"
+            },
+            {
+              "text": "Stay at the table and let them work",
+              "description": "Some people are not doing an absence. Some are just working.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 8,
+                "compassion": 6
+              },
+              "next": 6,
+              "setFlag": "let_them_work",
+              "fruit": "gentleness"
+            }
+          ]
+        },
+        {
+          "text": "The life is not a ladder and it is not a chamber, and the house is not a reward for having arrived at the chamber. This is the thing nobody tells you, and the reason most of the people who saw the glory ended up somewhere much smaller.\n\nIt is dishes. It is a basin by the door and a cloth that is rougher than it is soft and a second chair that was pulled out before you got here. It is the ordinary sound of somebody at work in the next room at the hour the lamps go on, in a house with no lock on the door, continuing without commentary because that is what houses are for.\n\nYou will be at this table a thousand times. Most of those times nothing will happen. One of those times a stranger will come through the door with the road still on them, and you will be the one who filled the basin in the morning, without being asked, and you will not mention it.",
+          "setting": "It is dishes. It is a second chair. It is the ordinary sound of work in the next room.",
+          "variant": {
+            "flag": "joined_the_work",
+            "text": "The life is not a ladder and it is not a chamber, and the house is not a reward for the chamber. This is what nobody tells you, and it is the reason most people who saw the glory ended up somewhere much smaller.\n\nIt is dishes. It is the rough cloth. It is the second chair, and it is the two of you at work in the next room with nothing being announced about it.\n\nYou will be at this table a thousand times. Most of those times nothing will happen. One of those times a stranger will come through the door with the road still on them, and you will be the one who filled the basin, without being asked, and you will not mention it."
+          },
+          "choices": [
+            {
+              "text": "Fill the basin for whoever comes after you",
+              "description": "The offer, passed on. Nobody tells them about it either.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 8,
+                "compassion": 12
+              },
+              "next": 6,
+              "setFlag": "filled_it_for_the_next",
+              "gift": "service",
+              "fruit": "love"
+            },
+            {
+              "text": "Stay in the house and do the work for a long time",
+              "description": "There is no other door.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 8,
+                "compassion": 10
+              },
+              "next": 11,
+              "cost": {
+                "wisdom": 4
+              },
+              "setFlag": "stayed_in_the_house",
+              "fruit": "faithfulness"
+            },
+            {
+              "text": "Take the cloth with you when you go",
+              "description": "Some tools travel. The basin does not.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 8
+              },
+              "next": 6,
+              "setFlag": "took_the_cloth",
+              "gift": "exhortation",
+              "fruit": "patience"
             }
           ]
         }

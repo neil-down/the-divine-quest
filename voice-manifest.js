@@ -29,6 +29,11 @@ window.__TDQ_VOICE = {
     "ch04s1": { "file": "assets/vendor/voice/ch04s1.mp3", "chapter": 4, "scene": 1, "title": "The Glory of God" },
     "ch04s2": { "file": "assets/vendor/voice/ch04s2.mp3", "chapter": 4, "scene": 2, "title": "The Glory of God" },
     "ch04s3": { "file": "assets/vendor/voice/ch04s3.mp3", "chapter": 4, "scene": 3, "title": "The Glory of God" },
-    "ch04s4": { "file": "assets/vendor/voice/ch04s4.mp3", "chapter": 4, "scene": 4, "title": "The Glory of God" }
+    "ch04s4": { "file": "assets/vendor/voice/ch04s4.mp3", "chapter": 4, "scene": 4, "title": "The Glory of God" },
+    "ch05s0": { "file": "assets/vendor/voice/ch05s0.mp3", "chapter": 5, "scene": 0, "title": "The Christian Life" },
+    "ch05s1": { "file": "assets/vendor/voice/ch05s1.mp3", "chapter": 5, "scene": 1, "title": "The Christian Life" },
+    "ch05s2": { "file": "assets/vendor/voice/ch05s2.mp3", "chapter": 5, "scene": 2, "title": "The Christian Life" },
+    "ch05s3": { "file": "assets/vendor/voice/ch05s3.mp3", "chapter": 5, "scene": 3, "title": "The Christian Life" },
+    "ch05s4": { "file": "assets/vendor/voice/ch05s4.mp3", "chapter": 5, "scene": 4, "title": "The Christian Life" }
   }
 };

@@ -16,8 +16,8 @@
   ],
   "files": {
     "content/verses.json": {
-      "sha256": "008b6530086709239e0595e49c95b978907f8478cf344218bff6cca5dcb8a489",
-      "bytes": 14729
+      "sha256": "620be66c6e2bc1c19294bbb8f8da0c97c50e593073e843b35fd684401372165e",
+      "bytes": 14978
     },
     "assets/bible/john-3.json": {
       "sha256": "c2e649aa25c18208048ed44bc881ba0aa87d66a2cfbe137814667d350cb5d670",

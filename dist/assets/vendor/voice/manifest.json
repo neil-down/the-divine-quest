@@ -177,6 +177,41 @@
       "scene": 4,
       "title": "The Glory of God",
       "text": "The chamber lets you out the way you asked it not to."
+    },
+    "ch05s0": {
+      "file": "assets/vendor/voice/ch05s0.mp3",
+      "chapter": 5,
+      "scene": 0,
+      "title": "The Christian Life",
+      "text": "You had expected another chamber. What is here is a house."
+    },
+    "ch05s1": {
+      "file": "assets/vendor/voice/ch05s1.mp3",
+      "chapter": 5,
+      "scene": 1,
+      "title": "The Christian Life",
+      "text": "The water is cold, which is the whole of it, and exactly as much of it as you needed."
+    },
+    "ch05s2": {
+      "file": "assets/vendor/voice/ch05s2.mp3",
+      "chapter": 5,
+      "scene": 2,
+      "title": "The Christian Life",
+      "text": "The basin is by the door. It has always been by the door, in every house you have ever been in, and you have never once noticed it was in that position until now, and the noticing is the entire content of the scene."
+    },
+    "ch05s3": {
+      "file": "assets/vendor/voice/ch05s3.mp3",
+      "chapter": 5,
+      "scene": 3,
+      "title": "The Christian Life",
+      "text": "There is someone in the next room. It is a person, not a presence — that distinction arrives in the first half-second, the way you can tell from the sound of a drawer that it contains spoons."
+    },
+    "ch05s4": {
+      "file": "assets/vendor/voice/ch05s4.mp3",
+      "chapter": 5,
+      "scene": 4,
+      "title": "The Christian Life",
+      "text": "The life is not a ladder and it is not a chamber, and the house is not a reward for having arrived at the chamber. This is the thing nobody tells you, and the reason most of the people who saw the glory ended up somewhere much smaller."
     }
   }
 }

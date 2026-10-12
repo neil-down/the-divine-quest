@@ -933,49 +933,241 @@
     },
     {
       "title": "The Glory of God",
-      "theme": "worship",
-      "location": "The Summit of the Mountain",
-      "verse": "Romans 11:36",
+      "theme": "glory",
+      "location": "A chamber that cannot be entered twice",
+      "verse": "Exodus 33:18",
       "scenes": [
         {
-          "text": "You have climbed the mountain of understanding and now stand at its summit. Here, the boundaries between earth and heaven dissolve in the light of God's glory. The divine presence is not something you seek anymore—it is someone you know in Christ Jesus. All your previous choices have led to this moment of worship and adoration.",
-          "setting": "Above the clouds, the air is thin and bright; the whole creation spreads below like a map of grace.",
+          "text": "You had expected a summit. Everyone expects a summit.\n\nWhat is here is a chamber with no obvious floor — that is the first lie your senses tell you, because there is a floor, you are standing on it, and your feet have not asked any questions. The room simply declines to describe itself as having one. The walls are a colour you will later describe to people as gold and be wrong about, and the wrongness will not bother you, because what you actually remember is not the colour but the *weight*.\n\nThe light here has weight. It presses. It does not illuminate the room so much as lean on it, and the leaning is not aggressive. It is the way a hand rests on a sleeping child's back — certain, unhurried, and entirely capable of lifting the room if it wanted to.\n\nThere is a table. It carries nothing. There is a chair, empty, and it faces neither towards you nor away from you, which you will think about for longer than you expect to. And at the far end of the chamber, where the light has gathered itself into something with edges, a presence is keeping still in a way that is very clearly done for your benefit.",
+          "setting": "A room that has no floor and a light that weighs something. A chair that faces neither way.",
           "choices": [
             {
-              "text": "Worship in spirit and truth",
-              "description": "Surrender completely to God, worshiping Him as revealed in Scripture.",
+              "text": "Ask to see the glory, as Moses asked",
+              "description": "You know the story. You know how it ends. You ask anyway.",
               "effects": {
-                "faith": 25,
-                "wisdom": 25,
-                "compassion": 25
+                "faith": 10,
+                "wisdom": 4,
+                "compassion": 4
               },
-              "next": 5,
-              "gift": "worship",
-              "fruit": "joy"
+              "nextScene": 1,
+              "setFlag": "asked_for_glory",
+              "memoryVerse": "Exodus 33:18"
             },
             {
-              "text": "Serve as Christ's ambassador",
-              "description": "Return to the world as an ambassador for Christ, sharing the Gospel.",
+              "text": "Stay standing and say nothing at all",
+              "description": "Some rooms answer differently if you do not speak first.",
               "effects": {
-                "faith": 15,
-                "wisdom": 15,
-                "compassion": 35
+                "faith": 8,
+                "wisdom": 8,
+                "compassion": 4
+              },
+              "nextScene": 2,
+              "setFlag": "stood_in_silence"
+            },
+            {
+              "text": "Go to the empty chair and look at it properly",
+              "description": "It is not facing you. It is not facing away. It is facing both.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 12,
+                "compassion": 2
+              },
+              "nextScene": 3,
+              "setFlag": "examined_the_chair",
+              "gift": "knowledge",
+              "fruit": "love"
+            }
+          ]
+        },
+        {
+          "text": "The answer is not a yes, and it is not a no, and you will spend a long time deciding that it was the first one.\n\nWhat you are shown is not the glory. Nobody is shown the glory. What you are shown is a *place* — a cleft, you understand, though there is no rock here either, no cliff, no seam in anything. You are simply put somewhere that has a back, and the light that was leaning on the room now passes over you without touching you, and the passing is warm.\n\n'You asked for the face,' the presence says, and the voice has no direction at all, which turns out to be the detail that floors you. 'Nobody has asked for the face and been glad of the answer. That is not a warning. It is a fact about what a face is for.'\n\nThe passing continues. You are aware of the chair behind you, still empty, still facing whichever way it was facing.\n\n'You may ask for the hand,' it says. 'Ask for the hand. Ask for the *footprints*, which is a harder question and you know it, because the footprints are where the hand held you up and the hand was wounded doing it.'",
+          "setting": "Not the face. A place with a back. The light passes over and does not touch.",
+          "choices": [
+            {
+              "text": "Ask for the hand",
+              "description": "Ask for the wound, and the hand that still has it.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 8,
+                "compassion": 8
               },
               "next": 5,
-              "gift": "evangelism",
+              "setFlag": "asked_for_the_hand",
               "fruit": "love"
             },
             {
-              "text": "Glorify God in all things",
-              "description": "Live your life to bring glory to God in every thought, word, and deed.",
+              "text": "Ask for the footprints",
+              "description": "Where He carried you. Which is the harder question.",
               "effects": {
-                "faith": 20,
-                "wisdom": 20,
-                "compassion": 20
+                "faith": 12,
+                "wisdom": 8,
+                "compassion": 6
               },
               "next": 5,
-              "gift": "faith",
+              "cost": {
+                "wisdom": 6
+              },
+              "setFlag": "asked_for_footprints",
+              "gift": "knowledge",
+              "memoryVerse": "Psalm 77:19",
               "fruit": "faithfulness"
+            },
+            {
+              "text": "Ask nothing further, and stay in the cleft",
+              "description": "The safest question is the one you did not ask.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 6,
+                "compassion": 6
+              },
+              "next": 5,
+              "setFlag": "stayed_in_the_cleft"
+            }
+          ]
+        },
+        {
+          "text": "The silence does not empty. That is the first thing. You had been told, by people who had never been here, that silence was the absence of something. It is not. It is the thing itself, and it is dense, and it is entirely content.\n\nA long time passes — not the long time of waiting, the long time of a house. Whether the light is still leaning you cannot say, because you have stopped needing to know, and the not-needing is the most extraordinary thing that has happened to you since the crossroads.\n\nWhen the presence speaks it does not fill the silence. It sits inside it.\n\n'You did not ask,' it says, and there is no rebuke in it at all, which is worse and better than either. 'You have stood in a room that cannot be entered twice and declined to request a thing from it. Most people spend forty years here requesting things and call the room a door.'\n\nThe chair, behind you, still faces whichever way it faces.",
+          "setting": "Silence is not absence. It is dense and content, and the voice sits inside it.",
+          "choices": [
+            {
+              "text": "Ask, now, what you should have asked first",
+              "description": "Not for glory. For whatever is actually needed.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 8,
+                "compassion": 6
+              },
+              "next": 5,
+              "setFlag": "asked_late_well"
+            },
+            {
+              "text": "Say you do not want to be the kind of person who asks",
+              "description": "Honest, and it costs you.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 6
+              },
+              "next": 5,
+              "cost": {
+                "faith": 4
+              },
+              "setFlag": "refused_to_ask",
+              "fruit": "gentleness"
+            },
+            {
+              "text": "Sit down on the floor of a room that has no floor",
+              "description": "The room won't mind. It has never minded anything.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "next": 5,
+              "setFlag": "sat_on_nothing",
+              "gift": "knowledge",
+              "fruit": "patience"
+            }
+          ]
+        },
+        {
+          "text": "The chair is empty. That is not the discovery; you knew that. The discovery is that the emptiness is not recent and not waiting.\n\nIt is finished emptiness. The emptiness of a chair that has been sat in by someone who is not coming back for it and will not need it again. You understand, looking at it, that you have been shown a place that was occupied, and that the occupying is over, and that the over is not a tragedy.\n\nSomeone put the chair facing both directions. Both. Not towards the light and away from it — you checked, twice, because you did not believe your own eyes the first time — but towards both at once, the way a doorway faces two rooms, the way a turning faces two roads.\n\nThe room, you now understand, is not a summit. It is a crossing dressed as a summit. The light has weight because it is carrying something. The chair is empty because the sitting is done. And the floor that denies itself is a floor you were never meant to stand on, only pass.",
+          "setting": "Finished emptiness. A chair facing both directions at once. A summit that is a crossing.",
+          "variant": {
+            "flag": "asked_for_glory",
+            "text": "The chair is empty. That is not the discovery; you knew that. The discovery is that the emptiness is not recent and not waiting.\n\nIt is finished emptiness. The emptiness of a chair that has been sat in by someone who is not coming back for it. You understand, looking at it, that you have been shown a place that was occupied, and that the occupying is over, and that the over is not a tragedy.\n\nYou asked for the glory. The glory, it turns out, is this: not the light, not the weight, but the empty chair that is positioned so that whoever comes after can sit down and be facing the same direction the sitter faced. The room is arranged for survivors of a journey.\n\nSomeone put the chair facing both directions. The room, you now understand, is not a summit. It is a crossing dressed as a summit. The light has weight because it is carrying something."
+          },
+          "choices": [
+            {
+              "text": "Sit in the chair",
+              "description": "You will be the first to need it, and the last to be owed it.",
+              "effects": {
+                "faith": 12,
+                "wisdom": 6,
+                "compassion": 6
+              },
+              "next": 5,
+              "cost": {
+                "wisdom": 5
+              },
+              "setFlag": "sat_in_the_chair",
+              "fruit": "faithfulness"
+            },
+            {
+              "text": "Turn the chair to face only the light",
+              "description": "It has been left facing both. That was not an oversight.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "next": 5,
+              "setFlag": "turned_the_chair",
+              "gift": "knowledge",
+              "fruit": "love"
+            },
+            {
+              "text": "Leave the chair exactly as it is and go on",
+              "description": "Some arrangements are not yours to improve.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 6,
+                "compassion": 8
+              },
+              "next": 5,
+              "setFlag": "left_the_chair_alone",
+              "fruit": "peace"
+            }
+          ]
+        },
+        {
+          "text": "The chamber lets you out the way you asked it not to.\n\nThat is the joke, and you get it some way down the next road — that you came looking for a place that could not be entered twice, and the thing that made it unable to be entered twice was leaving it. Every door you have ever walked through has done this. You have only just now noticed that the noticing is the entire product.\n\nBehind you, whether or not it is still true, the light goes back to leaning. The chair stays as it was, whichever way that is. The floor continues not to have an opinion about being stood on.\n\nWhat you carry out is not a memory. It is a fact about a chair — that it was left empty on purpose, positioned for someone who would come after, facing every direction that needed facing at once — and a single sentence, delivered in a voice with no direction at all, which you will repeat to people who then stop asking what you saw:\n\n*It was heavy, and it was not mine, and it held.*",
+          "setting": "Every door does this. You are only now noticing that noticing is the whole product.",
+          "variant": {
+            "flag": "sat_in_the_chair",
+            "text": "The chamber lets you out the way you asked it not to.\n\nYou sat in the chair. It fit, which you had not expected, because you had assumed it was left for someone larger — and the assumption tells you more about you than the chair ever did. Facing both directions at once, from the inside, feels less like a trick and more like the only honest way to sit.\n\nBehind you the light goes back to leaning. The chair stays as it was.\n\nWhat you carry out is not a memory. It is a fact about a chair — that it was left for whoever came next, and you came next, and it held — and a sentence from a voice with no direction at all, which you will repeat to people who then stop asking what you saw:\n\n*It was heavy, and it was not mine, and it held.*"
+          },
+          "choices": [
+            {
+              "text": "Carry the sentence out and teach it to someone else",
+              "description": "You will not remember the weight. You will remember this.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 8,
+                "compassion": 12
+              },
+              "next": 5,
+              "setFlag": "taught_the_sentence",
+              "gift": "teaching",
+              "fruit": "faithfulness"
+            },
+            {
+              "text": "Say nothing about what you saw",
+              "description": "The chamber did not need to be described. Neither do you.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "next": 5,
+              "cost": {
+                "compassion": 4
+              },
+              "setFlag": "kept_silence",
+              "fruit": "self-control"
+            },
+            {
+              "text": "Go back to the crossroads where you still owe a woman a sentence",
+              "description": "You never got it. She is still shelving books.",
+              "effects": {
+                "faith": 10,
+                "wisdom": 6,
+                "compassion": 8
+              },
+              "next": 5,
+              "setFlag": "went_back_to_the_crossroads",
+              "gift": "mercy",
+              "fruit": "self-control"
             }
           ]
         }

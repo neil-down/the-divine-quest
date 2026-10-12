@@ -24,6 +24,11 @@ window.__TDQ_VOICE = {
     "ch03s1": { "file": "assets/vendor/voice/ch03s1.mp3", "chapter": 3, "scene": 1, "title": "The Mission Field" },
     "ch03s2": { "file": "assets/vendor/voice/ch03s2.mp3", "chapter": 3, "scene": 2, "title": "The Mission Field" },
     "ch03s3": { "file": "assets/vendor/voice/ch03s3.mp3", "chapter": 3, "scene": 3, "title": "The Mission Field" },
-    "ch03s4": { "file": "assets/vendor/voice/ch03s4.mp3", "chapter": 3, "scene": 4, "title": "The Mission Field" }
+    "ch03s4": { "file": "assets/vendor/voice/ch03s4.mp3", "chapter": 3, "scene": 4, "title": "The Mission Field" },
+    "ch04s0": { "file": "assets/vendor/voice/ch04s0.mp3", "chapter": 4, "scene": 0, "title": "The Glory of God" },
+    "ch04s1": { "file": "assets/vendor/voice/ch04s1.mp3", "chapter": 4, "scene": 1, "title": "The Glory of God" },
+    "ch04s2": { "file": "assets/vendor/voice/ch04s2.mp3", "chapter": 4, "scene": 2, "title": "The Glory of God" },
+    "ch04s3": { "file": "assets/vendor/voice/ch04s3.mp3", "chapter": 4, "scene": 3, "title": "The Glory of God" },
+    "ch04s4": { "file": "assets/vendor/voice/ch04s4.mp3", "chapter": 4, "scene": 4, "title": "The Glory of God" }
   }
 };

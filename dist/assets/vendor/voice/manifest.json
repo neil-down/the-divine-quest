@@ -142,6 +142,41 @@
       "scene": 4,
       "title": "The Mission Field",
       "text": "She does not have a sentence. That is what everybody has to learn, and she teaches it by not saying anything until they arrive at it themselves."
+    },
+    "ch04s0": {
+      "file": "assets/vendor/voice/ch04s0.mp3",
+      "chapter": 4,
+      "scene": 0,
+      "title": "The Glory of God",
+      "text": "You had expected a summit. Everyone expects a summit."
+    },
+    "ch04s1": {
+      "file": "assets/vendor/voice/ch04s1.mp3",
+      "chapter": 4,
+      "scene": 1,
+      "title": "The Glory of God",
+      "text": "The answer is not a yes, and it is not a no, and you will spend a long time deciding that it was the first one."
+    },
+    "ch04s2": {
+      "file": "assets/vendor/voice/ch04s2.mp3",
+      "chapter": 4,
+      "scene": 2,
+      "title": "The Glory of God",
+      "text": "The silence does not empty. That is the first thing. You had been told, by people who had never been here, that silence was the absence of something. It is not. It is the thing itself, and it is dense, and it is entirely content."
+    },
+    "ch04s3": {
+      "file": "assets/vendor/voice/ch04s3.mp3",
+      "chapter": 4,
+      "scene": 3,
+      "title": "The Glory of God",
+      "text": "The chair is empty. That is not the discovery; you knew that. The discovery is that the emptiness is not recent and not waiting."
+    },
+    "ch04s4": {
+      "file": "assets/vendor/voice/ch04s4.mp3",
+      "chapter": 4,
+      "scene": 4,
+      "title": "The Glory of God",
+      "text": "The chamber lets you out the way you asked it not to."
     }
   }
 }

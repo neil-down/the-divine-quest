@@ -2,6 +2,13 @@
   "version": 1,
   "verses": [
     {
+      "ref": "Exodus 33:18",
+      "book": "Exodus",
+      "chapter": 33,
+      "verse": 18,
+      "text": "He said, “Please show me your glory.”"
+    },
+    {
       "ref": "Psalm 23:1",
       "book": "Psalm",
       "chapter": 23,
@@ -21,6 +28,13 @@
       "chapter": 46,
       "verse": 10,
       "text": "“Be still, and know that I am God. I will be exalted among the nations. I will be exalted in the earth.”"
+    },
+    {
+      "ref": "Psalm 77:19",
+      "book": "Psalm",
+      "chapter": 77,
+      "verse": 19,
+      "text": "Your way was through the sea; your paths through the great waters. Your footsteps were not known."
     },
     {
       "ref": "Psalm 86:5",
@@ -196,13 +210,6 @@
       "chapter": 8,
       "verse": 23,
       "text": "Not only so, but ourselves also, who have the first fruits of the Spirit, even we ourselves groan within ourselves, waiting for adoption, the redemption of our body."
-    },
-    {
-      "ref": "Romans 11:36",
-      "book": "Romans",
-      "chapter": 11,
-      "verse": 36,
-      "text": "For of him, and through him, and to him, are all things. To him be the glory for ever! Amen."
     },
     {
       "ref": "Romans 12:2",

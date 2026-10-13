@@ -52,6 +52,9 @@ jobs:
       - name: Generative score (real WebAudio oscillators)
         run: npm run music:smoke
 
+      - name: Scene-art coverage (every theme has a composition)
+        run: npm run scene:check
+
       # Reports the content depth (scenes/chapter, words/scene, branching,
       # consequences) without failing, so the number is visible in CI while the
       # writing is still in progress. Flip to `npm run depth:enforce` once the

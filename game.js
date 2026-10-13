@@ -779,6 +779,13 @@ class DivineQuest {
           }
         } catch (e) {}
 
+        // Animated scene art: the chapter's composition behind the prose.
+        try {
+          if (window.tdqScene && typeof window.tdqScene.mount === 'function') {
+            window.tdqScene.mount(chapter.theme, scene.text);
+          }
+        } catch (e) {}
+
         // Narration: play this scene's vendored Edge-TTS clip. Registered as a
         // listener rather than called directly so a reloaded page (which
         // reloads this script but keeps the listener intact) still narrates.

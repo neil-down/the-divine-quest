@@ -98,7 +98,7 @@ else {
         const hasNextScene = typeof c.nextScene === 'number'
           && c.nextScene >= 0 && c.nextScene < sceneCount;
         if (!hasNext && !hasNextScene) {
-          push(`${cAt}: neither next (0..${chapters.length - 1}) nor a valid nextScene (0..${(sc.scenes || []).length - 1})`);
+          push(`${cAt}: neither next (0..${chapters.length - 1}) nor a valid nextScene (0..${sceneCount - 1})`);
         }
         // `cost` is authored as a positive magnitude ("this choice costs 4 wisdom")
         // and SUBTRACTED at apply time. Negative values would be a double minus.

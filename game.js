@@ -680,9 +680,11 @@ class DivineQuest {
         // Act II consequences: a scene may carry a variant that unlocks once a
         // prior chapter planted the matching narrative flag. The Pathfinder's
         // Sight grace-shop perk walks variant paths even without the flag.
-        const variantActive = baseScene.variant && (this.flags.has(baseScene.variant.flag)
+        // `variantIf` (content/DEPTH.md) takes priority over legacy `variant`.
+        const vObj = baseScene.variantIf || baseScene.variant;
+        const variantActive = vObj && (this.flags.has(vObj.flag)
             || !!(window.questPerks && window.questPerks.pathfinder));
-        const variant = variantActive ? baseScene.variant : null;
+        const variant = variantActive ? vObj : null;
         const scene = variant
             ? Object.assign({}, baseScene, {
                 text: variant.text || baseScene.text,

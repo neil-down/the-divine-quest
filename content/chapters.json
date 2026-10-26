@@ -2612,7 +2612,11 @@
               "setFlag": "read_the_theses",
               "gift": "teaching",
               "fruit": "self-control",
-              "memoryVerse": "Galatians 2:16"
+              "memoryVerse": "Galatians 2:16",
+              "requirement": {
+                "attribute": "wisdom",
+                "min": 55
+              }
             },
             {
               "text": "Ask what started this — not the theses, the conscience",
@@ -2770,7 +2774,11 @@
               "setFlag": "asked_about_homoousios",
               "gift": "teaching",
               "fruit": "self-control",
-              "memoryVerse": "John 14:6"
+              "memoryVerse": "John 14:6",
+              "requirement": {
+                "attribute": "faith",
+                "min": 60
+              }
             },
             {
               "text": "Ask what five exiles cost him",

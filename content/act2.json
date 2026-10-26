@@ -25,7 +25,13 @@
               "setFlag": "asked_about_the_tower",
               "gift": "wisdom",
               "fruit": "self-control",
-              "memoryVerse": "Luke 14:27"
+              "memoryVerse": "Luke 14:27",
+              "faction": {
+                "The Faithful": 6
+              },
+              "flags": [
+                "pathDiscipleship"
+              ]
             },
             {
               "text": "Ask why He uses executions as an illustration",
@@ -39,7 +45,10 @@
               "setFlag": "asked_about_the_cross_images",
               "gift": "discernment",
               "fruit": "patience",
-              "memoryVerse": "John 14:6"
+              "memoryVerse": "John 14:6",
+              "flags": [
+                "pathCounting"
+              ]
             }
           ]
         },
@@ -183,7 +192,10 @@
               "setFlag": "asked_what_abrahams_faith_looked_like",
               "gift": "discernment",
               "fruit": "patience",
-              "memoryVerse": "Romans 4:3"
+              "memoryVerse": "Romans 4:3",
+              "flags": [
+                "justifiedByFaith"
+              ]
             },
             {
               "text": "Ask why Paul went back past the law at all",
@@ -197,9 +209,16 @@
               "setFlag": "asked_why_paul_went_back",
               "gift": "wisdom",
               "fruit": "self-control",
-              "memoryVerse": "Galatians 2:16"
+              "memoryVerse": "Galatians 2:16",
+              "flags": [
+                "obedientDeparture"
+              ]
             }
-          ]
+          ],
+          "variant": {
+            "flag": "pathDiscipleship",
+            "text": "Because you took up your own cross at the foot of the narrow road, the promise to Abraham feels less like a doctrine and more like the next step of a walk already begun. One night under a sky of impossible stars, the Lord says to you what He said to Abram: count the stars if you can. Abraham believed God, and it was credited to him as righteousness — and the same believing hand is still open, reaching for the same unbroken promise."
+          }
         },
         {
           "text": "Abraham answers the first question himself, because Paul has gone to find water and the old man is not asleep after all. Day to day, he says, looked like this: a tent that moved. A altar he rebuilt in three countries. A wife he told a half-truth about twice, and both times it went badly, and both times the promise survived his own handling of it.\n\nThat last part, he says, is the part nobody puts on the wall. The counted-righteousness was not awarded to a man who got everything right. It was counted to him while he was still a man who counted sheep more reliably than he counted promises.\n\nThen he says the thing Paul will write down in a century: he believed, being as good as dead, that he would become the father of many nations — as many as the stars of heaven. The faith and the barrenness were in the same body, on the same night, and the text does not ask you to admire one and forget the other.",
@@ -340,7 +359,10 @@
               "setFlag": "ran_through_the_gate",
               "gift": "faith",
               "fruit": "peace",
-              "memoryVerse": "Hebrews 6:19"
+              "memoryVerse": "Hebrews 6:19",
+              "flags": [
+                "anchoredHope"
+              ]
             },
             {
               "text": "Stop at the threshold and look back first",
@@ -354,7 +376,14 @@
               "setFlag": "looked_back_at_the_threshold",
               "gift": "discernment",
               "fruit": "patience",
-              "memoryVerse": "Psalm 46:10"
+              "memoryVerse": "Psalm 46:10",
+              "requirement": {
+                "attribute": "wisdom",
+                "min": 60
+              },
+              "flags": [
+                "oathAndPromise"
+              ]
             }
           ]
         },
@@ -493,7 +522,10 @@
               "setFlag": "asked_about_renouncing_today",
               "gift": "exhortation",
               "fruit": "self-control",
-              "memoryVerse": "Titus 2:11"
+              "memoryVerse": "Titus 2:11",
+              "flags": [
+                "graceTrains"
+              ]
             },
             {
               "text": "Ask why grace does the training instead of the law",
@@ -507,7 +539,10 @@
               "setFlag": "asked_why_grace_trains",
               "gift": "wisdom",
               "fruit": "faithfulness",
-              "memoryVerse": "Galatians 2:16"
+              "memoryVerse": "Galatians 2:16",
+              "flags": [
+                "godlyDiscipline"
+              ]
             }
           ]
         },
@@ -651,7 +686,14 @@
               "setFlag": "asked_about_being_made_to_lie_down",
               "gift": "discernment",
               "fruit": "peace",
-              "memoryVerse": "Psalm 23:1"
+              "memoryVerse": "Psalm 23:1",
+              "faction": {
+                "The Faithful": 5,
+                "The Doubting": -2
+              },
+              "flags": [
+                "valleyWalk"
+              ]
             },
             {
               "text": "Ask what restores a soul, specifically",
@@ -665,7 +707,10 @@
               "setFlag": "asked_what_restores",
               "gift": "wisdom",
               "fruit": "gentleness",
-              "memoryVerse": "Psalm 23:1"
+              "memoryVerse": "Psalm 23:1",
+              "flags": [
+                "rodAndStaff"
+              ]
             }
           ]
         },
@@ -780,7 +825,10 @@
               "special": "portal_green",
               "gift": "mercy",
               "fruit": "kindness",
-              "memoryVerse": "Psalm 34:18"
+              "memoryVerse": "Psalm 34:18",
+              "flags": [
+                "shepherdCare"
+              ]
             }
           ]
         }
@@ -809,7 +857,13 @@
               "setFlag": "asked_what_disciple_making_looks_like",
               "gift": "teaching",
               "fruit": "faithfulness",
-              "memoryVerse": "Matthew 28:19"
+              "memoryVerse": "Matthew 28:19",
+              "faction": {
+                "The Faithful": 6
+              },
+              "flags": [
+                "goMakeDisciples"
+              ]
             },
             {
               "text": "Ask why He ends with \"I am with you\"",
@@ -823,9 +877,20 @@
               "setFlag": "asked_about_the_with_you",
               "gift": "worship",
               "fruit": "peace",
-              "memoryVerse": "Matthew 28:19"
+              "memoryVerse": "Matthew 28:19",
+              "requirement": {
+                "attribute": "faith",
+                "min": 65
+              },
+              "flags": [
+                "baptizeTrinity"
+              ]
             }
-          ]
+          ],
+          "variant": {
+            "flag": "valleyWalk",
+            "text": "You arrive on the mountain of Galilee, and behind you is the valley you walked through — the shadow and the nearness of the Shepherd who would not leave. Now the risen Christ speaks with all authority in heaven and on earth: go, therefore, and make disciples of all nations. The One who comforted you in the dark is the One who sends you into the light."
+          }
         },
         {
           "text": "He answers the Tuesday question with people instead of principles, because that is how He answered everything: a fisherman who could not finish a sentence without putting his foot in it, a tax collector who had a ledger full of people who hated him, a zealot who had a list of people he was willing to kill, and a woman at a well who became the first evangelist in Samaria by accident — she left her jar and told a town.\n\nDisciple-making looks like that. It looks like someone who has been caught by authority going back to the places they came from and saying one true thing at a time, in their own language, to people they already know the names of. Baptizing them — a public act, in a public pool, in front of the town that knows your ledger. Teaching them to observe everything — not the parts that are comfortable, all of it, the parts about forgiveness and the parts about crosses.\n\nThe nations are made of villages. The villages are made of people you already know. That is the whole commission, unpacked, and it fits in a Tuesday.",
@@ -967,7 +1032,10 @@
               "setFlag": "asked_who_the_hand_is_tonight",
               "gift": "discernment",
               "fruit": "kindness",
-              "memoryVerse": "1 Corinthians 12:12"
+              "memoryVerse": "1 Corinthians 12:12",
+              "flags": [
+                "useYourGift"
+              ]
             },
             {
               "text": "Ask why Paul compares the church to a body and not an army",
@@ -981,9 +1049,16 @@
               "setFlag": "asked_why_a_body",
               "gift": "wisdom",
               "fruit": "self-control",
-              "memoryVerse": "1 Corinthians 12:12"
+              "memoryVerse": "1 Corinthians 12:12",
+              "flags": [
+                "honorWeaker"
+              ]
             }
-          ]
+          ],
+          "variant": {
+            "flag": "graceTrains",
+            "text": "You step into the hall of the Body of Christ still wearing the lessons of the School of Grace, where you learned to say no to ungodliness and yes to the wise and righteous life. As the body is one and has many members, so also is Christ — and the grace that trained you is the same grace that fits you into a member's place."
+          }
         },
         {
           "text": "Paul answers the second question first, because he has been waiting to: an army has a chain of command and a single function. A body has interdependence and many. The church is not a unit doing one thing well; it is a person doing everything, through members who cannot see the whole and do not need to.\n\nThen the first question, and he does it the way he does everything — by pointing at actual people in the actual room: the woman who has been visiting the sick four mornings a week is a hand. The man who never speaks in the meeting but carries the chairs is a foot. The widow who prays while everyone sleeps is an interior organ, and you will never see it work from the outside, and the body dies without it in three days.\n\nGod has arranged the members, each of them individually, as He chose. Arranged. Not deployed — arranged, the way a household arranges its rooms, by Someone who lives there.\n\nAnd whether one member suffers, all suffer with it; one member is honoured, all rejoice with it.",
@@ -1081,7 +1156,10 @@
               "special": "portal_gold",
               "gift": "service",
               "fruit": "faithfulness",
-              "memoryVerse": "1 Corinthians 12:12"
+              "memoryVerse": "1 Corinthians 12:12",
+              "flags": [
+                "oneInSpirit"
+              ]
             },
             {
               "text": "Stay and finish the tea — fellowship is also anatomy",
@@ -1125,7 +1203,10 @@
               "setFlag": "asked_why_joy",
               "gift": "wisdom",
               "fruit": "joy",
-              "memoryVerse": "James 1:2"
+              "memoryVerse": "James 1:2",
+              "flags": [
+                "joyInTrials"
+              ]
             },
             {
               "text": "Ask what the dross actually is, in a person",
@@ -1139,7 +1220,17 @@
               "setFlag": "asked_what_the_dross_is",
               "gift": "discernment",
               "fruit": "self-control",
-              "memoryVerse": "1 Peter 1:3"
+              "memoryVerse": "1 Peter 1:3",
+              "requirement": {
+                "attribute": "wisdom",
+                "min": 55
+              },
+              "faction": {
+                "The Doubting": 4
+              },
+              "flags": [
+                "askWisdom"
+              ]
             }
           ]
         },
@@ -1283,7 +1374,10 @@
               "setFlag": "asked_what_living_sacrifice_looks_like",
               "gift": "teaching",
               "fruit": "self-control",
-              "memoryVerse": "Romans 12:2"
+              "memoryVerse": "Romans 12:2",
+              "flags": [
+                "livingSacrifice"
+              ]
             },
             {
               "text": "Ask why the mind is the thing renewed and not the heart",
@@ -1297,9 +1391,20 @@
               "setFlag": "asked_why_the_mind",
               "gift": "wisdom",
               "fruit": "faithfulness",
-              "memoryVerse": "Romans 12:2"
+              "memoryVerse": "Romans 12:2",
+              "faction": {
+                "The Doubting": 5,
+                "The Faithful": -1
+              },
+              "flags": [
+                "renewedMind"
+              ]
             }
-          ]
+          ],
+          "variant": {
+            "flag": "baptizeTrinity",
+            "text": "You come to the altar of the living sacrifice having already given the nations a sign — baptized in the name of the Father and of the Son and of the Holy Spirit. Present your bodies, therefore, as a living sacrifice, holy and pleasing to God. The renaming of those disciples is not finished until the whole self follows them into the water."
+          }
         },
         {
           "text": "Paul answers the second question first, because it is the one his own congregation in Rome would have asked: in his language there is no clean division between mind and heart — the word he uses for mind covers the whole interior faculty of a person, the seat of the will and the affections and the reason, and when he says renewed mind he means the entire inner country being re-governed.\n\nThen the Tuesday question, and he does not give a principle. He gives a list: present your bodies — the actual hands, the actual mouth, the actual feet — as a living sacrifice. Worship is not first a feeling at an altar. It is first a body, presented, kept presented, in the ordinary hours when presenting it costs nothing and in the extraordinary hours when it costs everything.\n\nAnd the renewal works from the inside out: the mind renewed produces a body presented, and the body presented feeds the mind renewed, and the two together produce discernment — that you may discern what is the will of God, what is good and acceptable and perfect. Discernment is not a mystical gift here. It is the harvest of a life that has stopped being conformed and started being transformed.",
@@ -1552,10 +1657,14 @@
               },
               "next": 25,
               "setFlag": "took_your_seat_at_the_supper",
-              "special": "portal_gold",
+              "special": "ending",
               "gift": "hope",
               "fruit": "joy",
-              "memoryVerse": "Revelation 19:9"
+              "memoryVerse": "Revelation 19:9",
+              "endingKey": "glory",
+              "flags": [
+                "feastOfTheLamb"
+              ]
             },
             {
               "text": "Carry the invitation to the ones who think they are not on any list",
@@ -1567,10 +1676,37 @@
               },
               "next": 25,
               "setFlag": "carried_the_invitation",
-              "special": "portal_blue",
+              "special": "ending",
               "gift": "evangelism",
               "fruit": "kindness",
-              "memoryVerse": "John 3:16"
+              "memoryVerse": "John 3:16",
+              "endingKey": "perseverance",
+              "flags": [
+                "gatherNations"
+              ],
+              "faction": {
+                "The World": 4,
+                "The Faithful": 2
+              }
+            },
+            {
+              "text": "Reign with the Lamb over everything He redeemed",
+              "description": "The supper has a morning after it, and the morning has a throne, and the throne has a guest list you are on.",
+              "effects": {
+                "faith": 13,
+                "wisdom": 11,
+                "compassion": 11
+              },
+              "next": 25,
+              "setFlag": "reigning_with_the_lamb",
+              "special": "ending",
+              "endingKey": "heritage",
+              "flags": [
+                "reignWithChrist"
+              ],
+              "gift": "leadership",
+              "fruit": "joy",
+              "memoryVerse": "Revelation 22:13"
             }
           ]
         }
@@ -1599,7 +1735,10 @@
               "setFlag": "asked_what_the_guarantee_guarantees",
               "gift": "knowledge",
               "fruit": "peace",
-              "memoryVerse": "Ephesians 1:13"
+              "memoryVerse": "Ephesians 1:13",
+              "flags": [
+                "sealedBySpirit"
+              ]
             },
             {
               "text": "Ask whether a seal can be broken",
@@ -1613,7 +1752,10 @@
               "setFlag": "asked_whether_a_seal_can_break",
               "gift": "discernment",
               "fruit": "patience",
-              "memoryVerse": "John 14:6"
+              "memoryVerse": "John 14:6",
+              "flags": [
+                "earnestOfInheritance"
+              ]
             }
           ]
         },
@@ -1757,7 +1899,10 @@
               "setFlag": "asked_why_the_hour_is_hidden",
               "gift": "wisdom",
               "fruit": "patience",
-              "memoryVerse": "Revelation 22:20"
+              "memoryVerse": "Revelation 22:20",
+              "flags": [
+                "longingForKing"
+              ]
             },
             {
               "text": "Ask what watching actually looks like, hour by hour",
@@ -1771,7 +1916,10 @@
               "setFlag": "asked_what_watching_looks_like",
               "gift": "exhortation",
               "fruit": "faithfulness",
-              "memoryVerse": "Matthew 25:13"
+              "memoryVerse": "Matthew 25:13",
+              "flags": [
+                "lampsReady"
+              ]
             }
           ]
         },
@@ -1915,7 +2063,10 @@
               "setFlag": "asked_what_running_looks_like",
               "gift": "wisdom",
               "fruit": "peace",
-              "memoryVerse": "Proverbs 18:10"
+              "memoryVerse": "Proverbs 18:10",
+              "flags": [
+                "strongTower"
+              ]
             },
             {
               "text": "Ask about the false towers people run into first",
@@ -1929,7 +2080,10 @@
               "setFlag": "asked_about_false_towers",
               "gift": "discernment",
               "fruit": "self-control",
-              "memoryVerse": "Proverbs 3:5"
+              "memoryVerse": "Proverbs 3:5",
+              "flags": [
+                "falseRefuges"
+              ]
             }
           ]
         },
@@ -2073,7 +2227,10 @@
               "setFlag": "asked_what_firstfruits_taste_like",
               "gift": "worship",
               "fruit": "joy",
-              "memoryVerse": "Romans 8:23"
+              "memoryVerse": "Romans 8:23",
+              "flags": [
+                "firstfruits"
+              ]
             },
             {
               "text": "Ask why the whole creation is groaning and not just the people",
@@ -2087,7 +2244,10 @@
               "setFlag": "asked_why_creation_groans",
               "gift": "knowledge",
               "fruit": "patience",
-              "memoryVerse": "Romans 8:23"
+              "memoryVerse": "Romans 8:23",
+              "flags": [
+                "resurrectionHope"
+              ]
             }
           ]
         },

@@ -1,0 +1,123 @@
+import { JSDOM } from 'jsdom';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// End-to-end probe of the world loop: story choice -> chapter transition ->
+// placed trial (battle) -> verse gate (puzzle) -> cleanse -> map + unlock.
+// Temporary verification for the vertical slice (deleted before commit).
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(__dirname, 'dist/index.html'), 'utf-8');
+const bundleJs = fs.readFileSync(path.join(__dirname, 'dist/bundle.js'), 'utf-8');
+const testHtml = html.replace('<script src="bundle.js"></script>', '');
+
+const dom = new JSDOM(testHtml, {
+  runScripts: 'dangerously',
+  url: 'http://localhost',
+  pretendToBeVisual: true,
+  beforeParse(window) {
+    window._probeErrors = [];
+    window.__TDQ_HERMETIC = true;
+  },
+});
+const win = dom.window;
+const doc = win.document;
+win.addEventListener('error', (e) => win._probeErrors.push('uncaught: ' + e.message));
+win.confirm = () => false;
+win.alert = () => {};
+
+const scriptEl = doc.createElement('script');
+scriptEl.textContent = bundleJs;
+doc.body.appendChild(scriptEl);
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = {};
+const check = (name, ok, detail) => {
+  results[name] = !!ok;
+  if (!ok) console.log('FAIL ' + name + (detail ? ' — ' + detail : ''));
+};
+
+await wait(4000); // battle init (2s) + puzzle init (3s)
+
+// Baseline
+check('worldWired', !!(win.worldMap && win.trials), 'world layer missing');
+check('noAutoOpenUnderJsdom', !doc.getElementById('world-map'), 'map auto-opened under jsdom');
+
+const g = win.game;
+check('worldState', g && g.world && g.world.unlocked.has(0) && g.playerHP === 100, 'fresh world state');
+
+// 1. Play a story choice that transitions chapters (ch0 scene 4 -> ch1)
+g.goToChapter(0, 4);
+await wait(100);
+g.makeChoice(0); // "Take the gold road" -> next: 1
+await wait(1200); // 300ms effects + 500ms advance
+
+// 2. Trial must be running: placed enemy, trial flag, pending state
+const bs = win.battleEncounters && win.battleEncounters.battleSystem;
+check('trialPending', !!(g.world && g.world.pending && g.world.pending.to === 1), 'no pending trial');
+check('battleOverlay', !!doc.getElementById('battle-overlay'), 'battle did not open');
+check('placedEnemy', bs && bs.currentEnemy && bs.currentEnemy.type === 'doubt',
+  'enemy=' + (bs && bs.currentEnemy && bs.currentEnemy.type));
+check('trialFlag', !!(bs && bs._trialBattle), 'battle not marked as trial');
+check('hpCarried', bs && bs.playerHP === 100, 'hp not carried into battle');
+
+// 3. Win the fight
+if (bs && doc.getElementById('battle-overlay')) {
+  bs.currentEnemy.hp = 0;
+  bs.victory();
+}
+await wait(3700); // endBattle (3s) + gate delay (500ms)
+
+// 4. Verse gate must be open
+const pOverlay = doc.getElementById('puzzle-overlay');
+check('verseGateOpen', !!pOverlay, 'puzzle overlay missing');
+check('gateFlag', win.trials._gate === true, '_gate not set');
+check('battleGone', !doc.getElementById('battle-overlay'), 'battle overlay still present');
+
+// 5. Solve the gate
+const ps = win.puzzleSystem;
+if (ps && ps.currentPuzzle) {
+  ps.solvePuzzle();
+  await wait(300);
+} else {
+  check('puzzleResolved', false, 'no currentPuzzle to solve');
+}
+
+// 6. Cleansed state: unlock, heal, map open, save written
+check('cleansed', g.world.completed.has(0) && g.world.unlocked.has(1), 'no cleanse/unlock');
+check('objectiveMoved', g.world.objective === 1, 'objective=' + g.world.objective);
+check('restored', g.playerHP === 100 && g.playerMP === 50, 'hp=' + g.playerHP + ' mp=' + g.playerMP);
+check('mapOpen', !!doc.getElementById('world-map') && !doc.getElementById('world-map').classList.contains('hidden'), 'map not open');
+check('gateClosed', win.trials._gate === false, 'gate still open');
+let saved = null;
+try { saved = JSON.parse(win.localStorage.getItem('divineQuestSave')); } catch (e) {}
+check('saved', !!(saved && saved.world && (saved.world.completed || []).includes(0)), 'save missing world state');
+
+// 7. Map renders the node list with statuses
+const mapEl = doc.getElementById('world-map');
+if (mapEl) {
+  const nodes = mapEl.querySelectorAll('.tdq-map-node');
+  check('mapNodes', nodes.length >= 2, 'nodes=' + nodes.length);
+  const done = mapEl.querySelector('.tdq-map-node.done');
+  const open = mapEl.querySelector('.tdq-map-node.open');
+  check('mapStatuses', !!done && !!open, 'done=' + !!done + ' open=' + !!open);
+}
+
+// 8. Enter next location from the map -> story renders at ch1 scene 0
+if (mapEl) {
+  const target = mapEl.querySelector('.tdq-map-node.open');
+  if (target) target.click();
+  await wait(300);
+  check('enteredNext', g.currentChapter === 1 && g.currentScene === 0, 'at ch' + g.currentChapter + ' s' + g.currentScene);
+  const storyH2 = doc.querySelector('#story-container h2');
+  check('storyRendered', !!(storyH2 && storyH2.textContent.trim().length), 'story heading empty');
+}
+
+const errs = win._probeErrors || [];
+check('noRuntimeErrors', errs.length === 0, errs.join('; '));
+
+const failed = Object.entries(results).filter(([, ok]) => !ok);
+console.log(JSON.stringify({ results, failed: failed.map(([k]) => k), total: Object.keys(results).length }, null, 2));
+dom.window.close();
+process.exit(failed.length ? 1 : 0);

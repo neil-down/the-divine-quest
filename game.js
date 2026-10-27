@@ -30,6 +30,17 @@ class DivineQuest {
         // Dilemma (real A/B UI): a pending witness awaiting resolveDilemma.
         this.pendingDilemma = null;
         this._dilemmaKeyHandler = null;
+        // RPG world loop (world-map.js): persistent vitals + hub state.
+        // Battles carry HP/MP between locations; the map gates progression.
+        this.playerHP = 100;
+        this.playerMP = 50;
+        this.world = {
+            unlocked: new Set([0]),
+            completed: new Set(),
+            pending: null,
+            resume: null,
+            objective: 0
+        };
         
         this.routeMap = {
             "0-0-0": 1,
@@ -666,6 +677,36 @@ class DivineQuest {
         }));
     }
 
+    // Hub-and-spoke: chapter transitions pass the world map. Leaving an
+    // uncleansed location triggers its trial first (battle + verse gate);
+    // a cleansed location routes straight to the map with the target
+    // unlocked. Direct goToChapter calls (load, reset, probes) bypass this
+    // by design.
+    _advanceChapter(nextChapter) {
+        if (typeof nextChapter !== 'number' || !isFinite(nextChapter) || nextChapter < 0) {
+            nextChapter = 0;
+        }
+        if (nextChapter === this.currentChapter || !this.world) {
+            this.goToChapter(nextChapter, 0);
+            return;
+        }
+        if (this.world.completed.has(this.currentChapter)) {
+            this.world.unlocked.add(nextChapter);
+            this.world.objective = nextChapter;
+            if (window.worldMap) {
+                window.worldMap.open();
+                return;
+            }
+            this.goToChapter(nextChapter, 0);
+            return;
+        }
+        if (window.trials) {
+            window.trials.begin(this.currentChapter, nextChapter);
+            return;
+        }
+        this.goToChapter(nextChapter, 0);
+    }
+
     loadChapter(chapterIndex, sceneIndex = 0) {
         if (chapterIndex >= this.storyChapters.length) {
             chapterIndex = 0;
@@ -1038,7 +1079,7 @@ class DivineQuest {
                 const nextChapter = (typeof choice.next === 'number')
                     ? choice.next
                     : this.routeMap[routeKey];
-                this.goToChapter(nextChapter, 0);
+                this._advanceChapter(nextChapter);
             }, 500);
         }, 300);
     }
@@ -2031,6 +2072,14 @@ class DivineQuest {
     saveGame() {
         const saveData = {
             playerStats: this.playerStats,
+            playerHP: this.playerHP,
+            playerMP: this.playerMP,
+            world: this.world ? {
+                unlocked: Array.from(this.world.unlocked),
+                completed: Array.from(this.world.completed),
+                resume: this.world.resume,
+                objective: this.world.objective
+            } : null,
             currentChapter: this.currentChapter,
             currentScene: this.currentScene,
             choices: this.choices,
@@ -2060,6 +2109,17 @@ class DivineQuest {
             this.currentChapter = data.currentChapter;
             this.currentScene = data.currentScene;
             this.choices = data.choices || [];
+            // World loop: vitals + hub state (older saves fall back to defaults).
+            this.playerHP = typeof data.playerHP === 'number' ? data.playerHP : 100;
+            this.playerMP = typeof data.playerMP === 'number' ? data.playerMP : 50;
+            if (data.world && this.world) {
+                this.world.unlocked = new Set(
+                    Array.isArray(data.world.unlocked) && data.world.unlocked.length ? data.world.unlocked : [0]
+                );
+                this.world.completed = new Set(Array.isArray(data.world.completed) ? data.world.completed : []);
+                this.world.objective = typeof data.world.objective === 'number' ? data.world.objective : 0;
+                this.world.resume = { ch: this.currentChapter, sc: this.currentScene };
+            }
             // Fun layer: keep the blessed counter in step with the restored ledger.
             this.blessedCount = Array.isArray(this.choices) ? this.choices.length : 0;
             this._clearDilemma();
@@ -2092,6 +2152,15 @@ class DivineQuest {
     resetGame() {
         const headStart = window.questPerks ? (Number(window.questPerks.faithHeadStart) || 0) : 0;
         this.playerStats = { faith: 50 + headStart, wisdom: 50, compassion: 50 };
+        this.playerHP = 100;
+        this.playerMP = 50;
+        this.world = {
+            unlocked: new Set([0]),
+            completed: new Set(),
+            pending: null,
+            resume: null,
+            objective: 0
+        };
         this.currentChapter = 0;
         this.currentScene = 0;
         this.choices = [];

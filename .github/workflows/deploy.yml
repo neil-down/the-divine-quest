@@ -46,6 +46,9 @@ jobs:
       - name: jsdom smoke suite
         run: npm run smoke
 
+      - name: World-loop probe (map -> trial -> gate -> unlock)
+        run: npm run trial:smoke
+
       - name: real-Chromium browser suite
         run: npm run browser:smoke
 

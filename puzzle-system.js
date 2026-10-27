@@ -984,21 +984,19 @@ class DivinePuzzles {
             overlay.remove();
         }
         this.currentPuzzle = null;
+        // World layer listens: closing an unsolved location gate retreats
+        // to the map (the seal holds) instead of stranding the run.
+        document.dispatchEvent(new CustomEvent('puzzleClosed'));
     }
 }
 
-// Initialize puzzle system
+// Initialize puzzle system. The 30-second random puzzle timer was removed
+// with the world loop — puzzles are placed as location gates by
+// window.trials (world-map.js).
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         if (window.game) {
             window.puzzleSystem = new DivinePuzzles(window.game);
-            
-            // Random puzzle encounters
-            setInterval(() => {
-                if (Math.random() < 0.1) { // 10% chance every 30 seconds
-                    window.puzzleSystem.startRandomPuzzle();
-                }
-            }, 30000);
         }
     }, 3000);
 });

@@ -172,6 +172,19 @@
                 <div class="theology-card rounded-xl p-6 mb-6">
                     <h2 class="cinzel text-xl font-bold mb-4 text-gray-800" data-i18n="panel.journey">Your Spiritual Journey</h2>
                     <div class="space-y-4">
+                        <div class="p-3 rounded-lg border border-red-200 bg-red-50">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span><i class="fas fa-heart text-red-500"></i> Vitality</span>
+                                <span data-vitals="hp-text">100/100</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                                <div class="bg-red-500 h-3 rounded-full transition-all duration-300" data-vitals="hp-bar" style="width: 100%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-500 gap-2">
+                                <span data-vitals="level">Level 1</span>
+                                <span class="text-right" data-vitals="objective">Next: The Crossroads of Grace</span>
+                            </div>
+                        </div>
                         <div>
                             <div class="flex justify-between text-sm text-gray-600 mb-1">
                                 <span><i class="fas fa-pray text-blue-500"></i> Faith</span>
@@ -201,6 +214,7 @@
                         </div>
                     </div>
                     <div class="tdq-panel-row">
+                        <button class="tdq-panel-btn" onclick="window.worldMap && window.worldMap.open()" title="World map — travel between locations">🗺️ World Map</button>
                         <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openJourney()" title="View your journey map">🗺️ Journey</button>
                         <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openAchievements()" title="View achievements">🏆 Honors</button>
                     </div>
@@ -338,6 +352,7 @@
     <script src="enhancements.js"></script>
     <script src="battle-system.js"></script>
     <script src="puzzle-system.js"></script>
+    <script src="world-map.js"></script>
     <script src="progression-system.js"></script>
     <script src="visual-effects.js"></script>
     <script src="nightmare-system.js"></script>

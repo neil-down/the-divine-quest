@@ -282,6 +282,15 @@ class SpiritualBattle {
         if (this.inBattle) return;
         
         this.inBattle = true;
+        // Trial flag (world-map.js): marks a placed location battle so the
+        // world layer reacts to its outcome; probe/random battles stay false.
+        this._trialBattle = !!this._pendingTrialFlag;
+        this._pendingTrialFlag = false;
+        this.lastOutcome = null;
+        // Persistent vitals: the pilgrim enters combat carrying HP/MP from
+        // the road (the map restores), not a fresh 100/50 every fight.
+        if (this.game && typeof this.game.playerHP === 'number') this.playerHP = this.game.playerHP;
+        if (this.game && typeof this.game.playerMP === 'number') this.playerMP = this.game.playerMP;
         this.battleTurn = 0;
         this.combo = 0;
         this.battleEnded = false;
@@ -865,6 +874,7 @@ class SpiritualBattle {
     victory() {
         if (this.battleEnded || !this.inBattle) return;
         this.battleEnded = true;
+        this.lastOutcome = 'victory';
         
         const log = document.getElementById('battle-log');
         if (log) log.innerHTML += `<div class="text-green-400 text-xl font-bold animate-pulse">🎉 ${window.I18N.t("VICTORY!")} ${this.currentEnemy.name} ${window.I18N.t("defeated!")}</div>`;
@@ -920,6 +930,7 @@ class SpiritualBattle {
     defeat() {
         if (this.battleEnded || !this.inBattle) return;
         this.battleEnded = true;
+        this.lastOutcome = 'defeat';
         
         const log = document.getElementById('battle-log');
         if (log) log.innerHTML += `<div class="text-red-400 text-xl font-bold animate-pulse">💀 ${window.I18N.t("DEFEAT! You have been overwhelmed...")}</div>`;
@@ -940,6 +951,7 @@ class SpiritualBattle {
     flee() {
         if (this.battleEnded || !this.inBattle) return;
         this.battleEnded = true;
+        this.lastOutcome = 'flee';
         
         const log = document.getElementById('battle-log');
         if (log) log.innerHTML += `<div class="text-gray-400">${window.I18N.t("You fled from battle...")}</div>`;
@@ -954,9 +966,17 @@ class SpiritualBattle {
     }
     
     endBattle() {
+        const outcome = this.lastOutcome || null;
+        const trial = !!this._trialBattle;
         this.inBattle = false;
-        this.playerHP = 100;
-        this.playerMP = 50;
+        // Carry vitals out of combat (world loop): the map restores, not
+        // every fight.
+        if (this.game) {
+            this.game.playerHP = Math.max(0, Math.min(100, this.playerHP));
+            this.game.playerMP = Math.max(0, Math.min(50, this.playerMP));
+        }
+        this.lastOutcome = null;
+        this._trialBattle = false;
         this.intercessionActive = false;
         this.intercessionTurns = 0;
         this.intercessionHeal = 0;
@@ -965,6 +985,11 @@ class SpiritualBattle {
         if (overlay) {
             overlay.remove();
         }
+        // World layer listens here (after the overlay is gone) so the verse
+        // gate opens on a clean stage. Probe battles carry trial:false.
+        document.dispatchEvent(new CustomEvent('battleEnded', {
+            detail: { outcome: outcome, trial: trial }
+        }));
     }
 }
 
@@ -987,24 +1012,13 @@ class BattleEncounters {
     }
 }
 
-// Initialize battle system
+// Initialize battle system. Random per-choice encounters were removed with
+// the world loop — fights are placed at locations by window.trials
+// (world-map.js); the BattleEncounters handle stays for API compatibility.
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         if (window.game) {
             window.battleEncounters = new BattleEncounters(window.game);
-            
-            // Override makeChoice to include battle chance
-            const originalMakeChoice = window.game.makeChoice.bind(window.game);
-            window.game.makeChoice = function(choiceIndex) {
-                const result = originalMakeChoice(choiceIndex);
-                
-                // Check for random battle after choice
-                if (window.battleEncounters && !window.battleEncounters.battleSystem.inBattle) {
-                    window.battleEncounters.checkForBattle();
-                }
-                
-                return result;
-            };
         }
     }, 2000);
 });

@@ -346,25 +346,41 @@
             const g = window.game;
             if (!g || !g.world || !g.world.pending) return;
             const ps = window.puzzleSystem;
-            let unsolved = [];
-            try {
-                unsolved = ps && Array.isArray(ps.puzzles)
-                    ? ps.puzzles.filter((p) => (ps.solvedPuzzles || []).indexOf(p.id) === -1)
-                    : [];
-            } catch (e) {}
-            if (!ps || !unsolved.length) {
-                // Every verse already answered — the Word itself is the gate.
-                this._complete();
-                return;
-            }
+            const from = g.world.pending.from;
             this._gate = true;
-            toast('Verse Gate', 'The way is sealed until the Word is answered.');
+
+            // Preferred: a real Scripture question themed to this location.
+            let opened = false;
             try {
-                ps.startRandomPuzzle();
+                if (ps && typeof ps.startGatePuzzle === 'function') {
+                    opened = ps.startGatePuzzle(from);
+                }
             } catch (e) {
-                this._gate = false;
-                this._complete();
-                return;
+                opened = false;
+            }
+            if (opened) {
+                toast('Verse Gate', 'The way is sealed until the Word is answered.');
+            } else {
+                // Fallback: legacy puzzle pool, or the Word alone if empty.
+                let unsolved = [];
+                try {
+                    unsolved = ps && Array.isArray(ps.puzzles)
+                        ? ps.puzzles.filter((p) => (ps.solvedPuzzles || []).indexOf(p.id) === -1)
+                        : [];
+                } catch (e) {}
+                if (!ps || !unsolved.length) {
+                    this._gate = false;
+                    this._complete();
+                    return;
+                }
+                toast('Verse Gate', 'The way is sealed until the Word is answered.');
+                try {
+                    ps.startRandomPuzzle();
+                } catch (e) {
+                    this._gate = false;
+                    this._complete();
+                    return;
+                }
             }
             // Never strand a run if the puzzle system held its overlay back.
             setTimeout(() => {

@@ -83,13 +83,24 @@ check('verseGateOpen', !!pOverlay, 'puzzle overlay missing');
 check('gateFlag', win.trials._gate === true, '_gate not set');
 check('battleGone', !doc.getElementById('battle-overlay'), 'battle overlay still present');
 
-// 5. Solve the gate -> cleansing card appears over the puzzle overlay
+// 5. The gate must be a real Scripture question (verse-gate), and a wrong
+// answer must NOT break the seal — only the true text does.
 const ps = win.puzzleSystem;
-if (ps && ps.currentPuzzle) {
-  ps.solvePuzzle();
+const gp = ps && ps.currentPuzzle;
+check('gateIsScripture', !!(gp && gp.type === 'verse-gate'), 'gate type=' + (gp && gp.type));
+check('gateQuestion', !!(gp && gp.prompt && Array.isArray(gp.options) && gp.options.length === 4),
+  'prompt=' + !!(gp && gp.prompt) + ' options=' + (gp && gp.options && gp.options.length));
+if (gp && gp.options && gp.options.length === 4) {
+  const wrongI = gp.options.findIndex((o) => !o.correct);
+  const rightI = gp.options.findIndex((o) => o.correct);
+  check('gateHasOneRight', wrongI !== -1 && rightI !== -1, 'wrong=' + wrongI + ' right=' + rightI);
+  ps.submitAnswer(wrongI);
+  await wait(150);
+  check('wrongRejected', !!(ps.currentPuzzle && ps.currentPuzzle.id === gp.id), 'wrong answer solved the gate');
+  ps.submitAnswer(rightI);
   await wait(300);
 } else {
-  check('puzzleResolved', false, 'no currentPuzzle to solve');
+  check('puzzleResolved', false, 'no gate puzzle to answer');
 }
 const cleansedCard = doc.querySelector('.tdq-cleansed');
 check('cleansingCard', !!cleansedCard, 'cleansing card missing');

@@ -253,6 +253,102 @@ class DivinePuzzles {
         this.showPuzzle(puzzle);
     }
     
+    // The trial verse gate — a real question about a real verse.
+    // Built from the WEB pack in window.__TDQ_CONTENT (the same public-
+    // domain text the Study Guide ships), themed to the chapter's books.
+    // Two question shapes: complete the passage, or name where it's from.
+    // Returns false when the pack is missing (caller falls back to the
+    // legacy pool).
+    startGatePuzzle(fromChapter) {
+        const ch = fromChapter | 0;
+        const packs = (window.__TDQ_CONTENT && window.__TDQ_CONTENT.packs) || {};
+        const verses = (packs.verses && packs.verses.verses) || [];
+        if (verses.length < 4) return false;
+
+        let theme = '';
+        let place = '';
+        try {
+            const c = ((packs.chapters && packs.chapters.chapters) || [])[ch];
+            if (c) {
+                theme = c.theme || '';
+                place = c.location || c.title || '';
+            }
+        } catch (e) {}
+
+        const THEME_BOOKS = {
+            grace: ['Romans', 'Ephesians', 'Galatians', 'John', '1 John', 'Titus'],
+            prayer: ['Matthew', 'Luke', 'Psalm', 'Philippians', 'James'],
+            scripture: ['Psalm', 'Hebrews', '2 Timothy', 'Proverbs', 'Colossians'],
+            evangelism: ['Matthew', 'Romans', 'Acts', 'Luke', 'John'],
+            glory: ['Exodus', 'John', 'Psalm', 'Revelation', 'Hebrews'],
+            sanctification: ['Romans', 'Galatians', 'Colossians', 'Hebrews', '1 Peter']
+        };
+        const want = THEME_BOOKS[theme] || [];
+        let pool = want.length ? verses.filter((v) => want.indexOf(v.book) !== -1) : verses.slice();
+        if (pool.length < 5) pool = verses.slice();
+
+        const shuffle = (arr) => {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const t = a[i]; a[i] = a[j]; a[j] = t;
+            }
+            return a;
+        };
+
+        const main = pool[Math.floor(Math.random() * pool.length)];
+        const rest = shuffle(verses.filter((v) => v.ref !== main.ref)).slice(0, 3);
+        if (rest.length < 3 || !main.text) return false;
+
+        const text = String(main.text).trim();
+        const quote = (s) => '\u201C' + s + '\u201D';
+        const tailFrom = (s) => {
+            let cut = Math.floor(s.length * 0.55);
+            while (cut < s.length && s[cut] !== ' ') cut++;
+            return s.slice(cut).trim().replace(/[.,;:!?\u201D]+$/, '');
+        };
+
+        let prompt;
+        let scenario;
+        let options;
+        let hint;
+        const tail = tailFrom(text);
+        const canComplete = text.length >= 64 && tail.split(/\s+/).length >= 3;
+        if (canComplete && Math.random() < 0.55) {
+            prompt = 'Complete the passage \u2014 ' + main.ref;
+            scenario = quote(text.slice(0, text.length - tail.length).trim().replace(/\s+$/, '') + ' \u2026____');
+            options = shuffle([{ text: tail, correct: true }].concat(
+                rest.map((v) => ({ text: tailFrom(String(v.text || '')), correct: false }))
+            ));
+            hint = 'The passage is ' + main.ref + ' \u2014 only one ending here is truly written.';
+        } else {
+            prompt = 'Where is this written?';
+            scenario = quote(text);
+            options = shuffle([{ text: main.ref, correct: true }].concat(
+                rest.map((v) => ({ text: v.ref, correct: false }))
+            ));
+            hint = 'It comes from ' + main.book + ' \u2014 remember who the passage speaks to.';
+        }
+
+        // A distractor ending identical to the true one would be unfair.
+        if (options.filter((o) => o.correct).length !== 1) return false;
+
+        this.showPuzzle({
+            id: 'verse-gate-' + ch + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000),
+            type: 'verse-gate',
+            name: place || ('Verse Gate ' + (ch + 1)),
+            description: 'Complete the passage to break the seal.',
+            difficulty: 'Trial ' + (ch + 1),
+            prompt: prompt,
+            scenario: scenario,
+            options: options,
+            hint: hint,
+            reward: { faith: 4 },
+            wrong: 'The seal holds. Read the passage again \u2014 the Word never changes.'
+        });
+        return true;
+    }
+    
     showPuzzle(puzzle) {
         this.currentPuzzle = puzzle;
         const overlay = document.createElement('div');
@@ -262,6 +358,9 @@ class DivinePuzzles {
         let puzzleContent = '';
         
         switch(puzzle.type) {
+            case 'verse-gate':
+                puzzleContent = this.createChoicePuzzle(puzzle);
+                break;
             case 'sequence':
                 puzzleContent = this.createSequencePuzzle(puzzle);
                 break;
@@ -304,10 +403,11 @@ class DivinePuzzles {
                 break;
         }
         
+        const isVerseGate = puzzle.type === 'verse-gate';
         overlay.innerHTML = `
             <div class="bg-black bg-opacity-80 rounded-2xl p-8 max-w-3xl w-full mx-4 border-2 border-yellow-500 shadow-2xl">
                 <div class="text-center mb-6">
-                    <h2 class="text-3xl font-bold text-yellow-400 mb-2">🧩 Divine Puzzle</h2>
+                    <h2 class="text-3xl font-bold text-yellow-400 mb-2">${isVerseGate ? '📜 Verse Gate' : '🧩 Divine Puzzle'}</h2>
                     <h3 class="text-xl text-white mb-2">${puzzle.name}</h3>
                     <p class="text-gray-300">${puzzle.description}</p>
                     <div class="mt-2 text-sm text-yellow-300">Difficulty: ${puzzle.difficulty}</div>
@@ -364,6 +464,7 @@ class DivinePuzzles {
     }
     
     createChoicePuzzle(puzzle) {
+        const promptBlock = puzzle.prompt ? `<p class="text-base font-bold text-yellow-200 mb-4">${puzzle.prompt}</p>` : '';
         const scenarioBlock = puzzle.scenario ? `<p class="text-lg text-gray-200 mb-6 italic">"${puzzle.scenario}"</p>` : '';
         // The fragment to identify (creed_match/solas_match carry it as
         // `verse`). Without it the puzzle shows options with no question.
@@ -371,6 +472,7 @@ class DivinePuzzles {
         return `
             <div class="bg-gray-800 rounded-lg p-6">
                 <div class="text-center mb-6">
+                    ${promptBlock}
                     ${scenarioBlock}
                     ${verseBlock}
                     <div class="space-y-3">
@@ -391,7 +493,7 @@ class DivinePuzzles {
         if (option.correct) {
             this.solvePuzzle();
         } else {
-            this.showError('Not the correct match. Try again!');
+            this.showError((this.currentPuzzle && this.currentPuzzle.wrong) || 'Not the correct match. Try again!');
         }
     }
     
@@ -969,6 +1071,9 @@ class DivinePuzzles {
                     break;
                 case 'choice':
                     hint = this.currentPuzzle.hint || 'Choose the answer that best reflects the mind of Christ...';
+                    break;
+                default:
+                    hint = this.currentPuzzle.hint || 'Only one answer here is truly written in Scripture...';
                     break;
             }
             

@@ -21,6 +21,38 @@
         4: 'temptation'    // chapter 4 — the Tempter
     };
 
+    // Chapter theme -> map glyph (covers Act I themes + scene compositions).
+    const THEME_GLYPH = {
+        grace: '🕊️', prayer: '🌸', scripture: '📖', evangelism: '📣',
+        glory: '👑', sanctification: '🏡', 'living-water': '💧', pentecost: '🔥',
+        'faith-in-darkness': '🕯️', 'spiritual-warfare': '⚔️', hope: '🌅',
+        communion: '🍞', eschatology: '🌌', reformation: '📜',
+        'church-history': '🏛️', perseverance: '🏃',
+        wilderness: '🏕️', garden: '🌼', interior: '🪑', city: '🏙️',
+        temple: '⛪', battle: '⚔️', water: '🌊', night: '🌙', light: '✨'
+    };
+
+    // Trial narrative beats — what you find standing where the road stops.
+    const TRIAL_INTRO = {
+        0: 'The road you chose will not stay quiet. Something stepped out behind you at the fork — doubt, wearing your own voice — and it has already begun to speak.',
+        1: 'The hedge tears. The Beast of Ignorance comes through the garden blind to what it flattens, and it will not be reasoned with while it stands.',
+        2: 'The stacks go cold. Apathy has nested in the high shelves — patient, indifferent, certain that nothing carried out of here will ever matter.',
+        3: 'The holiday street narrows to one pair of standing feet: the Doubter, arms folded where the whole crowd can watch him be right.',
+        4: 'The chamber fills with a voice that knows your name — and your best arguments, and the hour you are most tired.'
+    };
+    const TRIAL_INTRO_FALLBACK = 'The road narrows and stops. Something built from the dark of this place stands where the way should be.';
+    const TRIAL_FOE_FALLBACK = '⚔️ The road is barred.';
+
+    // Travel epigraphs — said on the way in, shown on the map as the hint.
+    const TRAVEL_EPIGRAPH = {
+        0: 'Three roads leave this place. Only one of them leaves you unchanged.',
+        1: 'First light on wet stone. Someone has been praying here longer than you have.',
+        2: 'A library with no ceiling — every book open, every page waiting on a reader.',
+        3: 'Stalls, loud voices, and a street that has never once asked a stranger to leave.',
+        4: 'A chamber that admits each person once. It has admitted you.'
+    };
+    const TRAVEL_EPIGRAPH_FALLBACK = 'The road goes where the road goes. The story goes with you.';
+
     function chapterAt(i) {
         try {
             const g = window.game;
@@ -98,27 +130,35 @@
             completed.forEach((i) => shown.add(i));
 
             const objective = typeof g.world.objective === 'number' ? g.world.objective : 0;
+            const burstI = typeof this._justCleansed === 'number' ? this._justCleansed : null;
 
+            let idx = 0;
             const nodes = Array.from(shown).sort((a, b) => a - b).map((i) => {
                 const c = chapterAt(i);
                 const isDone = completed.has(i);
                 const isOpen = unlocked.has(i) || isDone;
                 const isObjective = i === objective && !isDone;
-                const cls = isDone ? 'done' : (isOpen ? 'open' : 'locked');
-                const icon = isDone ? '✓' : (isOpen ? '◉' : '🔒');
-                const badge = isDone ? 'Cleansed' : (isObjective ? 'Your road' : (isOpen ? 'Open' : 'Sealed'));
+                const cls = (isDone ? 'done' : (isOpen ? 'open' : 'locked')) +
+                    (isObjective ? ' obj' : '') +
+                    (i === burstI ? ' tdq-burst' : '');
+                const glyph = (c && c.theme && THEME_GLYPH[c.theme]) || '🛤️';
+                const badge = isDone ? '✓ Cleansed' : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed'));
                 const title = c && c.title ? c.title : 'Unknown';
                 const loc = c && c.location ? c.location : '';
-                return '<li class="tdq-map-node ' + cls + '" data-node-i="' + i + '">' +
-                    '<span class="node-icon" aria-hidden="true">' + icon + '</span>' +
+                const delay = 'animation-delay:' + (idx * 55) + 'ms';
+                idx += 1;
+                return '<li class="tdq-map-node ' + cls + '" data-node-i="' + i + '" style="' + delay + '">' +
+                    '<span class="node-icon" aria-hidden="true">' + glyph + '</span>' +
                     '<span class="node-body"><span class="node-title">' + title + '</span>' +
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
+            this._justCleansed = null;
 
             const hp = typeof g.playerHP === 'number' ? g.playerHP : 100;
             const ps = window.progressionSystem;
             const lvl = ps ? ('Lv ' + (ps.playerLevel || 1) + ' · ' + (ps.experience || 0) + ' XP · ' + (ps.gracePoints || 0) + ' grace') : 'Level 1';
+            const hint = TRAVEL_EPIGRAPH[objective] || TRAVEL_EPIGRAPH_FALLBACK;
 
             ov.innerHTML =
                 '<div class="tdq-map-card">' +
@@ -138,7 +178,7 @@
                 '</div>' +
                 '</div>' +
                 '<ol class="tdq-map-nodes">' + nodes + '</ol>' +
-                '<p class="tdq-map-hint">Walk the story of a place to reach its trial — win the fight and answer the verse gate to open the road.</p>' +
+                '<p class="tdq-map-hint">' + hint + '</p>' +
                 '</div>';
 
             const closeBtn = ov.querySelector('.tdq-map-close');
@@ -163,12 +203,26 @@
                 return;
             }
             this.close();
-            const r = g.world.resume;
-            if (r && r.ch === i) {
-                g.world.resume = null;
-                g.goToChapter(r.ch, r.sc || 0);
+            const c = chapterAt(i);
+            const go = () => {
+                const r = g.world.resume;
+                if (r && r.ch === i) {
+                    g.world.resume = null;
+                    g.goToChapter(r.ch, r.sc || 0);
+                } else {
+                    g.goToChapter(i, 0);
+                }
+            };
+            // Travel veil: name the place before the story renders.
+            if (window.storyFX && typeof window.storyFX.travel === 'function') {
+                window.storyFX.travel(
+                    c && c.title ? c.title : '',
+                    c && c.location ? c.location : '',
+                    TRAVEL_EPIGRAPH[i] || TRAVEL_EPIGRAPH_FALLBACK,
+                    go
+                );
             } else {
-                g.goToChapter(i, 0);
+                go();
             }
         },
 
@@ -199,7 +253,8 @@
         _gate: false,
 
         // Called by game._advanceChapter when the story tries to leave a
-        // location whose trial is still open.
+        // location whose trial is still open. The narrative beat comes
+        // first; the battle starts when the player stands firm.
         begin(from, to) {
             const g = window.game;
             if (!g || !g.world) return;
@@ -214,13 +269,58 @@
                 this._openGate();
                 return;
             }
-            bs._pendingTrialFlag = true;
-            toast('Location Trial', chapterName(from) + ' bars the way — stand firm.');
+            this._intro(from, bs);
+        },
+
+        // The trial beat: where the road stops, and what is standing on it.
+        _intro(from, bs) {
+            const enemyType = ENEMY_BY_CHAPTER[from] || 'random';
+            let foeLine = TRIAL_FOE_FALLBACK;
             try {
-                bs.startBattle(ENEMY_BY_CHAPTER[from] || 'random');
-            } catch (e) {
-                this._openGate();
-            }
+                const list = bs.enemies;
+                const found = enemyType !== 'random' && Array.isArray(list)
+                    ? list.find((e) => e.type === enemyType)
+                    : null;
+                if (found && found.name) foeLine = '⚔️ ' + found.name + ' bars the way.';
+            } catch (e) {}
+            const c = chapterAt(from);
+            const prose = TRIAL_INTRO[from] || TRIAL_INTRO_FALLBACK;
+
+            const ov = document.createElement('div');
+            ov.id = 'trial-intro';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            ov.setAttribute('aria-label', 'Location trial');
+            ov.innerHTML =
+                '<div class="tdq-trial-card">' +
+                '<div class="tdq-trial-kicker">Location Trial</div>' +
+                '<h2 class="tdq-trial-title cinzel"></h2>' +
+                '<div class="tdq-trial-loc"></div>' +
+                '<p class="tdq-trial-prose"></p>' +
+                '<div class="tdq-trial-foe"></div>' +
+                '<button type="button" class="tdq-trial-go">Stand firm</button>' +
+                '</div>';
+            ov.querySelector('.tdq-trial-title').textContent = c && c.title ? c.title : chapterName(from);
+            ov.querySelector('.tdq-trial-loc').textContent = c && c.location ? c.location : '';
+            ov.querySelector('.tdq-trial-prose').textContent = prose;
+            ov.querySelector('.tdq-trial-foe').textContent = foeLine;
+            document.body.appendChild(ov);
+            const btn = ov.querySelector('.tdq-trial-go');
+            const fire = () => {
+                if (ov.parentNode) ov.remove();
+                const g = window.game;
+                if (!g || !g.world || !g.world.pending) return;
+                toast('Location Trial', chapterName(from) + ' bars the way — stand firm.');
+                try {
+                    bs._pendingTrialFlag = true;
+                    bs.startBattle(enemyType);
+                } catch (e) {
+                    this._openGate();
+                }
+            };
+            if (btn) btn.addEventListener('click', fire);
+            // Test/probe seam: the beat may be stepped through programmatically.
+            ov._fire = fire;
         },
 
         onBattleEnded(e) {
@@ -303,7 +403,34 @@
             toast('Location Cleansed',
                 chapterName(p.from) + ' is at peace — the road to ' + chapterName(p.to) + ' is open.');
             try { g.saveGame(); } catch (e) {}
-            worldMap.open();
+            worldMap._justCleansed = p.from;
+
+            // Cleansing beat: say what changed before the map returns.
+            // The verse gate's success card hosts it when one is open.
+            const openGate = () => worldMap.open();
+            const pOv = document.getElementById('puzzle-overlay');
+            const card = pOv && pOv.querySelector('.bg-black');
+            if (pOv && card) {
+                card.innerHTML =
+                    '<div class="tdq-cleansed">' +
+                    '<div class="tdq-cleansed-mark">🌟</div>' +
+                    '<h2 class="cinzel">Location Cleansed</h2>' +
+                    '<p class="tdq-cleansed-prose"></p>' +
+                    '<button type="button" class="tdq-cleansed-go">Open the Map</button>' +
+                    '</div>';
+                card.querySelector('.tdq-cleansed-prose').textContent =
+                    chapterName(p.from) + ' is at peace. The seal lifts like a held breath let go, ' +
+                    'and the road to ' + chapterName(p.to) + ' opens under your feet.';
+                const go = card.querySelector('.tdq-cleansed-go');
+                if (go) {
+                    go.addEventListener('click', () => {
+                        if (pOv.parentNode) pOv.remove();
+                        openGate();
+                    });
+                    return;
+                }
+            }
+            openGate();
         },
 
         _retreat(title, msg) {

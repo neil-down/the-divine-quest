@@ -1192,11 +1192,332 @@ body::after {
 .tdq-map-hint {
   margin-top: 12px;
   font-size: 0.85rem;
-  color: #8f897a;
+  color: #c9b78a;
   text-align: center;
   font-style: italic;
+  min-height: 1.2em;
 }
+
+/* Map backdrop: drifting starfield behind the card. */
+#world-map {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 34% 68%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 58% 18%, rgba(233, 199, 96, 0.8), transparent),
+    radial-gradient(1px 1px at 72% 52%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 86% 78%, rgba(233, 199, 96, 0.6), transparent),
+    radial-gradient(1px 1px at 46% 88%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 92% 30%, rgba(255, 255, 255, 0.7), transparent);
+  background-size: 640px 480px;
+  animation: tdqMapStars 90s linear infinite;
+}
+@keyframes tdqMapStars {
+  from { background-position: 0 0; }
+  to { background-position: 640px 480px; }
+}
+
+/* The road: a gold track running through the node icons. */
+.tdq-map-nodes {
+  position: relative;
+}
+.tdq-map-nodes::before {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(233, 199, 96, 0.7), rgba(233, 199, 96, 0.15));
+  border-radius: 2px;
+}
+.tdq-map-node {
+  position: relative;
+  opacity: 1;
+  animation: tdqNodeIn 0.45s ease both;
+}
+@keyframes tdqNodeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tdq-map-node .node-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 28, 0.9);
+  border: 1px solid rgba(233, 199, 96, 0.5);
+  font-size: 1rem;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.tdq-map-node.locked .node-icon {
+  border-color: rgba(255, 255, 255, 0.18);
+  filter: grayscale(0.8);
+}
+.tdq-map-node.done .node-icon {
+  border-color: rgba(52, 211, 153, 0.7);
+}
+.tdq-map-node.locked {
+  opacity: 0.55;
+}
+.tdq-map-node.obj {
+  animation: tdqNodeIn 0.45s ease both, tdqObjPulse 2.1s ease-in-out infinite;
+}
+@keyframes tdqObjPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(233, 199, 96, 0.2); }
+  50% { box-shadow: 0 0 22px rgba(233, 199, 96, 0.55); }
+}
+.tdq-map-node.tdq-burst {
+  animation: tdqNodeIn 0.45s ease both, tdqBurst 0.9s ease-out 0.15s;
+}
+@keyframes tdqBurst {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+  70% { box-shadow: 0 0 0 16px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+.tdq-map-card {
+  animation: tdqMapIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes tdqMapIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Travel veil: place names spoken on the way in -------------------- */
+#travel-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 28, 0.97), rgba(0, 0, 0, 0.99));
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+#travel-veil.is-visible {
+  opacity: 1;
+}
+.tdq-travel-inner {
+  text-align: center;
+  padding: 0 24px;
+  transform: translateY(14px);
+  transition: transform 0.5s ease;
+}
+#travel-veil.is-visible .tdq-travel-inner {
+  transform: translateY(0);
+}
+.tdq-travel-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 14px;
+}
+.tdq-travel-title {
+  font-size: clamp(1.7rem, 5vw, 2.9rem);
+  color: #e9c760;
+  text-shadow: 0 0 26px rgba(233, 199, 96, 0.4);
+  margin-bottom: 8px;
+}
+.tdq-travel-loc {
+  font-size: 1rem;
+  color: #b9b2a0;
+  margin-bottom: 18px;
+}
+.tdq-travel-epi {
+  font-style: italic;
+  color: #8f897a;
+  max-width: 34em;
+  margin: 0 auto;
+}
+
+/* --- Chapter banner --------------------------------------------------- */
+#tdq-chapter-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -18px);
+  z-index: 35;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 22px;
+  background: rgba(8, 10, 22, 0.92);
+  border: 1px solid rgba(233, 199, 96, 0.55);
+  border-radius: 10px;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+#tdq-chapter-banner.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.tdq-banner-kicker {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+.tdq-banner-title {
+  font-size: 1.15rem;
+  color: #e9c760;
+}
+
+/* --- Trial intro beat -------------------------------------------------- */
+#trial-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(20, 8, 8, 0.93), rgba(0, 0, 0, 0.97));
+}
+.tdq-trial-card {
+  width: min(560px, 94vw);
+  background: linear-gradient(160deg, rgba(28, 14, 18, 0.98), rgba(12, 6, 10, 0.99));
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  border-radius: 14px;
+  padding: 26px 30px;
+  color: #e8e3d4;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(220, 38, 38, 0.2), 0 24px 60px rgba(0, 0, 0, 0.7);
+  animation: tdqTrialIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes tdqTrialIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tdq-trial-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #f87171;
+  margin-bottom: 8px;
+}
+.tdq-trial-title {
+  font-size: 1.7rem;
+  color: #f2ecd9;
+  margin-bottom: 4px;
+}
+.tdq-trial-loc {
+  font-size: 0.88rem;
+  color: #a7a091;
+  font-style: italic;
+  margin-bottom: 14px;
+}
+.tdq-trial-prose {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #d8d2c2;
+  margin-bottom: 14px;
+}
+.tdq-trial-foe {
+  font-size: 1rem;
+  color: #fca5a5;
+  margin-bottom: 20px;
+}
+.tdq-trial-go {
+  background: linear-gradient(135deg, #b91c1c, #dc2626);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 34px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(220, 38, 38, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-trial-go:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(220, 38, 38, 0.55);
+}
+
+/* --- Cleansing beat (hosts inside the verse-gate card) ----------------- */
+.tdq-cleansed {
+  text-align: center;
+  padding: 10px 0;
+}
+.tdq-cleansed-mark {
+  font-size: 3rem;
+  animation: tdqCleansedPop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes tdqCleansedPop {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.tdq-cleansed h2 {
+  color: #6ee7b7;
+  font-size: 1.7rem;
+  margin: 8px 0 12px;
+  letter-spacing: 0.06em;
+}
+.tdq-cleansed-prose {
+  color: #d8d2c2;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 30em;
+  margin: 0 auto 20px;
+}
+.tdq-cleansed-go {
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 12px 34px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-cleansed-go:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.55);
+}
+
+/* --- Prose stagger: paragraphs arrive in reading order ------------------ */
+#story-text p {
+  animation: tdqParaIn 0.5s ease both;
+}
+#story-text p:nth-child(1) { animation-delay: 0.05s; }
+#story-text p:nth-child(2) { animation-delay: 0.17s; }
+#story-text p:nth-child(3) { animation-delay: 0.29s; }
+#story-text p:nth-child(4) { animation-delay: 0.41s; }
+#story-text p:nth-child(5) { animation-delay: 0.53s; }
+#story-text p:nth-child(6) { animation-delay: 0.65s; }
+@keyframes tdqParaIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Reduced motion: kill every new beat -------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .tdq-map-node { transition: none; }
-  .tdq-map-node:hover { transform: none; }
+  #world-map,
+  .tdq-map-node,
+  .tdq-map-node.obj,
+  .tdq-map-node.tdq-burst,
+  .tdq-map-card,
+  .tdq-trial-card,
+  .tdq-cleansed-mark,
+  #story-text p {
+    animation: none !important;
+  }
+  #travel-veil,
+  .tdq-travel-inner,
+  #tdq-chapter-banner,
+  .tdq-trial-go,
+  .tdq-cleansed-go {
+    transition: none !important;
+  }
 }

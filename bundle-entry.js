@@ -10,6 +10,7 @@ import './journal.js';
 import './enhancements.js';
 import './battle-system.js';
 import './puzzle-system.js';
+import './story-fx.js';
 import './world-map.js';
 import './progression-system.js';
 import './visual-effects.js';

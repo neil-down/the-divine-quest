@@ -4,8 +4,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 // End-to-end probe of the world loop: story choice -> chapter transition ->
-// placed trial (battle) -> verse gate (puzzle) -> cleanse -> map + unlock.
-// Temporary verification for the vertical slice (deleted before commit).
+// trial intro beat -> placed battle -> verse gate -> cleansing card -> map.
+// Permanent gate: npm run trial:smoke.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(__dirname, 'dist/index.html'), 'utf-8');
@@ -53,9 +53,17 @@ await wait(100);
 g.makeChoice(0); // "Take the gold road" -> next: 1
 await wait(1200); // 300ms effects + 500ms advance
 
-// 2. Trial must be running: placed enemy, trial flag, pending state
+// 2. Trial intro beat: narrative card first, battle on "Stand firm"
 const bs = win.battleEncounters && win.battleEncounters.battleSystem;
 check('trialPending', !!(g.world && g.world.pending && g.world.pending.to === 1), 'no pending trial');
+const introEl = doc.getElementById('trial-intro');
+check('trialIntroShown', !!introEl, 'trial intro card missing');
+if (introEl) {
+  const goBtn = introEl.querySelector('.tdq-trial-go');
+  check('trialIntroButton', !!goBtn, 'intro button missing');
+  if (goBtn) goBtn.click();
+}
+await wait(400);
 check('battleOverlay', !!doc.getElementById('battle-overlay'), 'battle did not open');
 check('placedEnemy', bs && bs.currentEnemy && bs.currentEnemy.type === 'doubt',
   'enemy=' + (bs && bs.currentEnemy && bs.currentEnemy.type));
@@ -75,13 +83,21 @@ check('verseGateOpen', !!pOverlay, 'puzzle overlay missing');
 check('gateFlag', win.trials._gate === true, '_gate not set');
 check('battleGone', !doc.getElementById('battle-overlay'), 'battle overlay still present');
 
-// 5. Solve the gate
+// 5. Solve the gate -> cleansing card appears over the puzzle overlay
 const ps = win.puzzleSystem;
 if (ps && ps.currentPuzzle) {
   ps.solvePuzzle();
   await wait(300);
 } else {
   check('puzzleResolved', false, 'no currentPuzzle to solve');
+}
+const cleansedCard = doc.querySelector('.tdq-cleansed');
+check('cleansingCard', !!cleansedCard, 'cleansing card missing');
+if (cleansedCard) {
+  const continueBtn = cleansedCard.querySelector('.tdq-cleansed-go');
+  check('cleansingButton', !!continueBtn, 'cleansing button missing');
+  if (continueBtn) continueBtn.click();
+  await wait(300);
 }
 
 // 6. Cleansed state: unlock, heal, map open, save written
@@ -104,11 +120,11 @@ if (mapEl) {
   check('mapStatuses', !!done && !!open, 'done=' + !!done + ' open=' + !!open);
 }
 
-// 8. Enter next location from the map -> story renders at ch1 scene 0
+// 8. Enter next location from the map -> travel veil -> story at ch1 scene 0
 if (mapEl) {
   const target = mapEl.querySelector('.tdq-map-node.open');
   if (target) target.click();
-  await wait(300);
+  await wait(2100); // travel veil (~1.6s) then story render
   check('enteredNext', g.currentChapter === 1 && g.currentScene === 0, 'at ch' + g.currentChapter + ' s' + g.currentScene);
   const storyH2 = doc.querySelector('#story-container h2');
   check('storyRendered', !!(storyH2 && storyH2.textContent.trim().length), 'story heading empty');

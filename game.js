@@ -2052,21 +2052,9 @@ class DivineQuest {
     }
     
     animateStatChange(effects) {
-        // Create floating stat indicators
-        Object.entries(effects).forEach(([stat, value]) => {
-            if (value > 0) {
-                const indicator = document.createElement('div');
-                indicator.className = 'fixed bottom-20 right-10 text-2xl font-bold z-50 animate-bounce';
-                indicator.style.color = stat === 'faith' ? '#3b82f6' : stat === 'wisdom' ? '#f59e0b' : '#10b981';
-                indicator.textContent = `+${value} ${stat.charAt(0).toUpperCase() + stat.slice(1)}`;
-                
-                document.body.appendChild(indicator);
-                
-                setTimeout(() => {
-                    indicator.remove();
-                }, 2000);
-            }
-        });
+        // Stat deltas surface through cinematic.announce (#tdq-gain) — a
+        // single top-center strip. The old bottom-right bounce indicators
+        // stacked on top of each other and duplicated that toast.
     }
     
     saveGame() {

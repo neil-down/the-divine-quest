@@ -1,7 +1,7 @@
-// Story presentation layer: travel veils between map and location, chapter
-// title banners, and prose timing. Motion is decorative only — every effect
-// is pointer-events:none, auto-removed, and reduced-motion gated in CSS so
-// probes and preferences see no behavioral change.
+// Story presentation layer: travel veils between map and location, and the
+// bottom quick-actions dock that collects every floating widget into one
+// bar. Motion is decorative only — pointer-events:none, auto-removed, and
+// reduced-motion gated in CSS so probes see no behavioral change.
 
 (function () {
     'use strict';
@@ -38,39 +38,38 @@
             }, 1150);
         },
 
-        // Chapter title chip: slides in from the top on chapter change,
-        // fades on its own. Never intercepts pointers.
-        banner(chapterIndex, title) {
-            const old = document.getElementById('tdq-chapter-banner');
-            if (old && old.parentNode) old.remove();
-            const el = document.createElement('div');
-            el.id = 'tdq-chapter-banner';
-            el.setAttribute('aria-hidden', 'true');
-            el.innerHTML =
-                '<span class="tdq-banner-kicker">Chapter ' + (Number(chapterIndex) + 1) + '</span>' +
-                '<span class="tdq-banner-title cinzel"></span>';
-            el.querySelector('.tdq-banner-title').textContent = title || '';
-            document.body.appendChild(el);
-            const show = () => el.classList.add('is-visible');
-            try { requestAnimationFrame(show); } catch (e) { setTimeout(show, 16); }
-            setTimeout(() => {
-                el.classList.remove('is-visible');
-                setTimeout(() => { if (el.parentNode) el.remove(); }, 520);
-            }, 1700);
+        // Bottom dock: every floating control lands in one bar. Widgets
+        // create on staggered timers (1.5s–6s), so assembly retries until
+        // everything has arrived. Idempotent — reparenting is skipped.
+        DOCK_IDS: [
+            'faction-panel', 'progression-hud', 'study-guide-btn',
+            'ritual-button', 'tdq-i18n-switcher', 'journal-btn',
+            'settings-toggle', 'divine-audio-toggle', 'divine-ambient-toggle',
+            'devotions-btn'
+        ],
+        assembleDock() {
+            try {
+                let dock = document.getElementById('tdq-dock');
+                if (!dock) {
+                    dock = document.createElement('nav');
+                    dock.id = 'tdq-dock';
+                    dock.setAttribute('aria-label', 'Quick actions');
+                    document.body.appendChild(dock);
+                }
+                const missing = [];
+                this.DOCK_IDS.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (!el) { missing.push(id); return; }
+                    if (el.parentNode !== dock) dock.appendChild(el);
+                });
+                return missing;
+            } catch (e) { return ['error']; }
         }
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.addEventListener('chapterChanged', (e) => {
-            try {
-                const d = (e && e.detail) || {};
-                const g = window.game;
-                const ch = g && Array.isArray(g.storyChapters) ? g.storyChapters[d.chapter] : null;
-                if (storyFX._lastChapter !== d.chapter) {
-                    storyFX.banner(d.chapter, ch && ch.title ? ch.title : '');
-                }
-                storyFX._lastChapter = d.chapter;
-            } catch (err) {}
+        [3000, 5000, 7000, 9500, 13000].forEach((ms) => {
+            setTimeout(() => { try { storyFX.assembleDock(); } catch (e) {} }, ms);
         });
     });
 

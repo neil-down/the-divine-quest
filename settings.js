@@ -198,8 +198,8 @@ class Settings {
     this.panel.className = 'fixed inset-0 z-50 hidden';
     this.panel.innerHTML = `
       <div class="absolute inset-0 bg-black bg-opacity-60 backdrop-filter backdrop-blur-sm" data-close="true"></div>
-      <div class="relative flex items-center justify-center min-h-screen p-4">
-        <div class="w-full max-w-md bg-gray-900 border border-yellow-500 border-opacity-40 rounded-xl shadow-2xl p-6 text-gray-100">
+      <div class="relative flex items-center justify-center min-h-screen p-4" style="pointer-events: none;">
+        <div class="w-full max-w-md bg-gray-900 border border-yellow-500 border-opacity-40 rounded-xl shadow-2xl p-6 text-gray-100" style="pointer-events: auto;">
           <div class="flex justify-between items-center mb-6">
             <h2 class="cinzel text-xl font-bold text-yellow-400">Settings</h2>
             <button data-close="true" class="text-gray-400 hover:text-white text-2xl leading-none" aria-label="Close">&times;</button>

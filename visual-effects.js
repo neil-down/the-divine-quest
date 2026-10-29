@@ -292,14 +292,14 @@ class VisualEffectsEngine {
     triggerPuzzleSolveEffect() {
         this.createMysticRings();
         this.createWisdomOrbs();
-        this.screenFlashEffect('blue');
+        this.screenFlashEffect('gold');
     }
     
     createMysticRings() {
         for (let i = 0; i < 3; i++) {
             setTimeout(() => {
                 const ring = document.createElement('div');
-                ring.className = 'absolute inset-0 border-4 border-blue-400 rounded-full';
+                ring.className = 'absolute inset-0 border-4 border-yellow-300 opacity-70 rounded-full';
                 ring.style.animation = `ringExpand 2s ease-out`;
                 ring.style.animationDelay = i * 0.2 + 's';
                 
@@ -315,7 +315,7 @@ class VisualEffectsEngine {
     createWisdomOrbs() {
         for (let i = 0; i < 8; i++) {
             const orb = document.createElement('div');
-            orb.className = 'absolute w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full';
+            orb.className = 'absolute w-8 h-8 bg-gradient-to-br from-yellow-200 to-amber-400 rounded-full';
             orb.style.left = Math.random() * 80 + 10 + '%';
             orb.style.top = Math.random() * 80 + 10 + '%';
             orb.style.animation = `orbFloat 3s ease-out`;

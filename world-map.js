@@ -274,6 +274,12 @@
 
         // The trial beat: where the road stops, and what is standing on it.
         _intro(from, bs) {
+            // A stale 64px chapter title from the arrival cinematic would
+            // wash through the translucent card — give the beat a clean stage.
+            try {
+                const cine = document.getElementById('tdq-cine');
+                if (cine && cine.parentNode) cine.remove();
+            } catch (e) {}
             const enemyType = ENEMY_BY_CHAPTER[from] || 'random';
             let foeLine = TRIAL_FOE_FALLBACK;
             try {

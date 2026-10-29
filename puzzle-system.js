@@ -465,7 +465,10 @@ class DivinePuzzles {
     
     createChoicePuzzle(puzzle) {
         const promptBlock = puzzle.prompt ? `<p class="text-base font-bold text-yellow-200 mb-4">${puzzle.prompt}</p>` : '';
-        const scenarioBlock = puzzle.scenario ? `<p class="text-lg text-gray-200 mb-6 italic">"${puzzle.scenario}"</p>` : '';
+        const already = typeof puzzle.scenario === 'string' && /^[“"'']/.test(puzzle.scenario);
+        const scenarioBlock = puzzle.scenario
+            ? `<p class="text-lg text-gray-200 mb-6 italic">${already ? puzzle.scenario : '"' + puzzle.scenario + '"'}</p>`
+            : '';
         // The fragment to identify (creed_match/solas_match carry it as
         // `verse`). Without it the puzzle shows options with no question.
         const verseBlock = (!puzzle.scenario && puzzle.verse) ? `<p class="text-xl italic text-yellow-100 bg-black bg-opacity-40 rounded-lg p-4 mb-2">"${puzzle.verse}"</p><p class="text-sm text-gray-300 mb-6">Which source is this from?</p>` : '';

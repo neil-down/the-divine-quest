@@ -653,7 +653,14 @@ body > footer {
 }
 
 /* --- Battle juice --- */
-#battle-overlay { position: relative; overflow: hidden; }
+#battle-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+#battle-overlay > div:first-child { margin: auto; }
 #battle-overlay::before {
   content: '';
   position: absolute;
@@ -1336,39 +1343,104 @@ body::after {
   margin: 0 auto;
 }
 
-/* --- Chapter banner --------------------------------------------------- */
-#tdq-chapter-banner {
+/* --- Bottom quick-actions dock (assembled by story-fx.js) --------------- */
+#tdq-dock {
   position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translate(-50%, -18px);
-  z-index: 35;
-  pointer-events: none;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 45;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 22px;
-  background: rgba(8, 10, 22, 0.92);
-  border: 1px solid rgba(233, 199, 96, 0.55);
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(8, 10, 18, 0.92);
+  border: 1px solid rgba(233, 199, 96, 0.25);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+#tdq-dock > * {
+  position: static !important;
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+#tdq-dock > #progression-hud {
+  margin-right: auto !important;
+}
+#tdq-dock > button,
+#tdq-dock > a {
+  background: rgba(28, 32, 50, 0.95) !important;
+  background-image: none !important;
+  border: 1px solid rgba(233, 199, 96, 0.28) !important;
+  color: #e9dfc4 !important;
+  border-radius: 10px !important;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+#tdq-dock > button:hover,
+#tdq-dock > a:hover {
+  border-color: rgba(233, 199, 96, 0.8) !important;
+  transform: translateY(-1px);
+}
+#tdq-dock > #ritual-button {
+  border-radius: 10px !important;
+}
+#tdq-dock > #faction-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 4px 8px !important;
+}
+#tdq-dock > #progression-hud {
+  background: rgba(28, 32, 50, 0.9) !important;
+  border: 1px solid rgba(233, 199, 96, 0.28);
   border-radius: 10px;
-  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  padding: 5px 9px !important;
 }
-#tdq-chapter-banner.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
+@media (max-width: 720px) {
+  #tdq-dock {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 6px;
+  }
+  #tdq-dock > #faction-panel,
+  #tdq-dock > #progression-hud {
+    display: none !important;
+  }
 }
-.tdq-banner-kicker {
-  font-size: 0.65rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #7dd3fc;
+
+/* Gain strip sits below the header, clear of centered overlay titles. */
+#tdq-gain {
+  top: 40px;
 }
-.tdq-banner-title {
-  font-size: 1.15rem;
-  color: #e9c760;
+
+/* Ambient presence orb: atmosphere behind content, never over prose. */
+#divine-presence {
+  z-index: -1;
+}
+
+/* Nightmare-loop meta HUD: hidden — it collides with the story column. */
+#meta-progress-hud {
+  display: none !important;
+}
+
+/* Choices and prose must clear the fixed dock. */
+main.container {
+  padding-bottom: 104px;
+}
+
+/* Battle overlay: same night backdrop as everything else. */
+#battle-overlay {
+  background: radial-gradient(ellipse at center, rgba(10, 13, 24, 0.97), rgba(4, 5, 10, 0.99));
+}
+#battle-overlay .border-purple-500 {
+  border-color: rgba(233, 199, 96, 0.5) !important;
 }
 
 /* --- Trial intro beat -------------------------------------------------- */
@@ -1515,7 +1587,6 @@ body::after {
   }
   #travel-veil,
   .tdq-travel-inner,
-  #tdq-chapter-banner,
   .tdq-trial-go,
   .tdq-cleansed-go {
     transition: none !important;
@@ -1626,4 +1697,58 @@ body.bg-gradient-to-br {
   font-size: 1.15rem;
   line-height: 1.65;
   color: #eae4d2;
+}
+
+/* Puzzle action buttons: night-gold instead of stock blue/grey. */
+#puzzle-overlay .bg-blue-600 {
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.28), rgba(251, 191, 36, 0.12)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a !important;
+}
+#puzzle-overlay .bg-blue-600:hover {
+  filter: brightness(1.25);
+}
+#puzzle-overlay .bg-gray-600 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cbd5e1 !important;
+}
+#puzzle-overlay .bg-gray-600:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Battle skill tiles: night-gold instead of stock rainbow. */
+#battle-overlay button[data-skill] {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #f5eedb !important;
+}
+#battle-overlay button[data-skill] > div:first-child {
+  color: #fde68a;
+}
+#battle-overlay button[data-skill]:hover {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.8);
+}
+#battle-overlay button[data-skill] .text-xs {
+  color: #cdc5b2;
+}
+#battle-overlay > div:first-child {
+  padding: 20px 24px;
+}
+#battle-overlay #battle-log {
+  height: 7rem;
+}
+
+/* Narrow screens: vitals card first, story next, reference cards last. */
+@media (max-width: 1023px) {
+  .grid > .lg\:col-span-1 { display: contents; }
+  .grid > .lg\:col-span-1 > .theology-card {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .grid > .lg\:col-span-1 > .theology-card:nth-child(1) { order: 1; }
+  .grid > .lg\:col-span-2 { order: 2; }
+  .grid > .lg\:col-span-1 > .theology-card:nth-child(2) { order: 3; }
+  .grid > .lg\:col-span-1 > .theology-card:nth-child(3) { order: 4; }
 }

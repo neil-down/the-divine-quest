@@ -105,7 +105,7 @@ try {
     return p.classList.contains('hidden') === false && r.width > 0 && r.height > 0;
   });
   step('browserSettingsOpens', panelVisible);
-  await page.locator('#settings-toggle').click();
+  await page.mouse.click(6, 6);
   const panelClosed = await page.evaluate(() =>
     !!(window.settings && window.settings.panel && window.settings.panel.classList.contains('hidden')));
   step('browserSettingsCloses', panelClosed);

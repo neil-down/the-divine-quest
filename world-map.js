@@ -53,6 +53,53 @@
     };
     const TRAVEL_EPIGRAPH_FALLBACK = 'The road goes where the road goes. The story goes with you.';
 
+    // Gift-kept roads (Zelda/Metroid keys): some places open only when the
+    // matching spiritual gift has grown. Two keys, not one — the road must be
+    // walked AND the gift received. Levers: choice.gift on reachable chapters
+    // (replayable) and THEME_GIFT grants on every cleanse. scripts/
+    // audit-gift-gates.mjs proves each gate satisfiable on every path — a
+    // gate that cannot be satisfied must not ship here.
+    const GIFT_GATE = {
+        8:  { gift: 'faith',      min: 1 },
+        11: { gift: 'hope',       min: 1 },
+        12: { gift: 'worship',    min: 1 },
+        13: { gift: 'knowledge',  min: 1 },
+        14: { gift: 'teaching',   min: 1 },
+        21: { gift: 'evangelism', min: 1 }
+    };
+
+    // Each place's trial teaches its theme gift — the dependable key-lever
+    // behind GIFT_GATE. Unknown themes simply teach nothing.
+    const THEME_GIFT = {
+        grace: 'faith', prayer: 'worship', scripture: 'teaching',
+        evangelism: 'evangelism', glory: 'hope', sanctification: 'service',
+        'living-water': 'mercy', pentecost: 'discernment',
+        'faith-in-darkness': 'hope', 'spiritual-warfare': 'discernment',
+        hope: 'hope', communion: 'giving', eschatology: 'prophecy',
+        reformation: 'knowledge', 'church-history': 'knowledge',
+        perseverance: 'faith', discipleship: 'service',
+        justification: 'faith', assurance: 'hope', comfort: 'mercy',
+        mission: 'evangelism', ecclesiology: 'leadership', trials: 'faith',
+        transformation: 'discernment', consummation: 'worship',
+        refuge: 'faith', resurrection: 'hope'
+    };
+
+    function cap(s) {
+        return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    }
+
+    // Fail-open: if the gift system is missing, no road stays gift-kept —
+    // never strand the map on an absent subsystem.
+    function giftHas(gate) {
+        if (!gate) return true;
+        try {
+            const s = window.GiftSystem && typeof window.GiftSystem.summary === 'function'
+                ? window.GiftSystem.summary() : null;
+            if (!s || !s.gifts) return true;
+            return (s.gifts[gate.gift] || 0) >= gate.min;
+        } catch (e) { return true; }
+    }
+
     function chapterAt(i) {
         try {
             const g = window.game;
@@ -131,6 +178,7 @@
 
             const objective = typeof g.world.objective === 'number' ? g.world.objective : 0;
             const burstI = typeof this._justCleansed === 'number' ? this._justCleansed : null;
+            const stirI = typeof this._justStirred === 'number' ? this._justStirred : null;
 
             let idx = 0;
             const nodes = Array.from(shown).sort((a, b) => a - b).map((i) => {
@@ -138,11 +186,18 @@
                 const isDone = completed.has(i);
                 const isOpen = unlocked.has(i) || isDone;
                 const isObjective = i === objective && !isDone;
+                const gate = GIFT_GATE[i];
+                const giftOk = giftHas(gate);
+                const giftKept = isOpen && !isDone && gate && !giftOk;
                 const cls = (isDone ? 'done' : (isOpen ? 'open' : 'locked')) +
                     (isObjective ? ' obj' : '') +
-                    (i === burstI ? ' tdq-burst' : '');
+                    (giftKept ? ' gift-locked' : '') +
+                    (i === burstI ? ' tdq-burst' : '') +
+                    (i === stirI ? ' tdq-stir' : '');
                 const glyph = (c && c.theme && THEME_GLYPH[c.theme]) || '🛤️';
-                const badge = isDone ? '✓ Cleansed' : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed'));
+                const badge = isDone ? '✓ Cleansed'
+                    : (giftKept ? '🗝 ' + cap(gate.gift) + ' ' + gate.min
+                        : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed')));
                 const title = c && c.title ? c.title : 'Unknown';
                 const loc = c && c.location ? c.location : '';
                 const delay = 'animation-delay:' + (idx * 55) + 'ms';
@@ -154,6 +209,7 @@
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
             this._justCleansed = null;
+            this._justStirred = null;
 
             const hp = typeof g.playerHP === 'number' ? g.playerHP : 100;
             const ps = window.progressionSystem;
@@ -200,6 +256,13 @@
             const completed = g.world.completed || new Set();
             if (!unlocked.has(i) && !completed.has(i)) {
                 toast('Road Sealed', 'Finish the location before it and this road opens.');
+                return;
+            }
+            const gate = GIFT_GATE[i];
+            if (gate && !giftHas(gate)) {
+                toast('Gift Required — ' + chapterName(i),
+                    chapterName(i) + ' answers only to the gifted — ' + cap(gate.gift) + ' ' +
+                    gate.min + ' is needed. Gifts grow where they are walked in.');
                 return;
             }
             this.close();
@@ -422,6 +485,23 @@
             g.playerHP = 100;
             g.playerMP = 50;
             worldMap.updateVitals();
+
+            // The trial teaches: cleansing a place grows its theme gift — the
+            // dependable lever behind GIFT_GATE. Fires giftsChanged, so a door
+            // that just met its threshold announces itself (door-stirs).
+            let taught = '';
+            let taughtGift = null;
+            try {
+                const fc = chapterAt(p.from);
+                const fg = fc && fc.theme ? THEME_GIFT[fc.theme] : null;
+                if (fg && window.GiftSystem && typeof window.GiftSystem.gift === 'function') {
+                    window.GiftSystem.gift(fg, 1);
+                    if (typeof window.GiftSystem.refresh === 'function') window.GiftSystem.refresh();
+                    taughtGift = fg;
+                    taught = ' The trial teaches: +1 ' + cap(fg) + '.';
+                }
+            } catch (e) {}
+
             toast('Location Cleansed',
                 chapterName(p.from) + ' is at peace — the road to ' + chapterName(p.to) + ' is open.');
             try { g.saveGame(); } catch (e) {}
@@ -442,7 +522,7 @@
                     '</div>';
                 card.querySelector('.tdq-cleansed-prose').textContent =
                     chapterName(p.from) + ' is at peace. The seal lifts like a held breath let go, ' +
-                    'and the road to ' + chapterName(p.to) + ' opens under your feet.';
+                    'and the road to ' + chapterName(p.to) + ' opens under your feet.' + taught;
                 const go = card.querySelector('.tdq-cleansed-go');
                 if (go) {
                     go.addEventListener('click', () => {
@@ -451,6 +531,11 @@
                     });
                     return;
                 }
+            }
+            // No card hosted the taught line — say it on the map instead.
+            if (taughtGift) {
+                toast('The Trial Teaches — ' + cap(taughtGift),
+                    chapterName(p.from) + ' has grown your ' + cap(taughtGift) + ' (+1).');
             }
             openGate();
         },
@@ -476,6 +561,30 @@
         document.addEventListener('puzzleClosed', () => trials.onPuzzleClosed());
         document.addEventListener('chapterChanged', () => worldMap.updateVitals());
         document.addEventListener('statsChanged', () => worldMap.updateVitals());
+
+        // Door-stirs payoff (item-acquisition beat): a gift just crossed a
+        // gate's threshold — name the door that opened; the next map render
+        // bursts it gold. Transitions only (false → true); boot state is
+        // snapshotted silently.
+        const gateSat = {};
+        try {
+            Object.keys(GIFT_GATE).forEach((k) => { gateSat[k] = giftHas(GIFT_GATE[k]); });
+        } catch (e) {}
+        document.addEventListener('giftsChanged', () => {
+            const stirred = [];
+            Object.keys(GIFT_GATE).forEach((k) => {
+                const sat = giftHas(GIFT_GATE[k]);
+                if (sat && gateSat[k] === false) stirred.push(Number(k));
+                gateSat[k] = sat;
+            });
+            if (!stirred.length) return;
+            worldMap._justStirred = stirred[0];
+            stirred.forEach((i) => {
+                toast('A Door Stirs — ' + chapterName(i),
+                    chapterName(i) + ' now opens — ' + cap(GIFT_GATE[i].gift) + ' has grown.');
+            });
+            if (worldMap.isOpen) worldMap.render();
+        });
 
         // Fresh journeys open on the map; saved ones resume in the story.
         // Automated runs (Playwright / jsdom probes) never auto-open.

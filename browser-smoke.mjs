@@ -1387,6 +1387,62 @@ try {
     await page.reload({ waitUntil: 'load' });
   }
 
+  // --- Gift-kept roads (Zelda/Metroid keys): sealed badge → click blocked →
+  // gift grows → door stirs → road opens. Reset gives a deterministic zero
+  // knowledge regardless of earlier play; chapter is restored after.
+  await wait(1500);
+  try {
+    const prevCh = await page.evaluate(() => {
+      window.GiftSystem.reset();
+      const g = window.game;
+      g.world.unlocked.add(13); // road open, gift key absent
+      g.world.unlocked.add(14);
+      if (document.getElementById('world-map')) document.getElementById('world-map').remove();
+      window.worldMap.open();
+      return g.currentChapter;
+    });
+    await wait(600);
+    const s1 = await page.evaluate(() => {
+      const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+      return {
+        badge: li ? li.querySelector('.node-badge').textContent : null,
+        kept: li ? li.classList.contains('gift-locked') : false
+      };
+    });
+    step('giftGateSeal', !!s1.kept && !!(s1.badge && s1.badge.includes('Knowledge')), JSON.stringify(s1));
+
+    await page.click('.tdq-map-node[data-node-i="13"]').catch(() => {});
+    await wait(500);
+    const blocked = await page.evaluate((before) => ({
+      ch: window.game.currentChapter,
+      toast: document.body.textContent.includes('Gift Required'),
+      mapOpen: !document.getElementById('world-map').classList.contains('hidden')
+    }), prevCh);
+    step('giftGateBlocks', blocked.ch === prevCh && blocked.toast && blocked.mapOpen, JSON.stringify(blocked));
+
+    await page.evaluate(() => window.GiftSystem.gift('knowledge', 1));
+    await wait(700);
+    const s2 = await page.evaluate(() => {
+      const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+      return {
+        badge: li ? li.querySelector('.node-badge').textContent : null,
+        stir: document.body.textContent.includes('A Door Stirs'),
+        burst: li ? li.classList.contains('tdq-stir') : false
+      };
+    });
+    step('giftDoorStirs', !!(s2.badge && s2.badge.includes('Open')) && s2.stir && s2.burst, JSON.stringify(s2));
+
+    await page.click('.tdq-map-node[data-node-i="13"]').catch(() => {});
+    await wait(3200); // travel veil + arrival cinematic
+    const arrived = await page.evaluate(() => window.game.currentChapter);
+    step('giftGateEnter', arrived === 13, 'chapter=' + arrived);
+
+    await page.evaluate((c) => { window.game.goToChapter(c, 0); }, prevCh);
+    await wait(800);
+  } catch (e) {
+    step('giftGateProbe', false, e.message);
+  }
+
   await page.setViewportSize({ width: 1280, height: 800 });
   const shotDir = path.join(os.tmpdir(), 'opencode', 'divine-quest-shots');
   const { mkdirSync } = await import('fs');

@@ -224,6 +224,60 @@ try {
   say('at-chapter ' + await page.evaluate(() => window.game.currentChapter));
   say('dock-end ' + JSON.stringify(await dockState()));
 
+  // Gift-kept road visuals: sealed key badge → blocked click → door stirs.
+  const giftSnap = await page.evaluate(() => window.GiftSystem.summary());
+  await page.evaluate(() => {
+    window.GiftSystem.reset();
+    const g = window.game;
+    g.world.unlocked.add(13);
+    g.world.unlocked.add(14);
+    if (document.getElementById('world-map')) document.getElementById('world-map').remove();
+    window.worldMap.open();
+  });
+  await wait(700);
+  await page.evaluate(() => {
+    const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+    if (li) li.scrollIntoView({ block: 'center' });
+  });
+  await wait(250);
+  await shot('10b-map-gift-locked');
+  say('gift-badge-locked ' + await page.evaluate(() => {
+    const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+    return li ? li.querySelector('.node-badge').textContent : null;
+  }));
+  const preGiftCh = await page.evaluate(() => window.game.currentChapter);
+  await page.click('.tdq-map-node[data-node-i="13"]').catch(() => {});
+  await wait(450);
+  await shot('10c-gift-blocked');
+  say('gift-blocked-ch ' + await page.evaluate(() => window.game.currentChapter) + '/' + preGiftCh);
+  await page.evaluate(() => window.GiftSystem.gift('knowledge', 1));
+  await wait(650);
+  await page.evaluate(() => {
+    const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+    if (li) li.scrollIntoView({ block: 'center' });
+  });
+  await wait(300);
+  await shot('10d-door-stirs');
+  say('gift-badge-open ' + await page.evaluate(() => {
+    const li = document.querySelector('.tdq-map-node[data-node-i="13"]');
+    return li ? li.querySelector('.node-badge').textContent : null;
+  }));
+  await page.evaluate((snap) => {
+    window.GiftSystem.reset();
+    Object.keys(snap.gifts).forEach((k) => {
+      if (snap.gifts[k] > 0) window.GiftSystem.gift(k, snap.gifts[k]);
+    });
+    Object.keys(snap.fruits).forEach((k) => {
+      if (snap.fruits[k] > 0) window.GiftSystem.fruit(k, snap.fruits[k]);
+    });
+    window.worldMap.close();
+    window.game.world.unlocked.delete(13);
+    window.game.world.unlocked.delete(14);
+    document.querySelectorAll('div').forEach((d) => {
+      if (typeof d.className === 'string' && d.className.includes('top-20 right-4')) d.remove();
+    });
+  }, giftSnap);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await wait(500);
   await shot('13-mobile-story');

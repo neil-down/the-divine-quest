@@ -100,6 +100,20 @@
         } catch (e) { return true; }
     }
 
+    // Per-location mastery stars (Odyssey moons): world.stars[i] = 1..3,
+    // persisted with the world blob; best score kept across New Game+.
+    function starCount(i) {
+        try {
+            const s = window.game && window.game.world && window.game.world.stars;
+            return s && typeof s === 'object' ? (Number(s[i]) || 0) : 0;
+        } catch (e) { return 0; }
+    }
+
+    function starGlyphs(n) {
+        const c = Math.max(0, Math.min(3, Number(n) || 0));
+        return '⭐'.repeat(c) + '☆'.repeat(3 - c);
+    }
+
     function chapterAt(i) {
         try {
             const g = window.game;
@@ -206,6 +220,8 @@
                     '<span class="node-icon" aria-hidden="true">' + glyph + '</span>' +
                     '<span class="node-body"><span class="node-title">' + title + '</span>' +
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
+                    (isDone ? '<span class="node-stars" aria-label="' + starCount(i) + ' of 3 stars">' +
+                        starGlyphs(starCount(i)) + '</span>' : '') +
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
             this._justCleansed = null;
@@ -314,6 +330,12 @@
     // -------------------------------------------------------- trial flow
     const trials = {
         _gate: false,
+        // Star tracking: flags accumulate across the attempts of ONE
+        // location's trial (a retreat must not erase the miss) and reset
+        // when the trail moves to a different place.
+        _starFrom: null,
+        _trialFled: false,
+        _trialDefeated: false,
 
         // Called by game._advanceChapter when the story tries to leave a
         // location whose trial is still open. The narrative beat comes
@@ -322,6 +344,11 @@
             const g = window.game;
             if (!g || !g.world) return;
             if (g.world.pending) return;
+            if (this._starFrom !== from) {
+                this._starFrom = from;
+                this._trialFled = false;
+                this._trialDefeated = false;
+            }
             g.world.pending = { from: from, to: to };
             g.world.resume = { ch: g.currentChapter, sc: g.currentScene };
             g.world.objective = from;
@@ -400,6 +427,7 @@
             if (d.outcome === 'victory') {
                 setTimeout(() => this._openGate(), 500);
             } else if (d.outcome === 'defeat') {
+                this._trialDefeated = true;
                 g.world.pending = null;
                 g.playerHP = 50;
                 g.playerMP = 25;
@@ -407,6 +435,7 @@
                 try { g.loadChapter(g.currentChapter, g.currentScene); } catch (e2) {}
                 toast('Repelled', 'You rise again — the trial awaits your return.');
             } else if (d.outcome === 'flee') {
+                this._trialFled = true;
                 this._retreat('Withdrawn', 'You fell back to the map. The location still waits.');
             }
         },
@@ -486,6 +515,26 @@
             g.playerMP = 50;
             worldMap.updateVitals();
 
+            // Three stars per location (Odyssey moons): Cleanse (finished the
+            // trial), Steadfast (stood without falling or fleeing), Wise (the
+            // gate answered first try). Wrong counts are readable during the
+            // synchronous puzzleSolved dispatch, before the puzzle nulls out.
+            // Best score kept, so a New Game+ rerun can never erase a 3/3.
+            const gatePuzzle = window.puzzleSystem ? window.puzzleSystem.currentPuzzle : null;
+            const wrongs = gatePuzzle && typeof gatePuzzle.wrongCount === 'number' ? gatePuzzle.wrongCount : 0;
+            let earned = 1;
+            if (!this._trialFled && !this._trialDefeated) earned += 1;
+            if (wrongs === 0) earned += 1;
+            g.world.stars = g.world.stars || {};
+            g.world.stars[p.from] = Math.max(g.world.stars[p.from] || 0, earned);
+            const missed = [];
+            if (this._trialFled) missed.push('Steadfast — you withdrew from the fight');
+            else if (this._trialDefeated) missed.push('Steadfast — the fight threw you down');
+            if (wrongs > 0) missed.push('Wise — the gate took more than one reading');
+            this._starFrom = null;
+            this._trialFled = false;
+            this._trialDefeated = false;
+
             // The trial teaches: cleansing a place grows its theme gift — the
             // dependable lever behind GIFT_GATE. Fires giftsChanged, so a door
             // that just met its threshold announces itself (door-stirs).
@@ -517,6 +566,11 @@
                     '<div class="tdq-cleansed">' +
                     '<div class="tdq-cleansed-mark">🌟</div>' +
                     '<h2 class="cinzel">Location Cleansed</h2>' +
+                    '<div class="tdq-cleansed-stars">' + starGlyphs(earned) +
+                    '<span class="tdq-cleansed-count"> ' + earned + '/3</span></div>' +
+                    (missed.length
+                        ? '<div class="tdq-cleansed-missed">Missed: ' + missed.join(' · ') + '</div>'
+                        : '<div class="tdq-cleansed-missed tdq-cleansed-perfect">Perfect witness — nothing missed.</div>') +
                     '<p class="tdq-cleansed-prose"></p>' +
                     '<button type="button" class="tdq-cleansed-go">Open the Map</button>' +
                     '</div>';
@@ -536,6 +590,10 @@
             if (taughtGift) {
                 toast('The Trial Teaches — ' + cap(taughtGift),
                     chapterName(p.from) + ' has grown your ' + cap(taughtGift) + ' (+1).');
+            }
+            if (earned === 3) {
+                toast('Perfect Witness — ' + chapterName(p.from),
+                    'Three stars — cleanse, steadfast, and wise.');
             }
             openGate();
         },

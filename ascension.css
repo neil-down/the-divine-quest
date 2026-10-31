@@ -1172,6 +1172,12 @@ body::after {
   color: #7dd3fc;
   white-space: nowrap;
 }
+.tdq-map-node .node-stars {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  color: #f2d38a;
+  white-space: nowrap;
+}
 .tdq-map-node.done {
   border-color: rgba(52, 211, 153, 0.45);
   box-shadow: none;
@@ -1559,6 +1565,27 @@ main.container {
   font-size: 1.7rem;
   margin: 8px 0 12px;
   letter-spacing: 0.06em;
+}
+.tdq-cleansed-stars {
+  color: #f2d38a;
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  margin: 0 0 6px;
+}
+.tdq-cleansed-count {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #c9b78a;
+  vertical-align: middle;
+}
+.tdq-cleansed-missed {
+  font-size: 0.86rem;
+  font-style: italic;
+  color: #a89f8b;
+  margin: 0 0 14px;
+}
+.tdq-cleansed-missed.tdq-cleansed-perfect {
+  color: #6ee7b7;
 }
 .tdq-cleansed-prose {
   color: #d8d2c2;

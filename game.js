@@ -39,7 +39,8 @@ class DivineQuest {
             completed: new Set(),
             pending: null,
             resume: null,
-            objective: 0
+            objective: 0,
+            stars: {}
         };
         
         this.routeMap = {
@@ -2066,7 +2067,8 @@ class DivineQuest {
                 unlocked: Array.from(this.world.unlocked),
                 completed: Array.from(this.world.completed),
                 resume: this.world.resume,
-                objective: this.world.objective
+                objective: this.world.objective,
+                stars: this.world.stars || {}
             } : null,
             currentChapter: this.currentChapter,
             currentScene: this.currentScene,
@@ -2106,6 +2108,7 @@ class DivineQuest {
                 );
                 this.world.completed = new Set(Array.isArray(data.world.completed) ? data.world.completed : []);
                 this.world.objective = typeof data.world.objective === 'number' ? data.world.objective : 0;
+                this.world.stars = (data.world.stars && typeof data.world.stars === 'object') ? data.world.stars : {};
                 this.world.resume = { ch: this.currentChapter, sc: this.currentScene };
             }
             // Fun layer: keep the blessed counter in step with the restored ledger.
@@ -2147,7 +2150,8 @@ class DivineQuest {
             completed: new Set(),
             pending: null,
             resume: null,
-            objective: 0
+            objective: 0,
+            stars: {}
         };
         this.currentChapter = 0;
         this.currentScene = 0;

@@ -496,6 +496,9 @@ class DivinePuzzles {
         if (option.correct) {
             this.solvePuzzle();
         } else {
+            // Count misses for the trial's Wise star (world-map reads this
+            // during the synchronous puzzleSolved dispatch, before null-out).
+            this.currentPuzzle.wrongCount = (this.currentPuzzle.wrongCount || 0) + 1;
             this.showError((this.currentPuzzle && this.currentPuzzle.wrong) || 'Not the correct match. Try again!');
         }
     }

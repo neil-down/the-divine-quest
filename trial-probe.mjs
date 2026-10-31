@@ -107,19 +107,26 @@ check('cleansingCard', !!cleansedCard, 'cleansing card missing');
 if (cleansedCard) {
   const continueBtn = cleansedCard.querySelector('.tdq-cleansed-go');
   check('cleansingButton', !!continueBtn, 'cleansing button missing');
+  // Stars: the probe missed the gate once (wrong-then-right), so the card
+  // must show 2/3 with the Wise miss named.
+  const starRow = cleansedCard.querySelector('.tdq-cleansed-stars');
+  check('starRowShown', !!(starRow && starRow.textContent.includes('2/3')), 'star row=' + (starRow && starRow.textContent));
+  check('starMissedWise', cleansedCard.textContent.includes('Wise'), 'missed-line missing');
   if (continueBtn) continueBtn.click();
   await wait(300);
 }
 
 // 6. Cleansed state: unlock, heal, map open, save written
 check('cleansed', g.world.completed.has(0) && g.world.unlocked.has(1), 'no cleanse/unlock');
+check('starsEarned', g.world.stars && g.world.stars[0] === 2, 'stars=' + JSON.stringify(g.world.stars));
 check('objectiveMoved', g.world.objective === 1, 'objective=' + g.world.objective);
 check('restored', g.playerHP === 100 && g.playerMP === 50, 'hp=' + g.playerHP + ' mp=' + g.playerMP);
 check('mapOpen', !!doc.getElementById('world-map') && !doc.getElementById('world-map').classList.contains('hidden'), 'map not open');
 check('gateClosed', win.trials._gate === false, 'gate still open');
 let saved = null;
 try { saved = JSON.parse(win.localStorage.getItem('divineQuestSave')); } catch (e) {}
-check('saved', !!(saved && saved.world && (saved.world.completed || []).includes(0)), 'save missing world state');
+check('saved', !!(saved && saved.world && (saved.world.completed || []).includes(0) &&
+  saved.world.stars && saved.world.stars[0] === 2), 'save missing world state/stars');
 
 // 7. Map renders the node list with statuses
 const mapEl = doc.getElementById('world-map');
@@ -129,6 +136,9 @@ if (mapEl) {
   const done = mapEl.querySelector('.tdq-map-node.done');
   const open = mapEl.querySelector('.tdq-map-node.open');
   check('mapStatuses', !!done && !!open, 'done=' + !!done + ' open=' + !!open);
+  const starSpan = mapEl.querySelector('.tdq-map-node.done .node-stars');
+  check('nodeStarsShown', !!(starSpan && starSpan.textContent.includes('⭐⭐☆')),
+    'node stars=' + (starSpan && starSpan.textContent));
 }
 
 // 8. Enter next location from the map -> travel veil -> story at ch1 scene 0

@@ -603,10 +603,12 @@ try {
       const dc = window.divineCosmos;
       if (!dc || !Array.isArray(dc.shooters) || !dc.ctx) return { ok: false };
       const before = dc.shooters.length;
+      // freeze the natural spawn timer so draw cannot add its own shooter mid-probe
+      dc.nextShooter = performance.now() + 60000;
       dc.shooters.push({ x: 200, y: 100, vx: -400, vy: 180, life: 1 });
       try { dc.draw(0.016); } catch (e) { try { dc.shooters.pop(); } catch (_) {} return { ok: false }; }
       const after = dc.shooters.length;
-      const ok = after >= before && after <= before + 1 && isFinite(dc.nextShooter);
+      const ok = after === before + 1 && isFinite(dc.nextShooter);
       try { dc.shooters.pop(); } catch (e) {}
       try { dc.draw(0.016); } catch (e) {}
       return { ok, before, after };

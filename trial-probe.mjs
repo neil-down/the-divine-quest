@@ -112,6 +112,8 @@ if (cleansedCard) {
   const starRow = cleansedCard.querySelector('.tdq-cleansed-stars');
   check('starRowShown', !!(starRow && starRow.textContent.includes('2/3')), 'star row=' + (starRow && starRow.textContent));
   check('starMissedWise', cleansedCard.textContent.includes('Wise'), 'missed-line missing');
+  // Deeper Witness: the cleansed card offers the optional one-attempt gate.
+  check('witnessBtnOnCard', !!cleansedCard.querySelector('.tdq-cleansed-witness'), 'witness button missing on card');
   if (continueBtn) continueBtn.click();
   await wait(300);
 }
@@ -139,6 +141,73 @@ if (mapEl) {
   const starSpan = mapEl.querySelector('.tdq-map-node.done .node-stars');
   check('nodeStarsShown', !!(starSpan && starSpan.textContent.includes('⭐⭐☆')),
     'node stars=' + (starSpan && starSpan.textContent));
+  check('witnessBtnOnNode', !!mapEl.querySelector('.tdq-map-node.done .node-witness-btn'),
+    'witness button missing on cleansed node');
+}
+
+// 7b. Deeper Witness: fail once (cleanse intact), then succeed from the map.
+if (mapEl && ps) {
+  const faithBefore = g.playerStats.faith;
+  const wisdomBefore = g.playerStats.wisdom;
+  const graceBefore = win.progressionSystem ? win.progressionSystem.gracePoints : null;
+
+  const wBtn = mapEl.querySelector('.tdq-map-node.done .node-witness-btn');
+  if (wBtn) wBtn.click();
+  await wait(200);
+  const wOv = doc.getElementById('puzzle-overlay');
+  check('witnessGateOpen', !!wOv && /Deeper Witness/.test(wOv.textContent), 'witness gate did not open');
+  const wPuzzle = ps.currentPuzzle;
+  check('witnessFlag', !!(wPuzzle && wPuzzle.witness === true), 'witness flag missing');
+  check('witnessNoHint', !(wOv && wOv.querySelector('button[onclick*="getHint"]')), 'hint button visible on witness');
+  if (wPuzzle && wPuzzle.options && wPuzzle.options.length === 4) {
+    const wWrong = wPuzzle.options.findIndex((o) => !o.correct);
+    ps.submitAnswer(wWrong);
+    await wait(200);
+    const failCard = doc.getElementById('puzzle-overlay');
+    check('witnessFailCard', !!(failCard && /Witness Falters/.test(failCard.textContent)), 'fail card missing');
+    check('witnessCleanseIntact', g.world.completed.has(0), 'cleanse lost on witness fail');
+    check('witnessNotMarked', !(g.world.witness && g.world.witness[0]), 'witness marked on fail');
+    const ret = failCard && failCard.querySelector('button[onclick*="closePuzzle"]');
+    if (ret) ret.click();
+    await wait(200);
+    const mapAgain = doc.getElementById('world-map');
+    check('mapReopenedAfterFail', !!(mapAgain && !mapAgain.classList.contains('hidden')), 'map not reopened');
+    check('witnessBtnStillOnNode', !!(mapAgain && mapAgain.querySelector('.tdq-map-node.done .node-witness-btn')),
+      'witness button lost after fail');
+
+    // Retry from the map and answer true.
+    const wBtn2 = mapAgain && mapAgain.querySelector('.tdq-map-node.done .node-witness-btn');
+    if (wBtn2) wBtn2.click();
+    await wait(200);
+    const wPuzzle2 = ps.currentPuzzle;
+    check('witnessReopened', !!(wPuzzle2 && wPuzzle2.witness === true), 'witness did not reopen');
+    if (wPuzzle2 && wPuzzle2.options) {
+      const wRight = wPuzzle2.options.findIndex((o) => o.correct);
+      ps.submitAnswer(wRight);
+      await wait(200);
+      const okCard = doc.getElementById('puzzle-overlay');
+      check('witnessSuccessCard', !!(okCard && /Deeper Witness/.test(okCard.textContent)), 'success card missing');
+      check('witnessRewards', g.playerStats.faith === faithBefore + 6 && g.playerStats.wisdom === wisdomBefore + 4,
+        'faith=' + g.playerStats.faith + ' wisdom=' + g.playerStats.wisdom);
+      if (graceBefore !== null && win.progressionSystem) {
+        check('witnessGrace', win.progressionSystem.gracePoints >= graceBefore + 3,
+          'grace=' + win.progressionSystem.gracePoints + ' before=' + graceBefore);
+      }
+      check('witnessMarked', !!(g.world.witness && g.world.witness[0]), 'witness not marked done');
+      const ret2 = okCard && okCard.querySelector('button[onclick*="closePuzzle"]');
+      if (ret2) ret2.click();
+      await wait(200);
+      const mapEnd = doc.getElementById('world-map');
+      check('nodeWitnessGlyph', !!(mapEnd && mapEnd.querySelector('.tdq-map-node.done .node-witness')),
+        'witness glyph missing on node');
+      check('witnessBtnGone', !(mapEnd && mapEnd.querySelector('.tdq-map-node.done .node-witness-btn')),
+        'witness button still present after done');
+      let saved2 = null;
+      try { saved2 = JSON.parse(win.localStorage.getItem('divineQuestSave')); } catch (e) {}
+      check('savedWitness', !!(saved2 && saved2.world && saved2.world.witness && saved2.world.witness[0]),
+        'save missing witness');
+    }
+  }
 }
 
 // 8. Enter next location from the map -> travel veil -> story at ch1 scene 0

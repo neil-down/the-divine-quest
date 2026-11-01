@@ -1178,6 +1178,29 @@ body::after {
   color: #f2d38a;
   white-space: nowrap;
 }
+.tdq-map-node .node-witness {
+  font-size: 0.8rem;
+  color: #f2d38a;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+.tdq-map-node .node-witness-btn {
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #c9b78a;
+  background: transparent;
+  border: 1px solid rgba(201, 183, 138, 0.45);
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 2px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-map-node .node-witness-btn:hover {
+  color: #f2d38a;
+  border-color: rgba(242, 211, 138, 0.8);
+  box-shadow: 0 0 10px rgba(242, 211, 138, 0.35);
+}
 .tdq-map-node.done {
   border-color: rgba(52, 211, 153, 0.45);
   box-shadow: none;
@@ -1609,6 +1632,24 @@ main.container {
 .tdq-cleansed-go:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 28px rgba(16, 185, 129, 0.55);
+}
+.tdq-cleansed-witness {
+  display: block;
+  margin: 0 auto 14px;
+  background: transparent;
+  color: #f2d38a;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 9px 22px;
+  border: 1px solid rgba(242, 211, 138, 0.55);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-cleansed-witness:hover {
+  background: rgba(242, 211, 138, 0.08);
+  border-color: rgba(242, 211, 138, 0.9);
+  box-shadow: 0 0 14px rgba(242, 211, 138, 0.25);
 }
 
 /* --- Prose stagger: paragraphs arrive in reading order ------------------ */

@@ -212,6 +212,46 @@ try {
   await wait(500);
   await shot('09-cleansed');
 
+  // Deeper Witness: the optional one-attempt gate offered on the cleansed card.
+  await page.click('.tdq-cleansed-witness').catch(() => {});
+  await wait(500);
+  await shot('09b-witness-gate');
+  await page.evaluate(() => {
+    const ps = window.puzzleSystem;
+    if (ps && ps.currentPuzzle) {
+      const wi = ps.currentPuzzle.options.findIndex((o) => !o.correct);
+      ps.submitAnswer(wi);
+    }
+  });
+  await wait(400);
+  await shot('09c-witness-fail');
+  await page.evaluate(() => {
+    const b = document.querySelector('#puzzle-overlay button[onclick*="closePuzzle"]');
+    if (b) b.click();
+  });
+  await wait(600);
+  await shot('09d-witness-retry-map');
+  await page.evaluate(() => {
+    const b = document.querySelector('.tdq-map-node.done .node-witness-btn');
+    if (b) b.click();
+  });
+  await wait(500);
+  await page.evaluate(() => {
+    const ps = window.puzzleSystem;
+    if (ps && ps.currentPuzzle) {
+      const ri = ps.currentPuzzle.options.findIndex((o) => o.correct);
+      ps.submitAnswer(ri);
+    }
+  });
+  await wait(400);
+  await shot('09e-witness-success');
+  await page.evaluate(() => {
+    const b = document.querySelector('#puzzle-overlay button[onclick*="closePuzzle"]');
+    if (b) b.click();
+  });
+  await wait(600);
+  await shot('09f-witness-done');
+
   await page.click('.tdq-cleansed-go').catch(() => {});
   await wait(800);
   await shot('10-map-after');

@@ -258,8 +258,9 @@ class DivinePuzzles {
     // domain text the Study Guide ships), themed to the chapter's books.
     // Two question shapes: complete the passage, or name where it's from.
     // Returns false when the pack is missing (caller falls back to the
-    // legacy pool).
-    startGatePuzzle(fromChapter) {
+    // legacy pool). `witness` builds the Deeper Witness variant: one
+    // attempt, no hint, bonus faith/wisdom — offered after a cleanse.
+    buildVerseGate(fromChapter, witness) {
         const ch = fromChapter | 0;
         const packs = (window.__TDQ_CONTENT && window.__TDQ_CONTENT.packs) || {};
         const verses = (packs.verses && packs.verses.verses) || [];
@@ -333,19 +334,44 @@ class DivinePuzzles {
         // A distractor ending identical to the true one would be unfair.
         if (options.filter((o) => o.correct).length !== 1) return false;
 
-        this.showPuzzle({
-            id: 'verse-gate-' + ch + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000),
+        return {
+            id: (witness ? 'witness-' : 'verse-gate-') + ch + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000),
             type: 'verse-gate',
-            name: place || ('Verse Gate ' + (ch + 1)),
-            description: 'Complete the passage to break the seal.',
-            difficulty: 'Trial ' + (ch + 1),
+            name: place || ((witness ? 'Deeper Witness ' : 'Verse Gate ') + (ch + 1)),
+            description: witness
+                ? 'One attempt only — the Word, without a net.'
+                : 'Complete the passage to break the seal.',
+            difficulty: witness ? 'Deeper Witness' : ('Trial ' + (ch + 1)),
             prompt: prompt,
             scenario: scenario,
             options: options,
             hint: hint,
-            reward: { faith: 4 },
-            wrong: 'The seal holds. Read the passage again \u2014 the Word never changes.'
-        });
+            reward: witness ? { faith: 6, wisdom: 4 } : { faith: 4 },
+            wrong: witness
+                ? 'The witness falters \u2014 one attempt only. The Word still stands.'
+                : 'The seal holds. Read the passage again \u2014 the Word never changes.',
+            witness: !!witness,
+            witnessFrom: witness ? ch : null
+        };
+    }
+
+    startGatePuzzle(fromChapter) {
+        const puzzle = this.buildVerseGate(fromChapter, false);
+        if (!puzzle) return false;
+        this.showPuzzle(puzzle);
+        return true;
+    }
+
+    // Deeper Witness: the optional post-cleanse gate (one attempt, no hint).
+    // Returns false when the pack is missing or the witness is already done.
+    startWitnessGate(fromChapter) {
+        const ch = fromChapter | 0;
+        if (this.currentPuzzle) return false;
+        const g = window.game;
+        if (g && g.world && g.world.witness && g.world.witness[ch]) return false;
+        const puzzle = this.buildVerseGate(ch, true);
+        if (!puzzle) return false;
+        this.showPuzzle(puzzle);
         return true;
     }
     
@@ -404,10 +430,11 @@ class DivinePuzzles {
         }
         
         const isVerseGate = puzzle.type === 'verse-gate';
+        const isWitness = !!puzzle.witness;
         overlay.innerHTML = `
             <div class="bg-black bg-opacity-80 rounded-2xl p-8 max-w-3xl w-full mx-4 border-2 border-yellow-500 shadow-2xl">
                 <div class="text-center mb-6">
-                    <h2 class="text-3xl font-bold text-yellow-400 mb-2">${isVerseGate ? '📜 Verse Gate' : '🧩 Divine Puzzle'}</h2>
+                    <h2 class="text-3xl font-bold text-yellow-400 mb-2">${isWitness ? '✝ Deeper Witness' : (isVerseGate ? '📜 Verse Gate' : '🧩 Divine Puzzle')}</h2>
                     <h3 class="text-xl text-white mb-2">${puzzle.name}</h3>
                     <p class="text-gray-300">${puzzle.description}</p>
                     <div class="mt-2 text-sm text-yellow-300">Difficulty: ${puzzle.difficulty}</div>
@@ -416,9 +443,9 @@ class DivinePuzzles {
                 ${puzzleContent}
                 
                 <div class="flex justify-center space-x-4 mt-6">
-                    <button onclick="window.puzzles.getHint()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                    ${isWitness ? '' : `<button onclick="window.puzzles.getHint()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
                         💡 Get Hint (-5 Wisdom)
-                    </button>
+                    </button>`}
                     <button onclick="window.puzzles.closePuzzle()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg">
                         ❌ Close Puzzle
                     </button>
@@ -499,6 +526,11 @@ class DivinePuzzles {
             // Count misses for the trial's Wise star (world-map reads this
             // during the synchronous puzzleSolved dispatch, before null-out).
             this.currentPuzzle.wrongCount = (this.currentPuzzle.wrongCount || 0) + 1;
+            // Deeper Witness is one attempt — a miss ends it (the cleanse stays).
+            if (this.currentPuzzle.witness) {
+                this.failWitness();
+                return;
+            }
             this.showError((this.currentPuzzle && this.currentPuzzle.wrong) || 'Not the correct match. Try again!');
         }
     }
@@ -971,6 +1003,9 @@ class DivinePuzzles {
     
     solvePuzzle() {
         const reward = this.currentPuzzle.reward;
+        const wasWitness = !!this.currentPuzzle.witness;
+        const witnessFrom = this.currentPuzzle.witnessFrom;
+        const puzzleName = this.currentPuzzle.name;
         
         // Trigger visual effects
         if (window.visualEffects) {
@@ -982,6 +1017,12 @@ class DivinePuzzles {
             this.game.playerStats[stat] += value;
         });
         this.game.updateStats();
+        // Deeper Witness bonus grace (on top of the standard puzzle-solve +1).
+        if (wasWitness) {
+            try {
+                if (window.progressionSystem) window.progressionSystem.gracePoints += 3;
+            } catch (e) {}
+        }
         
         // Mark as solved
         this.solvedPuzzles.push(this.currentPuzzle.id);
@@ -989,7 +1030,25 @@ class DivinePuzzles {
         // Show success
         const overlay = document.getElementById('puzzle-overlay');
         const content = overlay.querySelector('.bg-black');
-        content.innerHTML = `
+        if (wasWitness) {
+            content.innerHTML = `
+            <div class="text-center">
+                <div class="text-6xl mb-4">🕊️</div>
+                <h2 class="text-3xl font-bold text-yellow-300 mb-4">Deeper Witness</h2>
+                <div class="text-xl text-white mb-6">
+                    ${Object.entries(reward).map(([stat, value]) => 
+                        `<div>+${value} ${stat.charAt(0).toUpperCase() + stat.slice(1)}</div>`
+                    ).join('')}
+                    <div>+3 Grace</div>
+                </div>
+                <p class="text-gray-300 mb-6 italic">Answered without a net — the Word, known by heart.</p>
+                <button onclick="window.puzzles.closePuzzle()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-3 rounded-lg font-bold">
+                    Return to the Map
+                </button>
+            </div>
+        `;
+        } else {
+            content.innerHTML = `
             <div class="text-center">
                 <div class="text-6xl mb-4">🎉</div>
                 <h2 class="text-3xl font-bold text-green-400 mb-4">Puzzle Solved!</h2>
@@ -1003,12 +1062,43 @@ class DivinePuzzles {
                 </button>
             </div>
         `;
+        }
         
-        this.game.showAchievement('Puzzle Master', `Solved ${this.currentPuzzle.name}!`);
+        // Unique title per location so the honors ledger records each witness.
+        if (wasWitness) {
+            this.game.showAchievement('Deeper Witness — ' + puzzleName, 'Answered without a net (+6 faith, +4 wisdom, +3 grace).');
+        } else {
+            this.game.showAchievement('Puzzle Master', `Solved ${this.currentPuzzle.name}!`);
+        }
         
         // Trigger progression event
         document.dispatchEvent(new CustomEvent('puzzleSolved'));
+        if (wasWitness) {
+            document.dispatchEvent(new CustomEvent('witnessResolved', { detail: { ok: true, from: witnessFrom } }));
+        }
         
+        this.currentPuzzle = null;
+    }
+    
+    // Deeper Witness failed — one attempt only. The cleanse is untouched.
+    failWitness() {
+        const from = this.currentPuzzle && typeof this.currentPuzzle.witnessFrom === 'number'
+            ? this.currentPuzzle.witnessFrom : null;
+        const overlay = document.getElementById('puzzle-overlay');
+        const content = overlay && overlay.querySelector('.bg-black');
+        if (content) {
+            content.innerHTML = `
+            <div class="text-center">
+                <div class="text-5xl mb-4">🕯️</div>
+                <h2 class="text-3xl font-bold text-yellow-400 mb-4">The Witness Falters</h2>
+                <p class="text-lg text-gray-300 mb-6">One attempt only — and the Word still stands. The cleanse remains; come back wiser.</p>
+                <button onclick="window.puzzles.closePuzzle()" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-lg font-bold">
+                    Return to the Map
+                </button>
+            </div>
+        `;
+        }
+        document.dispatchEvent(new CustomEvent('witnessResolved', { detail: { ok: false, from } }));
         this.currentPuzzle = null;
     }
     

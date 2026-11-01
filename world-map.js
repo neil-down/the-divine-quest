@@ -114,6 +114,15 @@
         return '⭐'.repeat(c) + '☆'.repeat(3 - c);
     }
 
+    // Deeper Witness (post-cleanse optional gate) — world.witness[i] = true
+    // once answered without a net; persisted with the world blob.
+    function witnessDone(i) {
+        try {
+            const w = window.game && window.game.world && window.game.world.witness;
+            return !!(w && typeof w === 'object' && w[i]);
+        } catch (e) { return false; }
+    }
+
     function chapterAt(i) {
         try {
             const g = window.game;
@@ -222,6 +231,9 @@
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
                     (isDone ? '<span class="node-stars" aria-label="' + starCount(i) + ' of 3 stars">' +
                         starGlyphs(starCount(i)) + '</span>' : '') +
+                    (isDone ? (witnessDone(i)
+                        ? '<span class="node-witness" title="Deeper Witness" aria-label="Deeper Witness">✦</span>'
+                        : '<button type="button" class="node-witness-btn" data-witness-i="' + i + '" title="Deeper Witness — optional one-attempt trial" aria-label="Deeper Witness">✝</button>') : '') +
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
             this._justCleansed = null;
@@ -258,6 +270,12 @@
             const list = ov.querySelector('.tdq-map-nodes');
             if (list) {
                 list.addEventListener('click', (e) => {
+                    const wb = e.target.closest ? e.target.closest('.node-witness-btn') : null;
+                    if (wb) {
+                        e.stopPropagation();
+                        worldMap.startWitness(Number(wb.getAttribute('data-witness-i')));
+                        return;
+                    }
                     const li = e.target.closest ? e.target.closest('.tdq-map-node') : null;
                     if (!li) return;
                     worldMap.enter(Number(li.getAttribute('data-node-i')));
@@ -302,6 +320,32 @@
                 );
             } else {
                 go();
+            }
+        },
+
+        // Deeper Witness — the optional one-attempt gate offered on a
+        // cleansed card and by the ✝ button on a cleansed map node.
+        // Fails open: if the puzzle system cannot open it, say so and
+        // return to the map (never strand the run).
+        startWitness(i) {
+            const g = window.game;
+            if (!g || !g.world || !isFinite(i)) return;
+            const completed = g.world.completed || new Set();
+            if (!completed.has(i) || witnessDone(i)) return;
+            this.close();
+            this._startWitnessGate(i);
+        },
+
+        _startWitnessGate(i) {
+            let opened = false;
+            try {
+                if (window.puzzleSystem && typeof window.puzzleSystem.startWitnessGate === 'function') {
+                    opened = window.puzzleSystem.startWitnessGate(i);
+                }
+            } catch (e) { opened = false; }
+            if (!opened) {
+                toast('Witness Unavailable', 'The deeper witness waits for another day.');
+                this.open();
             }
         },
 
@@ -572,6 +616,8 @@
                         ? '<div class="tdq-cleansed-missed">Missed: ' + missed.join(' · ') + '</div>'
                         : '<div class="tdq-cleansed-missed tdq-cleansed-perfect">Perfect witness — nothing missed.</div>') +
                     '<p class="tdq-cleansed-prose"></p>' +
+                    (witnessDone(p.from) ? '' :
+                        '<button type="button" class="tdq-cleansed-witness">✝ Deeper Witness — one attempt (optional)</button>') +
                     '<button type="button" class="tdq-cleansed-go">Open the Map</button>' +
                     '</div>';
                 card.querySelector('.tdq-cleansed-prose').textContent =
@@ -583,8 +629,15 @@
                         if (pOv.parentNode) pOv.remove();
                         openGate();
                     });
-                    return;
                 }
+                const wit = card.querySelector('.tdq-cleansed-witness');
+                if (wit) {
+                    wit.addEventListener('click', () => {
+                        if (pOv.parentNode) pOv.remove();
+                        worldMap._startWitnessGate(p.from);
+                    });
+                }
+                if (go) return;
             }
             // No card hosted the taught line — say it on the map instead.
             if (taughtGift) {
@@ -619,6 +672,31 @@
         document.addEventListener('puzzleClosed', () => trials.onPuzzleClosed());
         document.addEventListener('chapterChanged', () => worldMap.updateVitals());
         document.addEventListener('statsChanged', () => worldMap.updateVitals());
+
+        // Deeper Witness resolved — mark the optional objective done (or
+        // note the falter), then reopen the map when the overlay closes.
+        document.addEventListener('witnessResolved', (e) => {
+            const d = (e && e.detail) || {};
+            worldMap._witnessClosing = true;
+            if (d.ok && typeof d.from === 'number') {
+                const g = window.game;
+                if (g && g.world) {
+                    g.world.witness = g.world.witness || {};
+                    g.world.witness[d.from] = true;
+                    try { g.saveGame(); } catch (e2) {}
+                }
+                toast('Deeper Witness — ' + chapterName(d.from),
+                    'Answered without a net: +6 faith, +4 wisdom, +3 grace.');
+            } else {
+                toast('Witness Falters',
+                    'One attempt only — the cleanse remains. Come back wiser.');
+            }
+        });
+        document.addEventListener('puzzleClosed', () => {
+            if (!worldMap._witnessClosing) return;
+            worldMap._witnessClosing = false;
+            worldMap.open();
+        });
 
         // Door-stirs payoff (item-acquisition beat): a gift just crossed a
         // gate's threshold — name the door that opened; the next map render

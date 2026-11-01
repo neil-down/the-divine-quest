@@ -270,6 +270,23 @@ try {
   });
   await wait(500);
 
+  // Rest shrine + lookout tower: the ⛺ rest button on the cleansed node, and
+  // a revealed lookout region (ch4 tower, roads through ch12).
+  await page.evaluate(() => {
+    // Dismiss the level-up celebration (reliquary XP) so the map is visible.
+    document.querySelectorAll('body > .fixed').forEach((n) => {
+      if (/LEVEL UP/.test(n.textContent || '')) n.remove();
+    });
+    window.game.playerHP = 45;
+    window.worldMap.updateVitals();
+    window.game.world.reveal = 12;
+    window.worldMap.render();
+  });
+  await wait(300);
+  await shot('09h-rest-lookout');
+  await page.evaluate(() => { window.game.world.reveal = 0; window.worldMap.render(); });
+  await wait(200);
+
   await page.click('.tdq-cleansed-go').catch(() => {});
   await wait(800);
   await shot('10-map-after');

@@ -253,6 +253,32 @@ if (mapEl && ps) {
   }
 }
 
+// 7d. Rest shrines + lookout towers.
+{
+  const mapR = doc.getElementById('world-map');
+  // Rest: a cleansed place restores vitality and favor.
+  g.playerHP = 40; g.playerMP = 10;
+  win.worldMap.updateVitals();
+  const restBtn = mapR && mapR.querySelector('.tdq-map-node.done .node-rest-btn');
+  check('restBtnShown', !!restBtn, 'rest button missing on cleansed node');
+  if (restBtn) {
+    restBtn.click();
+    await wait(120);
+    check('restHeals', g.playerHP === 100 && g.playerMP === 50, 'hp=' + g.playerHP + ' mp=' + g.playerMP);
+  }
+  // Lookout: a revealed range shows the tower marker and the road ahead.
+  const revealBefore = win.worldMap ? (g.world.reveal || 0) : 0;
+  g.world.reveal = 12; // ch4's lookout range
+  win.worldMap.render();
+  await wait(120);
+  const lookoutNode = doc.querySelector('#world-map .tdq-map-node[data-node-i="4"]');
+  check('lookoutShown', !!lookoutNode, 'lookout chapter not revealed');
+  check('lookoutMarker', !!(lookoutNode && lookoutNode.querySelector('.node-lookout')), 'lookout marker missing');
+  check('lookoutBadge', !!(lookoutNode && /Lookout/.test(lookoutNode.textContent)), 'lookout badge missing');
+  const farNode = doc.querySelector('#world-map .tdq-map-node[data-node-i="10"]');
+  check('lookoutRevealsAhead', !!farNode, 'far chapter not revealed by lookout');
+}
+
 // 8. Enter next location from the map -> travel veil -> story at ch1 scene 0
 if (mapEl) {
   const target = mapEl.querySelector('.tdq-map-node.open');

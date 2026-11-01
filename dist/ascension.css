@@ -1233,6 +1233,28 @@ body::after {
   border-color: rgba(255, 255, 255, 0.3);
   box-shadow: none;
 }
+.tdq-map-node .node-lookout {
+  font-size: 0.8rem;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+.tdq-map-node .node-rest-btn {
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #6ee7b7;
+  background: transparent;
+  border: 1px solid rgba(110, 231, 153, 0.45);
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 2px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-map-node .node-rest-btn:hover {
+  color: #a7f3d0;
+  border-color: rgba(110, 231, 153, 0.85);
+  box-shadow: 0 0 10px rgba(110, 231, 153, 0.35);
+}
 .tdq-map-node.done {
   border-color: rgba(52, 211, 153, 0.45);
   box-shadow: none;

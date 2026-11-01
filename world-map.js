@@ -134,6 +134,22 @@
         evangelism: 'compassion', leadership: 'compassion'
     };
 
+    // Lookout towers (Breath of the Wild): cleansing a lookout reveals the
+    // road ahead on the map — every chapter up to its range becomes visible
+    // (still sealed until walked). Optional payoff, never gates progress.
+    const LOOKOUT = {
+        4: 12,   // The Glory of God — reveals through The New Heavens
+        14: 22,  // The Church Fathers — reveals through The Communion of the Body
+        27: 29   // The Coming King — reveals the whole road
+    };
+
+    function lookoutReveal() {
+        try {
+            const g = window.game;
+            return g && g.world && typeof g.world.reveal === 'number' ? g.world.reveal : 0;
+        } catch (e) { return 0; }
+    }
+
     function reliquaryOpen(i) {
         try {
             const r = window.game && window.game.world && window.game.world.reliquaries;
@@ -258,9 +274,12 @@
             completed.forEach((i) => { if (i > maxOpen) maxOpen = i; });
 
             // Show everything walked, everything unlocked, plus two sealed
-            // roads ahead as a hint of what is coming.
+            // roads ahead as a hint of what is coming — and, once a lookout
+            // tower is cleansed, every chapter up to its revealed range.
             const shown = new Set();
-            for (let i = 0; i <= Math.min(g.storyChapters.length - 1, maxOpen + 2); i++) shown.add(i);
+            const reveal = lookoutReveal();
+            const horizon = Math.max(maxOpen + 2, reveal);
+            for (let i = 0; i <= Math.min(g.storyChapters.length - 1, horizon); i++) shown.add(i);
             unlocked.forEach((i) => shown.add(i));
             completed.forEach((i) => shown.add(i));
 
@@ -283,9 +302,11 @@
                     (i === burstI ? ' tdq-burst' : '') +
                     (i === stirI ? ' tdq-stir' : '');
                 const glyph = (c && c.theme && THEME_GLYPH[c.theme]) || '🛤️';
+                const isLookout = !!LOOKOUT[i];
                 const badge = isDone ? '✓ Cleansed'
                     : (giftKept ? '🗝 ' + cap(gate.gift) + ' ' + gate.min
-                        : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed')));
+                        : (isLookout ? '🗼 Lookout'
+                            : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed'))));
                 const title = c && c.title ? c.title : 'Unknown';
                 const loc = c && c.location ? c.location : '';
                 const delay = 'animation-delay:' + (idx * 55) + 'ms';
@@ -298,6 +319,7 @@
                     '<span class="node-icon" aria-hidden="true">' + glyph + '</span>' +
                     '<span class="node-body"><span class="node-title">' + title + '</span>' +
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
+                    (isLookout ? '<span class="node-lookout" title="Lookout tower — cleansing it reveals the road ahead" aria-label="Lookout">🗼</span>' : '') +
                     (isDone ? '<span class="node-stars" aria-label="' + starCount(i) + ' of 3 stars">' +
                         starGlyphs(starCount(i)) + '</span>' : '') +
                     (relOpen ? '<span class="node-reliquary" title="Reliquary opened" aria-label="Reliquary opened">⚱</span>' : '') +
@@ -308,6 +330,8 @@
                     (isDone ? (witnessDone(i)
                         ? '<span class="node-witness" title="Deeper Witness" aria-label="Deeper Witness">✦</span>'
                         : '<button type="button" class="node-witness-btn" data-witness-i="' + i + '" title="Deeper Witness — optional one-attempt trial" aria-label="Deeper Witness">✝</button>') : '') +
+                    (isDone ? '<button type="button" class="node-rest-btn" data-rest-i="' + i +
+                        '" title="Rest here — restore vitality" aria-label="Rest">⛺</button>' : '') +
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
             this._justCleansed = null;
@@ -344,6 +368,12 @@
             const list = ov.querySelector('.tdq-map-nodes');
             if (list) {
                 list.addEventListener('click', (e) => {
+                    const rest = e.target.closest ? e.target.closest('.node-rest-btn') : null;
+                    if (rest) {
+                        e.stopPropagation();
+                        worldMap.openRest(Number(rest.getAttribute('data-rest-i')));
+                        return;
+                    }
                     const rb = e.target.closest ? e.target.closest('.node-reliquary-btn') : null;
                     if (rb) {
                         e.stopPropagation();
@@ -427,6 +457,22 @@
                 toast('Witness Unavailable', 'The deeper witness waits for another day.');
                 this.open();
             }
+        },
+
+        // Rest shrine (Souls bonfire): any cleansed place is a rest point —
+        // restore vitality and favor, and the run is saved. Free, frequent,
+        // and it never advances the story.
+        openRest(i) {
+            const g = window.game;
+            if (!g || !g.world || !isFinite(i)) return;
+            const completed = g.world.completed || new Set();
+            if (!completed.has(i)) return;
+            g.playerHP = 100;
+            g.playerMP = 50;
+            this.updateVitals();
+            try { g.saveGame(); } catch (e) {}
+            toast('Rested — ' + chapterName(i),
+                'Vitality and favor restored. The road waits.');
         },
 
         // Hidden reliquary: a cleansed place's cache, keyed to a gift grown
@@ -740,8 +786,23 @@
                 }
             } catch (e) {}
 
+            // Lookout tower (Breath of the Wild): cleansing one lifts the
+            // fog — every road up to its range is now visible on the map.
+            let revealed = false;
+            try {
+                const range = LOOKOUT[p.from];
+                if (range) {
+                    g.world.reveal = Math.max(typeof g.world.reveal === 'number' ? g.world.reveal : 0, range);
+                    revealed = true;
+                }
+            } catch (e) {}
+
             toast('Location Cleansed',
                 chapterName(p.from) + ' is at peace — the road to ' + chapterName(p.to) + ' is open.');
+            if (revealed) {
+                toast('Lookout — ' + chapterName(p.from),
+                    'From the heights, the road ahead is revealed.');
+            }
             try { g.saveGame(); } catch (e) {}
             worldMap._justCleansed = p.from;
 

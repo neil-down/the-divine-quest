@@ -252,6 +252,24 @@ try {
   await wait(600);
   await shot('09f-witness-done');
 
+  // Hidden reliquary: grow its key-gift, then open the cache from the map.
+  await page.evaluate(() => {
+    try { window.GiftSystem.gift('knowledge', 1); window.GiftSystem.refresh(); } catch (e) {}
+    window.worldMap.render();
+  });
+  await wait(300);
+  await page.evaluate(() => {
+    const b = document.querySelector('#world-map .tdq-map-node.done .node-reliquary-btn:not(.locked)');
+    if (b) b.click();
+  });
+  await wait(400);
+  await shot('09g-reliquary');
+  await page.evaluate(() => {
+    const b = document.querySelector('#tdq-reliquary-overlay .tdq-reliquary-go');
+    if (b) b.click();
+  });
+  await wait(500);
+
   await page.click('.tdq-cleansed-go').catch(() => {});
   await wait(800);
   await shot('10-map-after');

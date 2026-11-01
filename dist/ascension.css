@@ -1201,6 +1201,38 @@ body::after {
   border-color: rgba(242, 211, 138, 0.8);
   box-shadow: 0 0 10px rgba(242, 211, 138, 0.35);
 }
+.tdq-map-node .node-reliquary {
+  font-size: 0.8rem;
+  color: #f2d38a;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+.tdq-map-node .node-reliquary-btn {
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #c9b78a;
+  background: transparent;
+  border: 1px solid rgba(201, 183, 138, 0.45);
+  border-radius: 999px;
+  padding: 2px 7px;
+  margin-left: 2px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-map-node .node-reliquary-btn:hover {
+  color: #f2d38a;
+  border-color: rgba(242, 211, 138, 0.8);
+  box-shadow: 0 0 10px rgba(242, 211, 138, 0.35);
+}
+.tdq-map-node .node-reliquary-btn.locked {
+  color: #6b7280;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.tdq-map-node .node-reliquary-btn.locked:hover {
+  color: #9ca3af;
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
 .tdq-map-node.done {
   border-color: rgba(52, 211, 153, 0.45);
   box-shadow: none;
@@ -1650,6 +1682,57 @@ main.container {
   background: rgba(242, 211, 138, 0.08);
   border-color: rgba(242, 211, 138, 0.9);
   box-shadow: 0 0 14px rgba(242, 211, 138, 0.25);
+}
+.tdq-reliquary-card {
+  text-align: center;
+  background: rgba(6, 9, 20, 0.92);
+  border: 2px solid rgba(242, 211, 138, 0.6);
+  border-radius: 16px;
+  padding: 28px 34px;
+  max-width: 34em;
+  box-shadow: 0 0 40px rgba(242, 211, 138, 0.18);
+}
+.tdq-reliquary-card h2 {
+  color: #f2d38a;
+  font-size: 1.6rem;
+  margin: 6px 0 4px;
+  letter-spacing: 0.06em;
+}
+.tdq-reliquary-place {
+  color: #c9b78a;
+  font-size: 0.95rem;
+  font-style: italic;
+  margin-bottom: 14px;
+}
+.tdq-reliquary-found {
+  color: #d8d2c2;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-style: italic;
+  max-width: 30em;
+  margin: 0 auto 16px;
+}
+.tdq-reliquary-reward {
+  color: #6ee7b7;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+.tdq-reliquary-go {
+  background: linear-gradient(135deg, #b8860b, #f2d38a);
+  color: #1a1408;
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 11px 30px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(242, 211, 138, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tdq-reliquary-go:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(242, 211, 138, 0.5);
 }
 
 /* --- Prose stagger: paragraphs arrive in reading order ------------------ */

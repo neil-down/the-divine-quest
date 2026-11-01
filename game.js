@@ -41,7 +41,8 @@ class DivineQuest {
             resume: null,
             objective: 0,
             stars: {},
-            witness: {}
+            witness: {},
+            reliquaries: {}
         };
         
         this.routeMap = {
@@ -2070,7 +2071,8 @@ class DivineQuest {
                 resume: this.world.resume,
                 objective: this.world.objective,
                 stars: this.world.stars || {},
-                witness: this.world.witness || {}
+                witness: this.world.witness || {},
+                reliquaries: this.world.reliquaries || {}
             } : null,
             currentChapter: this.currentChapter,
             currentScene: this.currentScene,
@@ -2112,6 +2114,7 @@ class DivineQuest {
                 this.world.objective = typeof data.world.objective === 'number' ? data.world.objective : 0;
                 this.world.stars = (data.world.stars && typeof data.world.stars === 'object') ? data.world.stars : {};
                 this.world.witness = (data.world.witness && typeof data.world.witness === 'object') ? data.world.witness : {};
+                this.world.reliquaries = (data.world.reliquaries && typeof data.world.reliquaries === 'object') ? data.world.reliquaries : {};
                 this.world.resume = { ch: this.currentChapter, sc: this.currentScene };
             }
             // Fun layer: keep the blessed counter in step with the restored ledger.
@@ -2155,7 +2158,8 @@ class DivineQuest {
             resume: null,
             objective: 0,
             stars: {},
-            witness: {}
+            witness: {},
+            reliquaries: {}
         };
         this.currentChapter = 0;
         this.currentScene = 0;

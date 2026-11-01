@@ -210,6 +210,49 @@ if (mapEl && ps) {
   }
 }
 
+// 7c. Hidden reliquary: sealed until its key-gift is grown, then opens for grace.
+{
+  const mapNow = doc.getElementById('world-map');
+  const relBtn = mapNow && mapNow.querySelector('.tdq-map-node.done .node-reliquary-btn');
+  check('reliquaryBtnShown', !!relBtn, 'reliquary button missing on cleansed node');
+  const graceR = win.progressionSystem ? win.progressionSystem.gracePoints : null;
+  const wisdomBefore = g.playerStats.wisdom;
+  // ch0's cache answers to Knowledge — sealed until it is grown.
+  const lockedBefore = !!(relBtn && relBtn.classList.contains('locked'));
+  if (relBtn && lockedBefore) {
+    relBtn.click();
+    await wait(150);
+    check('reliquarySealed', !(g.world.reliquaries && g.world.reliquaries[0]), 'sealed reliquary opened');
+  }
+  try { win.GiftSystem.gift('knowledge', 1); win.GiftSystem.refresh(); } catch (e) {}
+  win.worldMap.render();
+  await wait(100);
+  const relBtn2 = doc.querySelector('#world-map .tdq-map-node.done .node-reliquary-btn');
+  check('reliquaryUnlocked', !!(relBtn2 && !relBtn2.classList.contains('locked')), 'reliquary still locked after gift');
+  if (relBtn2) {
+    relBtn2.click();
+    await wait(200);
+    const relOv = doc.getElementById('tdq-reliquary-overlay');
+    check('reliquaryCard', !!relOv, 'reliquary card did not open');
+    check('reliquaryMarked', !!(g.world.reliquaries && g.world.reliquaries[0]), 'reliquary not marked');
+    check('reliquaryRewards', g.playerStats.wisdom === wisdomBefore + 2 &&
+      (graceR === null || !win.progressionSystem || win.progressionSystem.gracePoints >= graceR + 8),
+      'wisdom=' + g.playerStats.wisdom + ' grace=' + (win.progressionSystem && win.progressionSystem.gracePoints));
+    const relGo = relOv && relOv.querySelector('.tdq-reliquary-go');
+    if (relGo) relGo.click();
+    await wait(200);
+    const mapAfter = doc.getElementById('world-map');
+    check('reliquaryGlyph', !!(mapAfter && mapAfter.querySelector('.tdq-map-node.done .node-reliquary')),
+      'reliquary glyph missing after open');
+    check('reliquaryBtnGone', !(mapAfter && mapAfter.querySelector('.tdq-map-node.done .node-reliquary-btn')),
+      'reliquary button still present after open');
+    let saved3 = null;
+    try { saved3 = JSON.parse(win.localStorage.getItem('divineQuestSave')); } catch (e) {}
+    check('savedReliquary', !!(saved3 && saved3.world && saved3.world.reliquaries && saved3.world.reliquaries[0]),
+      'save missing reliquary');
+  }
+}
+
 // 8. Enter next location from the map -> travel veil -> story at ch1 scene 0
 if (mapEl) {
   const target = mapEl.querySelector('.tdq-map-node.open');

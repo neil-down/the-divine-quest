@@ -88,6 +88,71 @@
         return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
     }
 
+    // Hidden reliquaries (Metroid/Zelda delayed-key caches): every cleansed
+    // place hides a small cache of grace that answers only to a grown gift —
+    // and never the gift that place itself teaches, so you must walk back
+    // across the map once a later trial has grown the right key. Optional,
+    // fail-open, and never gates a road (so it cannot softlock a run).
+    const RELIQUARY = {
+        0:  { gift: 'knowledge',  min: 1 },
+        1:  { gift: 'hope',       min: 1 },
+        2:  { gift: 'mercy',      min: 1 },
+        3:  { gift: 'discernment', min: 1 },
+        4:  { gift: 'giving',     min: 1 },
+        5:  { gift: 'prophecy',   min: 1 },
+        6:  { gift: 'knowledge',  min: 1 },
+        7:  { gift: 'worship',    min: 1 },
+        8:  { gift: 'teaching',   min: 1 },
+        9:  { gift: 'faith',      min: 1 },
+        10: { gift: 'evangelism', min: 1 },
+        11: { gift: 'mercy',      min: 1 },
+        12: { gift: 'service',    min: 1 },
+        13: { gift: 'worship',    min: 1 },
+        14: { gift: 'hope',       min: 1 },
+        15: { gift: 'discernment', min: 1 },
+        16: { gift: 'knowledge',  min: 1 },
+        17: { gift: 'giving',     min: 1 },
+        18: { gift: 'teaching',   min: 1 },
+        19: { gift: 'mercy',      min: 1 },
+        20: { gift: 'prophecy',   min: 1 },
+        21: { gift: 'worship',    min: 1 },
+        22: { gift: 'hope',       min: 1 },
+        23: { gift: 'knowledge',  min: 1 },
+        24: { gift: 'faith',      min: 1 },
+        25: { gift: 'mercy',      min: 1 },
+        26: { gift: 'hope',       min: 1 },
+        27: { gift: 'knowledge',  min: 1 },
+        28: { gift: 'worship',    min: 1 },
+        29: { gift: 'discernment', min: 1 }
+    };
+
+    // Which character the cache feeds, by the gift that opens it.
+    const RELIQUARY_STAT = {
+        faith: 'faith', hope: 'faith', worship: 'faith',
+        knowledge: 'wisdom', teaching: 'wisdom', discernment: 'wisdom', prophecy: 'wisdom',
+        mercy: 'compassion', service: 'compassion', giving: 'compassion',
+        evangelism: 'compassion', leadership: 'compassion'
+    };
+
+    function reliquaryOpen(i) {
+        try {
+            const r = window.game && window.game.world && window.game.world.reliquaries;
+            return !!(r && typeof r === 'object' && r[i]);
+        } catch (e) { return false; }
+    }
+
+    // Fail-open: no gift system (or no entry) means the cache simply answers.
+    function reliquaryGiftOk(i) {
+        const req = RELIQUARY[i];
+        if (!req) return true;
+        try {
+            const s = window.GiftSystem && typeof window.GiftSystem.summary === 'function'
+                ? window.GiftSystem.summary() : null;
+            if (!s || !s.gifts) return true;
+            return (s.gifts[req.gift] || 0) >= req.min;
+        } catch (e) { return true; }
+    }
+
     // Fail-open: if the gift system is missing, no road stays gift-kept —
     // never strand the map on an absent subsystem.
     function giftHas(gate) {
@@ -225,12 +290,21 @@
                 const loc = c && c.location ? c.location : '';
                 const delay = 'animation-delay:' + (idx * 55) + 'ms';
                 idx += 1;
+                const req = RELIQUARY[i];
+                const relOpen = isDone && req && reliquaryOpen(i);
+                const relBtn = isDone && req && !relOpen;
+                const relMet = relBtn && reliquaryGiftOk(i);
                 return '<li class="tdq-map-node ' + cls + '" data-node-i="' + i + '" style="' + delay + '">' +
                     '<span class="node-icon" aria-hidden="true">' + glyph + '</span>' +
                     '<span class="node-body"><span class="node-title">' + title + '</span>' +
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
                     (isDone ? '<span class="node-stars" aria-label="' + starCount(i) + ' of 3 stars">' +
                         starGlyphs(starCount(i)) + '</span>' : '') +
+                    (relOpen ? '<span class="node-reliquary" title="Reliquary opened" aria-label="Reliquary opened">⚱</span>' : '') +
+                    (relBtn ? '<button type="button" class="node-reliquary-btn' + (relMet ? '' : ' locked') +
+                        '" data-reliquary-i="' + i + '" title="Reliquary — ' +
+                        (relMet ? 'the cache answers to you' : 'needs ' + cap(req.gift) + ' ' + req.min) +
+                        '" aria-label="Reliquary">' + (relMet ? '⚱' : '🔒') + '</button>' : '') +
                     (isDone ? (witnessDone(i)
                         ? '<span class="node-witness" title="Deeper Witness" aria-label="Deeper Witness">✦</span>'
                         : '<button type="button" class="node-witness-btn" data-witness-i="' + i + '" title="Deeper Witness — optional one-attempt trial" aria-label="Deeper Witness">✝</button>') : '') +
@@ -270,6 +344,12 @@
             const list = ov.querySelector('.tdq-map-nodes');
             if (list) {
                 list.addEventListener('click', (e) => {
+                    const rb = e.target.closest ? e.target.closest('.node-reliquary-btn') : null;
+                    if (rb) {
+                        e.stopPropagation();
+                        worldMap.openReliquary(Number(rb.getAttribute('data-reliquary-i')));
+                        return;
+                    }
                     const wb = e.target.closest ? e.target.closest('.node-witness-btn') : null;
                     if (wb) {
                         e.stopPropagation();
@@ -346,6 +426,71 @@
             if (!opened) {
                 toast('Witness Unavailable', 'The deeper witness waits for another day.');
                 this.open();
+            }
+        },
+
+        // Hidden reliquary: a cleansed place's cache, keyed to a gift grown
+        // elsewhere. Opening it is instant (no puzzle) — the challenge is
+        // having walked back with the right key.
+        openReliquary(i) {
+            const g = window.game;
+            if (!g || !g.world || !isFinite(i)) return;
+            const req = RELIQUARY[i];
+            if (!req) return;
+            const completed = g.world.completed || new Set();
+            if (!completed.has(i) || reliquaryOpen(i)) return;
+            if (!reliquaryGiftOk(i)) {
+                toast('Reliquary Sealed — ' + chapterName(i),
+                    'A cache sleeps here — it answers to ' + cap(req.gift) + ' ' + req.min + '.');
+                return;
+            }
+            this.close();
+
+            const stat = RELIQUARY_STAT[req.gift] || 'faith';
+            g.world.reliquaries = g.world.reliquaries || {};
+            g.world.reliquaries[i] = true;
+            g.playerStats[stat] = (g.playerStats[stat] || 0) + 2;
+            try { if (window.progressionSystem) window.progressionSystem.gracePoints += 8; } catch (e) {}
+            try { g.updateStats(); } catch (e) {}
+            toast('Reliquary — ' + chapterName(i),
+                'A cache opened: +8 grace, +2 ' + stat + '.');
+
+            // A line of the Word, pulled from the same pack the verse gates use.
+            let found = '';
+            try {
+                const verses = ((window.__TDQ_CONTENT && window.__TDQ_CONTENT.packs &&
+                    window.__TDQ_CONTENT.packs.verses && window.__TDQ_CONTENT.packs.verses.verses) || []);
+                if (verses.length) {
+                    const v = verses[(i * 3 + 1) % verses.length];
+                    if (v && v.text) found = '\u201C' + String(v.text).trim() + '\u201D \u2014 ' + (v.ref || '');
+                }
+            } catch (e) {}
+
+            try { g.saveGame(); } catch (e) {}
+
+            const ov = document.createElement('div');
+            ov.id = 'tdq-reliquary-overlay';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            ov.setAttribute('aria-label', 'Reliquary');
+            ov.className = 'fixed inset-0 z-50 flex items-center justify-center p-4';
+            ov.style.background = 'radial-gradient(ellipse at center, rgba(10,14,28,0.94), rgba(0,0,0,0.97))';
+            ov.innerHTML =
+                '<div class="tdq-reliquary-card">' +
+                '<div class="tdq-cleansed-mark">⚱</div>' +
+                '<h2 class="cinzel">Reliquary</h2>' +
+                '<div class="tdq-reliquary-place">' + chapterName(i) + '</div>' +
+                (found ? '<p class="tdq-reliquary-found">' + found + '</p>' : '') +
+                '<div class="tdq-reliquary-reward">+8 grace · +2 ' + stat + '</div>' +
+                '<button type="button" class="tdq-reliquary-go">Return to the Map</button>' +
+                '</div>';
+            document.body.appendChild(ov);
+            const go = ov.querySelector('.tdq-reliquary-go');
+            if (go) {
+                go.addEventListener('click', () => {
+                    if (ov.parentNode) ov.remove();
+                    worldMap.open();
+                });
             }
         },
 

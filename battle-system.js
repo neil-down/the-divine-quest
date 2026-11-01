@@ -8,6 +8,7 @@ class SpiritualBattle {
         this.playerHP = 100;
         this.playerMP = 50;
         this.combo = 0;
+        this.surge = 0; // Prayer Surge charge (0-100) — the combo finisher.
         this.battleTurn = 0;
         this.triggeredEnrages = new Set();
         this.behaviorFlags = {};
@@ -293,6 +294,8 @@ class SpiritualBattle {
         if (this.game && typeof this.game.playerMP === 'number') this.playerMP = this.game.playerMP;
         this.battleTurn = 0;
         this.combo = 0;
+        this.surge = 0;
+        this._comboTechs = new Set();
         this.battleEnded = false;
         this.triggeredEnrages = new Set();
         this.behaviorFlags = {};
@@ -371,8 +374,12 @@ class SpiritualBattle {
                                 <div class="bg-green-500 h-4 rounded-full transition-all duration-300" id="player-hp-bar" style="width: ${this.playerHP}%"></div>
                             </div>
                             <div class="text-sm text-gray-400 mb-1">MP: <span id="player-mp">${this.playerMP}</span>/50</div>
-                            <div class="w-full bg-gray-700 rounded-full h-4">
+                            <div class="w-full bg-gray-700 rounded-full h-4 mb-2">
                                 <div class="bg-blue-500 h-4 rounded-full transition-all duration-300" id="player-mp-bar" style="width: ${(this.playerMP / 50) * 100}%"></div>
+                            </div>
+                            <div class="text-sm text-gray-400 mb-1">Prayer Surge: <span id="surge-val">0</span>%</div>
+                            <div class="w-full bg-gray-700 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-amber-500 to-orange-600 h-4 rounded-full transition-all duration-300" id="surge-bar" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
@@ -419,6 +426,16 @@ class SpiritualBattle {
                         <div class="font-bold">⚔️ Sword of Spirit</div>
                         <div class="text-xs">30 DMG | 14 MP</div>
                         <span class="cd-pip"></span>
+                    </button>
+                </div>
+
+                <!-- Prayer Surge finisher (combo tech) -->
+                <div class="mb-4">
+                    <button id="surge-finisher" onclick="window.battle.useSurge()" disabled
+                        class="w-full p-3 rounded-lg font-bold text-white transition-all opacity-40 cursor-not-allowed"
+                        style="background: linear-gradient(90deg,#b45309,#c2410c);">
+                        <span class="text-xl">🔥</span> PRAYER SURGE
+                        <span id="surge-finisher-sub" class="block text-xs font-normal opacity-80">Charge the surge with chained prayers and combo techs</span>
                     </button>
                 </div>
                 
@@ -552,6 +569,8 @@ class SpiritualBattle {
                 log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
                 try { this.updatePlayerStats(); } catch (e) {}
             }
+            // Defensive prayers still bank a little surge (they cost MP/time).
+            this._chargeSurge(8, log);
             log.scrollTop = log.scrollHeight;
             setTimeout(() => this.enemyTurn(), 1500);
             return;
@@ -579,6 +598,9 @@ class SpiritualBattle {
             damage = Math.floor(damage * (1 + (this.combo * 0.1)));
             log.innerHTML += `<div class="text-yellow-400">${window.I18N.t("⚡ Combo x")}${this.combo + 1}${window.I18N.t(" bonus!")}</div>`;
         }
+
+        // Prayer Surge charge: every damaging hit banks surge (combo techs
+        // below add big bursts). Deterministic, no RNG.
 
         // Fun layer (1.4.0-1.5.0): last stand + deterministic crits + overcharge,
         // applied after weakness x2 + combo scaling (untouched above). No RNG.
@@ -611,7 +633,12 @@ class SpiritualBattle {
         // Apply damage
         this.currentEnemy.hp -= damage;
         this.combo++;
-        
+
+        // Prayer Surge: bank charge from a landed hit, then check for a
+        // combo tech — a milestone finisher that rewards a sustained chain.
+        this._chargeSurge(12 + Math.min(this.combo, 8) * 2, log);
+        this._checkComboTech(log);
+
         log.innerHTML += `<div class="text-blue-400">${window.I18N.t("You used")} ${skill.name} ${window.I18N.t("for")} ${damage} ${window.I18N.t("damage!")}</div>`;
         
         // Visual effect hook
@@ -637,7 +664,89 @@ class SpiritualBattle {
         // Enemy turn
         setTimeout(() => this.enemyTurn(), 1500);
     }
-    
+
+    // --- Prayer Surge (deterministic finisher; no RNG) ---
+    // Every damaging hit banks surge; landing a combo milestone also fires a
+    // combo tech that banks a big burst. At 100% the finisher unlocks.
+    _chargeSurge(amount, log) {
+        const before = this.surge;
+        this.surge = Math.min(100, this.surge + amount);
+        if (this.surge !== before) {
+            try { this.updateSurge(); } catch (e) {}
+        }
+    }
+
+    _checkComboTech(log) {
+        // Combo techs fire once per milestone per battle (tracked in a Set).
+        if (!this._comboTechs) this._comboTechs = new Set();
+        const combo = this.combo;
+        const techs = {
+            3:  { name: 'Combo Tech — Triune Strike', surge: 18, dmg: 'The prayer lands as Father, Son, and Spirit as one.' },
+            5:  { name: 'Combo Tech — Cloud of Witnesses', surge: 24, dmg: 'A great cloud cheers you on; your surge leaps.' },
+            8:  { name: 'Combo Tech — Thunder of Heaven', surge: 32, dmg: 'The heavens ring out; your surge nearly fills.' }
+        };
+        const tech = techs[combo];
+        if (tech && !this._comboTechs.has(combo)) {
+            this._comboTechs.add(combo);
+            if (log) {
+                log.innerHTML += `<div class="text-amber-300 font-bold">🔥 ${tech.name}! ${tech.dmg} (+${tech.surge}% surge)</div>`;
+                log.scrollTop = log.scrollHeight;
+            }
+            this._chargeSurge(tech.surge, log);
+        }
+    }
+
+    useSurge() {
+        if (!this.inBattle || this.battleEnded) return;
+        const log = document.getElementById('battle-log');
+        if (this.surge < 100) {
+            if (log) {
+                log.innerHTML += `<div class="text-orange-300">Your surge is at ${Math.floor(this.surge)}% — chain prayers and land combo techs to fill it.</div>`;
+                log.scrollTop = log.scrollHeight;
+            }
+            return;
+        }
+        // Unleash: full-charge finisher. Pierces defense, hits hard, heals.
+        this.surge = 0;
+        try { this.updateSurge(); } catch (e) {}
+        let damage = 55;
+        const enemyDefense = this.currentEnemy.defense || 0;
+        damage = Math.max(1, damage - Math.floor(enemyDefense / 2));
+        if (this.combo > 0) damage = Math.floor(damage * (1 + this.combo * 0.05));
+        this.currentEnemy.hp -= damage;
+        this.playerHP = Math.min(100, this.playerHP + 20);
+        if (log) {
+            log.innerHTML += `<div class="text-amber-200 text-lg font-bold animate-pulse">🔥 PRAYER SURGE! You unleash the fullness of your faith for ${damage} damage and recover 20 HP!</div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+        try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
+        try { this.updateEnemyStats(); this.updatePlayerStats(); } catch (e) {}
+        if (this.currentEnemy.hp <= 0) { this.victory(); return; }
+        setTimeout(() => this.enemyTurn(), 1500);
+    }
+
+    updateSurge() {
+        const bar = document.getElementById('surge-bar');
+        const val = document.getElementById('surge-val');
+        const btn = document.getElementById('surge-finisher');
+        const sub = document.getElementById('surge-finisher-sub');
+        const pct = Math.max(0, Math.min(100, this.surge));
+        if (bar) bar.style.width = pct + '%';
+        if (val) val.textContent = Math.floor(pct);
+        if (btn) {
+            const ready = pct >= 100;
+            btn.disabled = !ready;
+            btn.style.opacity = ready ? '1' : '0.4';
+            btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+            if (ready) btn.classList.add('animate-pulse'); else btn.classList.remove('animate-pulse');
+        }
+        if (sub) {
+            sub.textContent = pct >= 100
+                ? 'Unleash — pierces defense, 55+ dmg, +20 HP'
+                : `Charge: ${Math.floor(pct)}% — chain prayers and land combo techs`;
+        }
+    }
+
     enemyTurn() {
         if (!this.inBattle || !document.getElementById('battle-overlay')) return;
         
@@ -845,6 +954,7 @@ class SpiritualBattle {
         document.getElementById('player-hp-bar').style.width = `${Math.max(0, this.playerHP)}%`;
         document.getElementById('player-mp').textContent = this.playerMP;
         document.getElementById('player-mp-bar').style.width = `${(this.playerMP / 50) * 100}%`;
+        try { this.updateSurge(); } catch (e) {}
         try { this.updateCooldownUI(); } catch (e) {}
     }
 

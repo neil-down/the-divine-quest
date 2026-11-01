@@ -442,6 +442,51 @@ try {
     } catch (e) {}
   });
 
+  // Prayer Surge finisher (combo tech): charge the meter, unleash, verify the
+  // button unlocks, the hit lands, the heal applies, and the meter empties.
+  await page.evaluate(() => { try { window.battleEncounters.battleSystem.startBattle(); } catch (e) {} });
+  await wait(400);
+  const surge = await page.evaluate(() => {
+    try {
+      const bs = window.battleEncounters.battleSystem;
+      if (!document.getElementById('battle-overlay') || !bs.inBattle) return { ok: false, stage: 'nobattle' };
+      bs.surge = 100; bs.updateSurge();
+      const btn = document.getElementById('surge-finisher');
+      const unlocked = !!(btn && !btn.disabled);
+      bs.playerHP = 40; // so the +20 heal is visible
+      const ehp = bs.currentEnemy.hp, php = bs.playerHP;
+      bs.useSurge();
+      return {
+        ok: true, unlocked,
+        fired: bs.currentEnemy.hp < ehp,
+        healed: bs.playerHP > php && bs.playerHP <= 100,
+        emptied: bs.surge === 0
+      };
+    } catch (e) { return { ok: false, err: String(e) }; }
+  });
+  step('ascSurgeUnlocked', surge.ok && surge.unlocked, JSON.stringify(surge));
+  step('ascSurgeFires', surge.ok && surge.fired && surge.healed && surge.emptied, JSON.stringify(surge));
+  await page.evaluate(() => {
+    try {
+      const bs = window.battleEncounters.battleSystem;
+      const ov = document.getElementById('battle-overlay');
+      if (ov) ov.remove();
+      bs.inBattle = false; bs.battleEnded = false; bs.playerHP = 100; bs.playerMP = 50; bs.surge = 0;
+    } catch (e) {}
+  });
+
+  // Combo tech: reaching a combo milestone banks a surge burst + logs the tech.
+  const comboTech = await page.evaluate(() => {
+    try {
+      const bs = window.battleEncounters.battleSystem;
+      bs.surge = 0; bs.combo = 3; bs._comboTechs = new Set();
+      const fakeLog = { innerHTML: '', scrollTop: 0 };
+      bs._checkComboTech(fakeLog);
+      return { fired: bs._comboTechs.has(3), surged: bs.surge >= 18, logged: /Combo Tech/.test(fakeLog.innerHTML) };
+    } catch (e) { return { fired: false, surged: false, logged: false, err: String(e) }; }
+  });
+  step('ascComboTech', comboTech.fired && comboTech.surged && comboTech.logged, JSON.stringify(comboTech));
+
   const gild = await page.evaluate(() => {
     try {
       const ps = window.progressionSystem || window.progression;

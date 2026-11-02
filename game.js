@@ -775,12 +775,24 @@ class DivineQuest {
             
             const choiceText = window.I18N ? window.I18N.t(choice.text) : choice.text;
             const choiceDesc = window.I18N ? window.I18N.t(choice.description) : choice.description;
+            // BG3-style stat-check badge: live preview of your odds on this roll.
+            let checkBadge = '';
+            if (choice.statCheck) {
+                const sc = choice.statCheck;
+                const cval = Number(this.playerStats[sc.stat]) || 0;
+                const cdc = Number(sc.min) || 0;
+                const cok = cval >= cdc;
+                const sIcon = ({ faith: '🙏', wisdom: '📚', compassion: '❤️' })[sc.stat] || '⚖️';
+                const sName = String(sc.stat || '').charAt(0).toUpperCase() + String(sc.stat || '').slice(1);
+                checkBadge = `<span class="tdq-stat-check ${cok ? 'tdq-check-pass' : 'tdq-check-fail'}" title="${sName} check: you ${cval} vs DC ${cdc}">${sIcon} ${sName} DC ${cdc} · you ${cval}</span>`;
+            }
             button.innerHTML = `
                 <div class="flex items-center">
                     <i class="fas ${icon} text-yellow-500 mr-3"></i>
                     <div>
                         <h4 class="font-semibold text-white">${choiceText}</h4>
                         <p class="text-sm text-gray-300">${choiceDesc}</p>
+                        ${checkBadge}
                     </div>
                 </div>
             `;
@@ -891,7 +903,7 @@ class DivineQuest {
         if (this.pendingDilemma) return;
         const chapter = this.storyChapters[this.currentChapter];
         const scene = chapter.scenes[this.currentScene];
-        const choice = scene.choices[choiceIndex];
+        let choice = scene.choices[choiceIndex];
         if (!choice) return;
         
         // Lock all choice buttons to prevent double-clicks double-applying.
@@ -900,6 +912,47 @@ class DivineQuest {
             b.disabled = true;
             b.classList.add('opacity-40', 'cursor-not-allowed');
         });
+
+        // BG3-style stat check (deterministic — your stat vs a DC, no roll).
+        // Resolve the pass/fail branch BEFORE effects/momentum so the merged
+        // outcome flows through the normal choice pipeline. Fail-open: the
+        // branch only refines effects/flags (and optionally nextScene); the
+        // base choice keeps its forward routing, so a failed check never
+        // strands the map.
+        if (choice.statCheck) {
+            const sc = choice.statCheck;
+            const val = Number(this.playerStats[sc.stat]) || 0;
+            const dc = Number(sc.min) || 0;
+            const passed = val >= dc;
+            const branch = passed ? sc.pass : sc.fail;
+            const statName = String(sc.stat || '').charAt(0).toUpperCase() + String(sc.stat || '').slice(1);
+            // Shallow copy so authored content is never mutated across plays.
+            choice = Object.assign({}, choice);
+            if (branch) {
+                if (branch.effects) {
+                    const base = choice.effects || { faith: 0, wisdom: 0, compassion: 0 };
+                    choice.effects = {
+                        faith: (base.faith || 0) + (branch.effects.faith || 0),
+                        wisdom: (base.wisdom || 0) + (branch.effects.wisdom || 0),
+                        compassion: (base.compassion || 0) + (branch.effects.compassion || 0)
+                    };
+                }
+                if (typeof branch.nextScene === 'number') choice.nextScene = branch.nextScene;
+                if (branch.gift && !choice.gift) choice.gift = branch.gift;
+                if (typeof branch.setFlag === 'string' && branch.setFlag) {
+                    try { this.flags.add(branch.setFlag); } catch (e) {}
+                }
+            }
+            this.lastStatCheck = { stat: sc.stat, dc: dc, val: val, passed: passed };
+            try {
+                this._funToast(
+                    passed
+                        ? `✅ ${statName} check passed — ${val} vs DC ${dc}`
+                        : `❌ ${statName} check failed — ${val} vs DC ${dc} (growth still received)`,
+                    null
+                );
+            } catch (e) {}
+        }
         
         // Add special effects for portal choices
         if (choice.special) {

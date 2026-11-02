@@ -47,6 +47,48 @@ check('noAutoOpenUnderJsdom', !doc.getElementById('world-map'), 'map auto-opened
 const g = win.game;
 check('worldState', g && g.world && g.world.unlocked.has(0) && g.playerHP === 100, 'fresh world state');
 
+// 0. BG3-style stat checks (deterministic stat vs DC — no roll). ch0 scene0
+//    choice 0 carries a wisdom DC10 check. Pass/fail refine effects + set a
+//    flag; the base choice keeps its forward routing so a fail still advances.
+{
+  g.blessedCount = 0; // isolate from the blessed/dilemma slot cadence
+  g.goToChapter(0, 0);
+  await wait(150);
+  const badge = doc.querySelector('.tdq-stat-check');
+  check('statCheckBadge', !!(badge && /DC 10/.test(badge.textContent)),
+    'badge=' + (badge && badge.textContent));
+
+  // PASS: wisdom above the DC.
+  g.playerStats.wisdom = 50;
+  g.blessedCount = 0;
+  g.makeChoice(0);
+  await wait(50);
+  const passed = g.lastStatCheck;
+  check('statCheckPass', passed && passed.passed === true && passed.dc === 10,
+    JSON.stringify(passed));
+  check('statCheckPassFlag', g.flags.has('chk_wis_ch0_pass'), 'pass flag missing');
+  await wait(1200); // let effects + scene advance settle
+
+  // FAIL: wisdom at 0 (below the DC), reload the scene first.
+  g.goToChapter(0, 0);
+  await wait(150);
+  g.playerStats.wisdom = 0;
+  g.blessedCount = 0;
+  g.makeChoice(0);
+  await wait(50);
+  const failed = g.lastStatCheck;
+  check('statCheckFail', failed && failed.passed === false, JSON.stringify(failed));
+  check('statCheckFailFlag', g.flags.has('chk_wis_ch0_fail'), 'fail flag missing');
+  await wait(1200); // effects + scene advance are async (~300ms + 500ms)
+  // Fail-open: a failed check still advances the scene (never strands).
+  check('statCheckFailAdvances', !(g.currentChapter === 0 && g.currentScene === 0),
+    'stuck at ch' + g.currentChapter + ' s' + g.currentScene);
+
+  g.blessedCount = 0; // hand a clean cadence to the chapter-transition test
+  g.goToChapter(0, 4);
+  await wait(150);
+}
+
 // 1. Play a story choice that transitions chapters (ch0 scene 4 -> ch1)
 g.goToChapter(0, 4);
 await wait(100);

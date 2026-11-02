@@ -124,6 +124,36 @@ else {
             push(`${cAt}: bad requirement min`);
           }
         }
+        // BG3-style stat check: your stat vs a DC; pass/fail refine effects.
+        // The base choice must still route forward on its own (fail-open).
+        if (c.statCheck) {
+          const sc = c.statCheck;
+          if (!ATTRS.includes(sc.stat)) push(`${cAt}: statCheck.stat "${sc.stat}" not one of ${ATTRS.join('/')}`);
+          if (!Number.isFinite(sc.min) || sc.min < 1 || sc.min > 100) {
+            push(`${cAt}: statCheck.min = ${sc.min} (allow 1-100)`);
+          }
+          for (const brName of ['pass', 'fail']) {
+            const br = sc[brName];
+            if (br === undefined) continue;
+            if (typeof br !== 'object' || br === null) { push(`${cAt}: statCheck.${brName} must be an object`); continue; }
+            if (br.effects) {
+              for (const a of ATTRS) {
+                const v3 = br.effects[a];
+                if (v3 !== undefined && (typeof v3 !== 'number' || v3 < 0 || v3 > 50)) {
+                  push(`${cAt}: statCheck.${brName}.effects.${a} = ${v3} (allow 0-50)`);
+                }
+              }
+            }
+            if (br.setFlag !== undefined && (typeof br.setFlag !== 'string' || !br.setFlag)) {
+              push(`${cAt}: statCheck.${brName}.setFlag must be a non-empty string`);
+            }
+            if (br.nextScene !== undefined) {
+              if (!Number.isFinite(br.nextScene) || br.nextScene < 0 || br.nextScene >= sceneCount) {
+                push(`${cAt}: statCheck.${brName}.nextScene = ${br.nextScene} (allow 0..${sceneCount - 1})`);
+              }
+            }
+          }
+        }
         if (c.special && !SPECIALS.includes(c.special)) push(`${cAt}: unknown special "${c.special}"`);
         if (c.flags !== undefined && !Array.isArray(c.flags)) push(`${cAt}: flags must be an array`);
       });

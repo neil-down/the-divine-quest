@@ -21,7 +21,23 @@
               },
               "nextScene": 1,
               "setFlag": "asked_the_reader",
-              "memoryVerse": "Proverbs 9:10"
+              "memoryVerse": "Proverbs 9:10",
+              "statCheck": {
+                "stat": "wisdom",
+                "min": 10,
+                "pass": {
+                  "effects": {
+                    "wisdom": 6
+                  },
+                  "setFlag": "chk_wis_ch0_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "compassion": 3
+                  },
+                  "setFlag": "chk_wis_ch0_fail"
+                }
+              }
             },
             {
               "text": "Walk to the blue arch and feel the draught",
@@ -212,7 +228,23 @@
               "special": "portal_gold",
               "setFlag": "road_gold",
               "gift": "faith",
-              "fruit": "joy"
+              "fruit": "joy",
+              "statCheck": {
+                "stat": "faith",
+                "min": 11,
+                "pass": {
+                  "effects": {
+                    "faith": 7
+                  },
+                  "setFlag": "chk_fai_ch0_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "compassion": 3
+                  },
+                  "setFlag": "chk_fai_ch0_fail"
+                }
+              }
             },
             {
               "text": "Take the blue road — the listening road",
@@ -266,7 +298,23 @@
               },
               "nextScene": 1,
               "setFlag": "asked_about_ledger",
-              "memoryVerse": "Luke 18:1"
+              "memoryVerse": "Luke 18:1",
+              "statCheck": {
+                "stat": "compassion",
+                "min": 11,
+                "pass": {
+                  "effects": {
+                    "compassion": 6
+                  },
+                  "setFlag": "chk_com_ch1_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "wisdom": 3
+                  },
+                  "setFlag": "chk_com_ch1_fail"
+                }
+              }
             },
             {
               "text": "Look at the water first",
@@ -513,7 +561,23 @@
                 "compassion": 4
               },
               "nextScene": 2,
-              "setFlag": "opened_blind"
+              "setFlag": "opened_blind",
+              "statCheck": {
+                "stat": "wisdom",
+                "min": 12,
+                "pass": {
+                  "effects": {
+                    "wisdom": 7
+                  },
+                  "setFlag": "chk_wis_ch2_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "faith": 3
+                  },
+                  "setFlag": "chk_wis_ch2_fail"
+                }
+              }
             },
             {
               "text": "Go to the ladder and start climbing",
@@ -783,7 +847,23 @@
                 "compassion": 2
               },
               "next": 4,
-              "setFlag": "counted_the_stops"
+              "setFlag": "counted_the_stops",
+              "statCheck": {
+                "stat": "wisdom",
+                "min": 10,
+                "pass": {
+                  "effects": {
+                    "wisdom": 6
+                  },
+                  "setFlag": "chk_wis_ch3_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "compassion": 3
+                  },
+                  "setFlag": "chk_wis_ch3_fail"
+                }
+              }
             },
             {
               "text": "Leave the doorway and work the current like she does",
@@ -993,7 +1073,23 @@
               },
               "next": 5,
               "setFlag": "asked_for_the_hand",
-              "fruit": "love"
+              "fruit": "love",
+              "statCheck": {
+                "stat": "faith",
+                "min": 12,
+                "pass": {
+                  "effects": {
+                    "faith": 7
+                  },
+                  "setFlag": "chk_fai_ch4_pass"
+                },
+                "fail": {
+                  "effects": {
+                    "compassion": 3
+                  },
+                  "setFlag": "chk_fai_ch4_fail"
+                }
+              }
             },
             {
               "text": "Ask for the footprints",

@@ -1257,7 +1257,18 @@ try {
       const g = window.game;
       const c = g.storyChapters[0].scenes[0].choices[0];
       const ATTRS = ['faith', 'wisdom', 'compassion'];
-      const attrs = ATTRS.map((a) => ({ a, v: c.effects[a] || 0 }));
+      // Include a statCheck branch: the probe pre-sets all stats to 50, and
+      // makeChoice records which branch it took, so mirror that branch's
+      // effects here (makeChoice merges them into choice.effects before the
+      // dilemma math runs).
+      let branchFx = { faith: 0, wisdom: 0, compassion: 0 };
+      if (c.statCheck) {
+        const lsc = g.lastStatCheck;
+        const passed = lsc ? !!lsc.passed : (50 >= (c.statCheck.min || 0));
+        const br = passed ? c.statCheck.pass : c.statCheck.fail;
+        if (br && br.effects) for (const a of ATTRS) branchFx[a] = br.effects[a] || 0;
+      }
+      const attrs = ATTRS.map((a) => ({ a, v: (c.effects[a] || 0) + branchFx[a] }));
       const dom = attrs.slice().sort((x, y) => y.v - x.v)[0].a;
       // Start from 50s + the choice's own effects, then apply the dilemma rule
       // to those EFFECTS (resolveDilemma floors the effect at 0, not the stat).
@@ -1296,9 +1307,18 @@ try {
   // Bold = +12 dominant, -4 lowest (floored at 0 gain when it is the same attr).
   const dilBExp = await page.evaluate(() => {
     try {
-      const c = window.game.storyChapters[0].scenes[0].choices[0];
+      const g = window.game;
+      const c = g.storyChapters[0].scenes[0].choices[0];
       const ATTRS = ['faith', 'wisdom', 'compassion'];
-      const attrs = ATTRS.map((a) => ({ a, v: c.effects[a] || 0 }));
+      // Mirror the statCheck branch's effects (see dilMExp above).
+      let branchFx = { faith: 0, wisdom: 0, compassion: 0 };
+      if (c.statCheck) {
+        const lsc = g.lastStatCheck;
+        const passed = lsc ? !!lsc.passed : (50 >= (c.statCheck.min || 0));
+        const br = passed ? c.statCheck.pass : c.statCheck.fail;
+        if (br && br.effects) for (const a of ATTRS) branchFx[a] = br.effects[a] || 0;
+      }
+      const attrs = ATTRS.map((a) => ({ a, v: (c.effects[a] || 0) + branchFx[a] }));
       const dom = attrs.slice().sort((x, y) => y.v - x.v)[0].a;
       const low = attrs.slice().sort((x, y) => x.v - y.v)[0].a;
       const out = { faith: 50, wisdom: 50, compassion: 50 };

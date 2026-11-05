@@ -25,7 +25,14 @@ class ProgressionSystem {
     init() {
         this.updateLevelDisplay();
         this.addProgressionUI();
-        this.checkMilestones();
+        // A save restores achievementsUnlocked ~1s later (game.loadGame());
+        // checking now would toast milestones before that restore and re-fire
+        // the "Title Unlocked!" toast on every page load. loadGame() re-runs
+        // checkMilestones() after restoring meta; with no save, award now so
+        // the first-run experience is unchanged.
+        try {
+            if (!localStorage.getItem('divineQuestSave')) this.checkMilestones();
+        } catch (e) { this.checkMilestones(); }
         this.wirePassiveEffects();
     }
     
@@ -317,7 +324,14 @@ class ProgressionSystem {
     
     checkMilestones() {
         const milestone = this.milestones.find(m => m.level === this.playerLevel);
-        if (milestone && !this.achievements.includes(milestone.name)) {
+        // Guard on the PERSISTED achievementsUnlocked (saved in meta), not the
+        // memory-only achievements[] — names are rebuilt empty on load, so the
+        // old guard re-fired the "Title Unlocked!" toast on every page load.
+        // Same 'mv_' pattern as awardMilestone. Covers titles/skills/abilities
+        // below too, since they share this one block.
+        const msId = milestone ? 'ms_' + milestone.level : null;
+        if (milestone && msId && !this.achievementsUnlocked.has(msId)) {
+            this.achievementsUnlocked.add(msId);
             this.achievements.push(milestone.name);
             
             if (milestone.reward.title) {

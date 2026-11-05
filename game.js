@@ -2040,6 +2040,7 @@ class DivineQuest {
         // Create enhanced achievement notification with animation
         const achievement = document.createElement('div');
         achievement.className = 'fixed top-20 right-4 bg-gradient-to-r from-yellow-400 to-amber-500 text-white p-6 rounded-xl shadow-2xl z-50 max-w-sm transform translate-x-full transition-transform duration-500';
+        achievement.setAttribute('data-tdq-ach', '1');
         achievement.innerHTML = `
             <div class="flex items-center space-x-4">
                 <div class="text-4xl animate-pulse">🏆</div>
@@ -2192,6 +2193,13 @@ class DivineQuest {
                 ps.updateLevelDisplay();
             }
 
+            // Re-run milestone awards now that meta is restored — the boot-time
+            // check is skipped when a save exists, so without this a restored
+            // player would never get milestone titles (and with the old boot
+            // check the "Title Unlocked!" toast re-fired on every page load,
+            // since achievements[] is memory-only and rebuilt empty).
+            if (window.progressionSystem) window.progressionSystem.checkMilestones();
+
             this.updateStats();
             this.goToChapter(this.currentChapter, this.currentScene);
 
@@ -2292,6 +2300,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             if (confirm('A saved game was found. Would you like to continue your spiritual journey?')) {
                 game.loadGame();
+            } else if (window.progressionSystem) {
+                // Declined: fresh state — boot skipped the milestone check for
+                // this session, so award here (first-run behavior preserved).
+                window.progressionSystem.checkMilestones();
             }
         }, 1000);
     }

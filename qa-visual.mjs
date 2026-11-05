@@ -29,6 +29,19 @@ const server = createServer(async (req, res) => {
 });
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Poll an async predicate until truthy (or timeout). Fixed delays race the
+// game's own timers (banner fades, travel tweens); polling makes shots land
+// on real state instead of a guessed millisecond count.
+const waitFor = async (fn, timeout = 8000, interval = 150) => {
+  const t0 = Date.now();
+  for (;;) {
+    let v = null;
+    try { v = await fn(); } catch (e) { v = null; }
+    if (v) return v;
+    if (Date.now() - t0 >= timeout) return v;
+    await wait(interval);
+  }
+};
 const port = 18735;
 await mkdir(OUT, { recursive: true });
 await new Promise((r) => server.listen(port, r));
@@ -39,11 +52,18 @@ const say = (m) => { notes.push(m); console.log(m); };
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', (err) => say('PAGEERROR ' + err.message));
-page.on('dialog', async (d) => { say('DIALOG ' + d.message()); await d.dismiss(); });
+// Accept the post-reload save prompt so world state (cleansed nodes,
+// stars, witness) is restored for the mobile map shot; dismiss everything
+// else (puzzle hint alerts, etc.).
+page.on('dialog', async (d) => {
+  say('DIALOG ' + d.message());
+  if (d.type() === 'confirm' && d.message().includes('saved game')) await d.accept();
+  else await d.dismiss();
+});
 
-const shot = async (name) => {
+const shot = async (name, opts = {}) => {
   const file = path.join(OUT, name + '.png');
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, ...opts });
   say('shot ' + name);
 };
 
@@ -116,6 +136,35 @@ try {
   await wait(400);
   await shot('02-choice-hover');
 
+  // Fail-state stat-check badge: drop the checked stat below its DC and
+  // re-render the same scene so the salmon .tdq-check-fail pill is captured.
+  // Stats are restored right after so later probes see the originals.
+  const failCheck = await page.evaluate(() => {
+    const g = window.game;
+    const ch = g && g.storyChapters && g.storyChapters[g.currentChapter];
+    const scene = ch && ch.scenes[g.currentScene];
+    const c = scene && (scene.choices || []).find((x) => x.statCheck && Number(x.statCheck.min) >= 1);
+    if (!c) return { found: false };
+    const sc = c.statCheck;
+    g.__qaStatsBackup = Object.assign({}, g.playerStats);
+    g.playerStats[sc.stat] = Math.max(0, (Number(sc.min) || 1) - 1);
+    g.loadChapter(g.currentChapter, g.currentScene);
+    const b = document.querySelector('.tdq-stat-check.tdq-check-fail');
+    return { found: true, stat: sc.stat, dc: sc.min, val: g.playerStats[sc.stat], badge: !!b, text: b ? b.textContent.trim() : '' };
+  });
+  say('stat-fail-badge ' + JSON.stringify(failCheck));
+  await wait(700);
+  await shot('01b-stat-fail');
+  await page.evaluate(() => {
+    const g = window.game;
+    if (g && g.__qaStatsBackup) {
+      g.playerStats = g.__qaStatsBackup;
+      delete g.__qaStatsBackup;
+      g.loadChapter(g.currentChapter, g.currentScene);
+    }
+  });
+  await wait(500);
+
   const DOCK_IDS = ['faction-panel', 'progression-hud', 'study-guide-btn', 'ritual-button',
     'tdq-i18n-switcher', 'journal-btn', 'settings-toggle', 'divine-audio-toggle',
     'divine-ambient-toggle', 'devotions-btn'];
@@ -162,7 +211,41 @@ try {
   say('intro ' + JSON.stringify(intro));
 
   await page.click('#trial-intro .tdq-trial-go');
-  await wait(2600);
+  // The enemy-name banner is created when startBattle runs (~1s after the
+  // click, once travel resolves) and holds 2200ms before fading over 0.6s.
+  // Anchoring a fixed delay to the click raced all of that. Instead: wait
+  // for the battle to exist, then for the banner's own fade-out signal, then
+  // for opacity to actually reach 0. Then charge the Prayer Surge bar so its
+  // amber->orange gradient is visible (at 0% the bar is an empty track).
+  await waitFor(async () => page.evaluate(() => !!document.getElementById('battle-overlay')), 9000, 150);
+  await waitFor(async () => page.evaluate(() => {
+    const b = document.querySelector('.tdq-battle-banner');
+    return !b || b.classList.contains('tdq-battle-banner-out');
+  }), 9000, 150);
+  const bannerGone = await waitFor(async () => page.evaluate(() => {
+    const b = document.querySelector('.tdq-battle-banner');
+    if (!b) return true;
+    return parseFloat(getComputedStyle(b).opacity || '1') < 0.05;
+  }), 4000, 100);
+  say('banner-gone ' + JSON.stringify(await page.evaluate(() => {
+    const b = document.querySelector('.tdq-battle-banner');
+    return b ? { op: getComputedStyle(b).opacity, out: b.classList.contains('tdq-battle-banner-out') } : 'absent';
+  })) + ' poll=' + bannerGone);
+  await page.evaluate(() => {
+    try {
+      const bs = window.battleEncounters && window.battleEncounters.battleSystem;
+      if (bs) {
+        bs.surge = 100;
+        if (typeof bs.updateSurge === 'function') bs.updateSurge();
+        // Capture the READY finisher at full opacity — animate-pulse
+        // oscillates opacity, so a screenshot lands on an arbitrary phase
+        // and makes the unlocked button look half-disabled.
+        const f = document.getElementById('surge-finisher');
+        if (f) f.classList.remove('animate-pulse');
+      }
+    } catch (e) {}
+  });
+  await wait(250);
   const battleState = await page.evaluate(() => {
     const b = document.getElementById('battle-overlay');
     if (!b) return null;
@@ -251,6 +334,13 @@ try {
   });
   await wait(600);
   await shot('09f-witness-done');
+  say('state-09f ' + JSON.stringify(await page.evaluate(() => ({
+    puzzle: !!document.getElementById('puzzle-overlay'),
+    map: !!document.getElementById('world-map'),
+    cleansed: !!document.querySelector('.tdq-cleansed-go'),
+    levelup: Array.from(document.body.children).some((n) => /LEVEL UP/.test(n.textContent || '')),
+    story: !!document.getElementById('story-panel') || !!document.querySelector('.story-text')
+  }))));
 
   // Hidden reliquary: grow its key-gift, then open the cache from the map.
   await page.evaluate(() => {
@@ -258,11 +348,27 @@ try {
     window.worldMap.render();
   });
   await wait(300);
+  say('reliquary-prep ' + JSON.stringify(await page.evaluate(() => {
+    const b = document.querySelector('#world-map .tdq-map-node.done .node-reliquary-btn:not(.locked)');
+    const all = document.querySelectorAll('#world-map .tdq-map-node.done .node-reliquary-btn');
+    return {
+      openable: !!b,
+      total: all.length,
+      locked: Array.from(all).filter((x) => x.classList.contains('locked')).length,
+      map: !!document.getElementById('world-map'),
+      puzzle: !!document.getElementById('puzzle-overlay')
+    };
+  })));
   await page.evaluate(() => {
     const b = document.querySelector('#world-map .tdq-map-node.done .node-reliquary-btn:not(.locked)');
     if (b) b.click();
   });
   await wait(400);
+  say('reliquary-post ' + JSON.stringify(await page.evaluate(() => ({
+    overlay: !!document.getElementById('tdq-reliquary-overlay'),
+    puzzle: !!document.getElementById('puzzle-overlay'),
+    map: !!document.getElementById('world-map')
+  }))));
   await shot('09g-reliquary');
   await page.evaluate(() => {
     const b = document.querySelector('#tdq-reliquary-overlay .tdq-reliquary-go');
@@ -362,8 +468,50 @@ try {
   });
   say('mobile-story-top ' + storyTop);
   if (storyTop > 844) say('MOBILE-STORY-BURIED ' + storyTop);
-  await page.evaluate(() => { if (document.getElementById('world-map')) document.getElementById('world-map').remove(); window.worldMap.open(); });
-  await wait(700);
+  // A long-lived page's compositor stopped rasterizing the freshly-unhidden
+  // position:fixed map (it was laid out, hit-testable, z:40 — yet the story
+  // beneath painted instead, and even a solid-red background never appeared).
+  // A fresh page composites it correctly, and the game persists world state
+  // through saveGame/localStorage, so reload then reopen restores the map.
+  await page.reload({ waitUntil: 'load' });
+  await waitFor(async () => page.evaluate(() => !!(window.game && window.worldMap)), 10000, 200);
+  // The save prompt fires 1s after load; loadGame() restores world state
+  // synchronously once accepted. Poll for it rather than sleeping a guess.
+  try {
+    await waitFor(async () => page.evaluate(() => window.game.world && window.game.world.completed.size > 0), 6000, 150);
+  } catch (e) { say('SAVE-NOT-LOADED'); }
+  await page.evaluate(() => { try { window.worldMap.open(); } catch (e) {} });
+  await waitFor(async () => page.evaluate(() => {
+    const m = document.getElementById('world-map');
+    return !!m && getComputedStyle(m).display !== 'none' && m.innerHTML.length > 500;
+  }), 6000, 150);
+  await wait(500);
+  // loadGame() → goToChapter() fires the chapter cinematic (#tdq-cine, ~2.5s),
+  // the stats/vocation announce (#tdq-gain, 2.2s), and the "Game Loaded"
+  // achievement toast ([data-tdq-ach], 4.5s); all three paint over the map.
+  // Poll until they're actually gone.
+  try {
+    await waitFor(async () => page.evaluate(() =>
+      !document.getElementById('tdq-cine')
+      && !document.getElementById('tdq-gain')
+      && !document.querySelector('[data-tdq-ach]')), 10000, 150);
+  } catch (e) { say('TRANSIENT-STILL-PRESENT'); }
+  // The dock assembles on staggered retries (3s/5s/7s/9.5s/13s after load);
+  // shooting mid-assembly leaves widgets floating over the map. Wait for it.
+  try {
+    const t0 = Date.now();
+    await waitFor(async () => page.evaluate(() => {
+      const d = window.storyFX && typeof window.storyFX.assembleDock === 'function'
+        ? window.storyFX.assembleDock() : ['no-storyfx'];
+      return Array.isArray(d) && d.length === 0;
+    }), 14000, 250);
+    say('dock-ready-ms ' + (Date.now() - t0));
+  } catch (e) { say('DOCK-INCOMPLETE ' + JSON.stringify(await dockState())); }
+  say('state-14 ' + JSON.stringify(await page.evaluate(() => ({
+    completed: Array.from(window.game.world.completed),
+    stars: Object.keys(window.game.world.stars || {}),
+    witness: Object.keys(window.game.world.witness || {})
+  }))));
   await shot('14-mobile-map');
   say('overflow-mobile ' + await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2));
   say('dock-mobile ' + JSON.stringify(await dockState()));

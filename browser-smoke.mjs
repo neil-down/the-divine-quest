@@ -54,6 +54,19 @@ const step = (name, ok, detail = '') => {
 };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Poll an async predicate until truthy (or timeout). Ending overlays inject
+// buttons via setTimeout(400) inside offerNgPlus — a fixed wait races it under
+// load; polling makes the probe deterministic.
+const waitFor = async (fn, timeout = 4000, interval = 150) => {
+  const t0 = Date.now();
+  for (;;) {
+    let v = null;
+    try { v = await fn(); } catch (e) { v = null; }
+    if (v) return v;
+    if (Date.now() - t0 >= timeout) return v;
+    await wait(interval);
+  }
+};
 
 const port = 18734;
 await new Promise((r) => server.listen(port, r));
@@ -504,15 +517,15 @@ try {
   step('ascGraceGild', gild.ok && gild.n > 0, `gilded=${gild.n}`);
 
   await page.evaluate(() => { try { window.game.showEnding('glory'); } catch (e) {} });
-  await wait(900);
-  const ng = await page.evaluate(() => {
+  const ng = await waitFor(() => page.evaluate(() => {
     try {
       const btn = document.getElementById('tdq-ngplus-btn');
       const note = document.querySelector('.tdq-ngplus-note');
-      return { btn: !!(btn && /New Game\+/.test(btn.textContent)), note: !!note };
-    } catch (e) { return { btn: false, note: false }; }
-  });
-  step('ascNgPlus', ng.btn && ng.note, JSON.stringify(ng));
+      if (btn && /New Game\+/.test(btn.textContent) && note) return { btn: true, note: true };
+      return null;
+    } catch (e) { return null; }
+  }));
+  step('ascNgPlus', !!(ng && ng.btn && ng.note), JSON.stringify(ng || { btn: false, note: false }));
   await page.evaluate(() => {
     try {
       const ov = document.getElementById('ending-overlay');
@@ -843,15 +856,15 @@ try {
 
   // 11) Crownbreaker epilogue block (Rev 19:16) — flag carried into the ending
   await page.evaluate(() => { try { window.game.showEnding('glory'); } catch (e) {} });
-  await wait(1000);
-  const epilogue = await page.evaluate(() => {
+  const epilogue = await waitFor(() => page.evaluate(() => {
     try {
       const epi = document.getElementById('tdq-crown-epilogue');
       const txt = (epi && epi.textContent) || '';
-      return { ok: !!epi && /Revelation 19:16/.test(txt) && /King of kings/.test(txt), txt: txt.slice(0, 140) };
-    } catch (e) { return { ok: false, txt: '' }; }
-  });
-  step('ascCrownEpilogue', epilogue.ok, epilogue.txt.slice(0, 100));
+      if (epi && /Revelation 19:16/.test(txt) && /King of kings/.test(txt)) return { ok: true, txt: txt.slice(0, 140) };
+      return null;
+    } catch (e) { return null; }
+  }));
+  step('ascCrownEpilogue', !!(epilogue && epilogue.ok), (epilogue && epilogue.txt || '').slice(0, 100));
   await page.evaluate((prev) => {
     try {
       const ov = document.getElementById('ending-overlay');

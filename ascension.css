@@ -77,6 +77,25 @@ body > footer {
   box-shadow: 0 0 10px rgba(252, 165, 165, 0.35);
 }
 
+/* Puzzle option marked wrong after a miss (outline, not border, so the
+   option row heights never shift). */
+.tdq-opt-wrong {
+  background: #7f1d1d !important;
+  color: #fecaca !important;
+  cursor: not-allowed;
+  outline: 2px solid #ef4444;
+  outline-offset: -2px;
+  transition: none !important;
+}
+.tdq-opt-wrong:hover {
+  background: #7f1d1d !important;
+}
+.tdq-opt-wrong div::after {
+  content: ' \2717';
+  color: #f87171;
+  margin-left: 0.6em;
+}
+
 /* --- Journey progress bar --- */
 #tdq-journey {
   position: fixed;

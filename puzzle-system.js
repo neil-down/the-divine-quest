@@ -507,7 +507,7 @@ class DivinePuzzles {
                     ${verseBlock}
                     <div class="space-y-3">
                         ${puzzle.options.map((option, index) => `
-                            <button onclick="window.puzzles.submitAnswer(${index})" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
+                            <button onclick="window.puzzles.submitAnswer(${index}, this)" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
                                 <div class="font-bold">${String.fromCharCode(65 + index)}. ${option.text}</div>
                             </button>
                         `).join('')}
@@ -517,12 +517,13 @@ class DivinePuzzles {
         `;
     }
     
-    submitAnswer(choiceIndex) {
+    submitAnswer(choiceIndex, el) {
         const option = this.currentPuzzle.options[choiceIndex];
         if (!option) return;
         if (option.correct) {
             this.solvePuzzle();
         } else {
+            this.markWrong(el, choiceIndex);
             // Count misses for the trial's Wise star (world-map reads this
             // during the synchronous puzzleSolved dispatch, before null-out).
             this.currentPuzzle.wrongCount = (this.currentPuzzle.wrongCount || 0) + 1;
@@ -533,6 +534,19 @@ class DivinePuzzles {
             }
             this.showError((this.currentPuzzle && this.currentPuzzle.wrong) || 'Not the correct match. Try again!');
         }
+    }
+
+    markWrong(el, choiceIndex) {
+        // Programmatic callers (qa-visual, probes) pass no element — find the
+        // option button by its render order inside the open overlay.
+        if (!el && typeof choiceIndex === 'number' && choiceIndex >= 0) {
+            const btns = document.querySelectorAll(
+                '#puzzle-overlay [onclick*="submitAnswer"], #puzzle-overlay [onclick*="checkRiddle"], #puzzle-overlay [onclick*="checkThemeMatch"]');
+            el = btns[choiceIndex] || null;
+        }
+        if (!el) return;
+        el.classList.add('tdq-opt-wrong');
+        el.disabled = true;
     }
     
     createCipherPuzzle(puzzle) {
@@ -619,7 +633,7 @@ class DivinePuzzles {
                     <p class="text-lg text-gray-200 mb-6 italic">"${puzzle.riddle}"</p>
                     <div class="space-y-3">
                         ${puzzle.options.map((option, index) => `
-                            <button onclick="window.puzzles.checkRiddle(${index})" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
+                            <button onclick="window.puzzles.checkRiddle(${index}, this)" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
                                 <div class="font-bold">${String.fromCharCode(65 + index)}. ${option.text}</div>
                             </button>
                         `).join('')}
@@ -693,7 +707,7 @@ class DivinePuzzles {
                     </div>
                     <div class="space-y-3">
                         ${puzzle.options.map((option, index) => `
-                            <button onclick="window.puzzles.checkThemeMatch(${index})" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
+                            <button onclick="window.puzzles.checkThemeMatch(${index}, this)" class="w-full text-left bg-gray-700 hover:bg-gray-600 text-white p-4 rounded-lg transition-all">
                                 <div class="font-bold">${String.fromCharCode(65 + index)}. ${option.text}</div>
                             </button>
                         `).join('')}
@@ -911,11 +925,12 @@ class DivinePuzzles {
         }
     }
     
-    checkRiddle(index) {
+    checkRiddle(index, el) {
         const option = this.currentPuzzle.options[index];
         if (option.correct) {
             this.solvePuzzle();
         } else {
+            this.markWrong(el, index);
             this.showError('Incorrect riddle. Listen closely and try again...');
         }
     }
@@ -929,11 +944,12 @@ class DivinePuzzles {
         }
     }
 
-    checkThemeMatch(index) {
+    checkThemeMatch(index, el) {
         const option = this.currentPuzzle.options[index];
         if (option.correct) {
             this.solvePuzzle();
         } else {
+            this.markWrong(el, index);
             this.showError('Incorrect match. Consider the verse more carefully...');
         }
     }

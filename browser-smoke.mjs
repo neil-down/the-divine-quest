@@ -142,7 +142,7 @@ try {
     const vfxBefore = await page.evaluate(() =>
       (document.getElementById('puzzle-overlay') || { childElementCount: 0 }).childElementCount);
     const creedCorrect = creed.options.findIndex((o) => o.correct);
-    await page.locator(`[onclick="window.puzzles.submitAnswer(${creedCorrect})"]`).click();
+    await page.locator(`[onclick^="window.puzzles.submitAnswer(${creedCorrect},"]`).click();
     await wait(300); // let mystic rings (t+200ms) append
     const creedSolved = await page.evaluate(() => window.puzzleSystem.solvedPuzzles.includes('creed_match'));
     step('browserCreedSolved', creedSolved);
@@ -169,14 +169,14 @@ try {
       window.puzzleSystem.showPuzzle(p);
     });
     await wait(50);
-    await page.locator(`[onclick="window.puzzles.submitAnswer(${wrongIdx})"]`).click();
+    await page.locator(`[onclick^="window.puzzles.submitAnswer(${wrongIdx},"]`).click();
     await wait(50);
     const solasStillOpen = await page.evaluate(() => {
       const o = document.getElementById('puzzle-overlay');
       return !!o && !o.classList.contains('hidden');
     });
     step('browserSolasWrongSafe', solasStillOpen);
-    await page.locator(`[onclick="window.puzzles.submitAnswer(${correctIdx})"]`).click();
+    await page.locator(`[onclick^="window.puzzles.submitAnswer(${correctIdx},"]`).click();
     await wait(100);
     const solasSolved = await page.evaluate(() => window.puzzleSystem.solvedPuzzles.includes('solas_match'));
     step('browserSolasSolved', solasSolved);

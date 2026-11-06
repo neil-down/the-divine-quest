@@ -279,12 +279,25 @@ try {
   });
   say('gate ' + JSON.stringify(gate));
 
+  await page.mouse.move(8, 8);
   await page.evaluate(() => {
     const ps = window.puzzleSystem;
     const wi = ps.currentPuzzle.options.findIndex((o) => !o.correct);
     ps.submitAnswer(wi);
   });
   await wait(350);
+  const wrongMark = await page.evaluate(() => {
+    const ovs = document.querySelectorAll('#puzzle-overlay');
+    return {
+      overlays: ovs.length,
+      info: Array.from(ovs).map((ov) => Array.from(
+        ov.querySelectorAll('[onclick*="submitAnswer"]')).map((b) => ({
+        cls: b.className.includes('tdq-opt-wrong'), dis: b.disabled,
+        bg: getComputedStyle(b).backgroundColor,
+      }))),
+    };
+  });
+  say('wrong-mark ' + JSON.stringify(wrongMark));
   await shot('08-gate-wrong');
 
   await page.evaluate(() => {

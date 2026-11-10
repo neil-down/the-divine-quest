@@ -2,10 +2,11 @@
 //
 // The RPG loop (vertical slice): story chapters are places on the map.
 // Walking a location's story ends in its trial — combat against that
-// place's foe, then a verse gate — and cleansing it opens the road to the
-// chapter the story routed you toward. The map is the hub between
-// locations. Random 15%-per-choice fights and the 30-second puzzle timer
-// were removed: fights and puzzles now live where they belong, at places.
+// place's foe — and winning the fight cleanses the place, opening the road
+// to the chapter the story routed you toward. No trivia gates: gameplay is
+// battle, choices, and exploration. The map is the hub between locations.
+// Random 15%-per-choice fights and the 30-second puzzle timer were removed:
+// fights now live where they belong, at places.
 
 (function () {
     'use strict';
@@ -433,10 +434,10 @@
             }
         },
 
-        // Deeper Witness — the optional one-attempt gate offered on a
-        // cleansed card and by the ✝ button on a cleansed map node.
-        // Fails open: if the puzzle system cannot open it, say so and
-        // return to the map (never strand the run).
+        // Deeper Witness — the optional one-attempt duel offered on a
+        // cleansed card and by the witness button on a cleansed map node.
+        // It is a real fight: victory marks it done, losing falters it
+        // (the cleanse never moves).
         startWitness(i) {
             const g = window.game;
             if (!g || !g.world || !isFinite(i)) return;
@@ -447,13 +448,26 @@
         },
 
         _startWitnessGate(i) {
+            const bs = window.battleEncounters && window.battleEncounters.battleSystem;
             let opened = false;
             try {
-                if (window.puzzleSystem && typeof window.puzzleSystem.startWitnessGate === 'function') {
-                    opened = window.puzzleSystem.startWitnessGate(i);
+                if (bs && typeof bs.startBattle === 'function' && Array.isArray(bs.enemies) &&
+                    bs.enemies.some((e) => e.type === 'witness-shade')) {
+                    bs._pendingWitnessFlag = true;
+                    bs._witnessFrom = i;
+                    bs.startBattle('witness-shade');
+                    opened = !!bs.inBattle;
                 }
-            } catch (e) { opened = false; }
+            } catch (e) {
+                opened = false;
+            }
             if (!opened) {
+                try {
+                    if (bs) {
+                        bs._pendingWitnessFlag = false;
+                        bs._witnessFrom = null;
+                    }
+                } catch (e) {}
                 toast('Witness Unavailable', 'The deeper witness waits for another day.');
                 this.open();
             }
@@ -501,7 +515,7 @@
             toast('Reliquary — ' + chapterName(i),
                 'A cache opened: +8 grace, +2 ' + stat + '.');
 
-            // A line of the Word, pulled from the same pack the verse gates use.
+            // A line of the Word, pulled from the content pack the story quotes.
             let found = '';
             try {
                 const verses = ((window.__TDQ_CONTENT && window.__TDQ_CONTENT.packs &&
@@ -591,7 +605,10 @@
 
             const bs = window.battleEncounters && window.battleEncounters.battleSystem;
             if (!bs || typeof bs.startBattle !== 'function') {
-                this._openGate();
+                // Fail-open: no battle system means no fight — the road
+                // settles directly instead of stalling on a gate.
+                this._gate = true;
+                this._complete();
                 return;
             }
             this._intro(from, bs);
@@ -646,7 +663,8 @@
                     bs._pendingTrialFlag = true;
                     bs.startBattle(enemyType);
                 } catch (e) {
-                    this._openGate();
+                    this._gate = true;
+                    this._complete();
                 }
             };
             if (btn) btn.addEventListener('click', fire);
@@ -655,12 +673,20 @@
         },
 
         onBattleEnded(e) {
+            const d = e && e.detail ? e.detail : {};
+            if (d.witness) {
+                this._onWitnessBattle(d);
+                return;
+            }
             const g = window.game;
             if (!g || !g.world || !g.world.pending) return;
-            const d = e && e.detail ? e.detail : {};
             if (!d.trial) return;
             if (d.outcome === 'victory') {
-                setTimeout(() => this._openGate(), 500);
+                // The victory IS the gate: no quiz stands between the fight
+                // and the cleanse. _gate marks the settle beat, then the
+                // cleansed card takes the stage.
+                this._gate = true;
+                setTimeout(() => this._complete(), 500);
             } else if (d.outcome === 'defeat') {
                 this._trialDefeated = true;
                 g.world.pending = null;
@@ -675,53 +701,79 @@
             }
         },
 
-        _openGate() {
+        // Deeper Witness duel ended — resolve the optional objective by the
+        // outcome: victory marks it done (rewards arrive via the enemy
+        // reward + grace below), anything else falters but never touches
+        // the cleanse. Then the result card hosts the return to the map.
+        _onWitnessBattle(d) {
             const g = window.game;
-            if (!g || !g.world || !g.world.pending) return;
-            const ps = window.puzzleSystem;
-            const from = g.world.pending.from;
-            this._gate = true;
+            const from = typeof d.from === 'number' ? d.from : null;
+            const ok = d.outcome === 'victory';
+            if (g && !ok) {
+                // Losing the optional duel costs you your footing, not the
+                // road: never carry 0 HP onto the map.
+                g.playerHP = Math.max(50, g.playerHP || 0);
+                g.playerMP = Math.max(25, g.playerMP || 0);
+                worldMap.updateVitals();
+            }
+            if (ok) {
+                try { if (window.progressionSystem) window.progressionSystem.gracePoints += 3; } catch (e) {}
+                if (g && from !== null) {
+                    try {
+                        g.showAchievement('Deeper Witness — ' + chapterName(from),
+                            'Cast down the Witness Shade without a net.');
+                    } catch (e) {}
+                }
+            }
+            document.dispatchEvent(new CustomEvent('witnessResolved', {
+                detail: { ok: ok, from: from }
+            }));
+            this._witnessCard(ok, from);
+        },
 
-            // Preferred: a real Scripture question themed to this location.
-            let opened = false;
-            try {
-                if (ps && typeof ps.startGatePuzzle === 'function') {
-                    opened = ps.startGatePuzzle(from);
-                }
-            } catch (e) {
-                opened = false;
+        // The witness result card — same stage the cleansed card uses.
+        // Fail-open: if the stage cannot be built, dispatch the close beat
+        // so the witness listener reopens the map anyway.
+        _witnessCard(ok, from) {
+            let ov = document.getElementById('puzzle-overlay');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'puzzle-overlay';
+                ov.className = 'fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center z-50';
+                ov.setAttribute('role', 'dialog');
+                ov.setAttribute('aria-modal', 'true');
+                ov.setAttribute('aria-label', 'Deeper Witness');
+                ov.innerHTML =
+                    '<div class="bg-black bg-opacity-80 rounded-2xl p-8 max-w-3xl w-full mx-4 border-2 border-yellow-500 shadow-2xl"></div>';
+                document.body.appendChild(ov);
             }
-            if (opened) {
-                toast('Verse Gate', 'The way is sealed until the Word is answered.');
+            const card = ov.querySelector('.bg-black');
+            if (!card) {
+                document.dispatchEvent(new CustomEvent('puzzleClosed'));
+                return;
+            }
+            card.innerHTML =
+                '<div class="tdq-cleansed">' +
+                '<div class="tdq-cleansed-mark">' + (ok ? '✝' : '✕') + '</div>' +
+                '<h2 class="cinzel">' + (ok ? 'Deeper Witness' : 'The Witness Falters') + '</h2>' +
+                '<p class="tdq-cleansed-prose">' +
+                (ok
+                    ? 'The Witness Shade is cast down. ' + chapterName(from) +
+                      ' is witnessed — answered without a net: +6 faith, +4 wisdom, +3 grace.'
+                    : 'The duel is lost — but one attempt was always the price, and the cleanse remains. Come back wiser.') +
+                '</p>' +
+                '<button type="button" class="tdq-cleansed-go">Return to the Map</button>' +
+                '</div>';
+            const go = card.querySelector('.tdq-cleansed-go');
+            if (go) {
+                go.addEventListener('click', () => {
+                    if (ov.parentNode) ov.remove();
+                    document.dispatchEvent(new CustomEvent('puzzleClosed'));
+                });
             } else {
-                // Fallback: legacy puzzle pool, or the Word alone if empty.
-                let unsolved = [];
-                try {
-                    unsolved = ps && Array.isArray(ps.puzzles)
-                        ? ps.puzzles.filter((p) => (ps.solvedPuzzles || []).indexOf(p.id) === -1)
-                        : [];
-                } catch (e) {}
-                if (!ps || !unsolved.length) {
-                    this._gate = false;
-                    this._complete();
-                    return;
-                }
-                toast('Verse Gate', 'The way is sealed until the Word is answered.');
-                try {
-                    ps.startRandomPuzzle();
-                } catch (e) {
-                    this._gate = false;
-                    this._complete();
-                    return;
-                }
+                if (ov.parentNode) ov.remove();
+                document.dispatchEvent(new CustomEvent('puzzleClosed'));
             }
-            // Never strand a run if the puzzle system held its overlay back.
-            setTimeout(() => {
-                if (this._gate && !document.getElementById('puzzle-overlay')) {
-                    this._gate = false;
-                    this._complete();
-                }
-            }, 600);
         },
 
         onPuzzleSolved() {
@@ -739,6 +791,7 @@
         _complete() {
             const g = window.game;
             if (!g || !g.world || !g.world.pending) return;
+            this._gate = false;
             const p = g.world.pending;
             g.world.pending = null;
             g.world.completed.add(p.from);
@@ -746,26 +799,27 @@
             g.world.unlocked.add(p.to);
             g.world.objective = p.to;
             g.world.resume = null;
+            // Read the vitals the fight ended on before the restore — the
+            // Wise star depends on them.
+            const hpAtEnd = typeof g.playerHP === 'number' ? g.playerHP : 100;
             g.playerHP = 100;
             g.playerMP = 50;
             worldMap.updateVitals();
 
             // Three stars per location (Odyssey moons): Cleanse (finished the
-            // trial), Steadfast (stood without falling or fleeing), Wise (the
-            // gate answered first try). Wrong counts are readable during the
-            // synchronous puzzleSolved dispatch, before the puzzle nulls out.
+            // trial), Steadfast (stood without falling or fleeing), Wise (left
+            // the fight standing tall — half your vitality or better). All
+            // deterministic, all read from the fight itself; no quiz, no RNG.
             // Best score kept, so a New Game+ rerun can never erase a 3/3.
-            const gatePuzzle = window.puzzleSystem ? window.puzzleSystem.currentPuzzle : null;
-            const wrongs = gatePuzzle && typeof gatePuzzle.wrongCount === 'number' ? gatePuzzle.wrongCount : 0;
             let earned = 1;
             if (!this._trialFled && !this._trialDefeated) earned += 1;
-            if (wrongs === 0) earned += 1;
+            if (hpAtEnd >= 50) earned += 1;
             g.world.stars = g.world.stars || {};
             g.world.stars[p.from] = Math.max(g.world.stars[p.from] || 0, earned);
             const missed = [];
             if (this._trialFled) missed.push('Steadfast — you withdrew from the fight');
             else if (this._trialDefeated) missed.push('Steadfast — the fight threw you down');
-            if (wrongs > 0) missed.push('Wise — the gate took more than one reading');
+            if (hpAtEnd < 50) missed.push('Wise — you left the road bloodied');
             this._starFrom = null;
             this._trialFled = false;
             this._trialDefeated = false;
@@ -807,10 +861,22 @@
             worldMap._justCleansed = p.from;
 
             // Cleansing beat: say what changed before the map returns.
-            // The verse gate's success card hosts it when one is open.
+            // The battle left no puzzle overlay behind, so host the card on
+            // the same stage the gates used to own.
             const openGate = () => worldMap.open();
-            const pOv = document.getElementById('puzzle-overlay');
-            const card = pOv && pOv.querySelector('.bg-black');
+            let pOv = document.getElementById('puzzle-overlay');
+            if (!pOv) {
+                pOv = document.createElement('div');
+                pOv.id = 'puzzle-overlay';
+                pOv.className = 'fixed inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center z-50';
+                pOv.setAttribute('role', 'dialog');
+                pOv.setAttribute('aria-modal', 'true');
+                pOv.setAttribute('aria-label', 'Location Cleansed');
+                pOv.innerHTML =
+                    '<div class="bg-black bg-opacity-80 rounded-2xl p-8 max-w-3xl w-full mx-4 border-2 border-yellow-500 shadow-2xl"></div>';
+                document.body.appendChild(pOv);
+            }
+            const card = pOv.querySelector('.bg-black');
             if (pOv && card) {
                 card.innerHTML =
                     '<div class="tdq-cleansed">' +

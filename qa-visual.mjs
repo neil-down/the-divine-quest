@@ -267,62 +267,54 @@ try {
     if (bs && bs.currentEnemy) { bs.currentEnemy.hp = 0; bs.victory(); }
   });
   await wait(4200);
-  await shot('07-gate');
-  say('contrast-gate ' + JSON.stringify(await contrastAudit([
-    '#puzzle-overlay h2', '#puzzle-overlay .text-yellow-200',
-    '#puzzle-overlay .bg-gray-700 div', '#puzzle-overlay .text-lg'
-  ])));
+  await page.evaluate(() => {
+    // The victory XP can raise a LEVEL UP celebration — it must not sit on
+    // top of the cleansed card screenshot.
+    document.querySelectorAll('body > .fixed').forEach((n) => {
+      if (/LEVEL UP/.test(n.textContent || '')) n.remove();
+    });
+  });
+  await shot('07-cleansed');
+  say('contrast-cleansed ' + JSON.stringify(await contrastAudit([
+    '#puzzle-overlay h2', '#puzzle-overlay .tdq-cleansed-prose',
+    '#puzzle-overlay .tdq-cleansed-go'
+  ]).catch(() => [])));
 
-  const gate = await page.evaluate(() => {
+  const cleansedState = await page.evaluate(() => {
+    const c = document.querySelector('.tdq-cleansed');
     const p = window.puzzleSystem && window.puzzleSystem.currentPuzzle;
-    return p ? { type: p.type, prompt: p.prompt, scenario: (p.scenario || '').slice(0, 90), opts: p.options.length } : null;
+    return c ? { card: true, quiz: !!p, stars: (c.textContent.match(/\d\/3/) || [''])[0] } : { card: false };
   });
-  say('gate ' + JSON.stringify(gate));
+  say('cleansed ' + JSON.stringify(cleansedState));
 
-  await page.mouse.move(8, 8);
-  await page.evaluate(() => {
-    const ps = window.puzzleSystem;
-    const wi = ps.currentPuzzle.options.findIndex((o) => !o.correct);
-    ps.submitAnswer(wi);
-  });
-  await wait(350);
-  const wrongMark = await page.evaluate(() => {
-    const ovs = document.querySelectorAll('#puzzle-overlay');
-    return {
-      overlays: ovs.length,
-      info: Array.from(ovs).map((ov) => Array.from(
-        ov.querySelectorAll('[onclick*="submitAnswer"]')).map((b) => ({
-        cls: b.className.includes('tdq-opt-wrong'), dis: b.disabled,
-        bg: getComputedStyle(b).backgroundColor,
-      }))),
-    };
-  });
-  say('wrong-mark ' + JSON.stringify(wrongMark));
-  await shot('08-gate-wrong');
-
-  await page.evaluate(() => {
-    const ps = window.puzzleSystem;
-    const ri = ps.currentPuzzle.options.findIndex((o) => o.correct);
-    ps.submitAnswer(ri);
-  });
-  await wait(500);
-  await shot('09-cleansed');
-
-  // Deeper Witness: the optional one-attempt gate offered on the cleansed card.
+  // Deeper Witness: a real duel against the Witness Shade (card button).
   await page.click('.tdq-cleansed-witness').catch(() => {});
-  await wait(500);
-  await shot('09b-witness-gate');
+  await waitFor(async () => page.evaluate(() => !!document.getElementById('battle-overlay')), 9000, 150);
+  await waitFor(async () => page.evaluate(() => {
+    const b = document.querySelector('.tdq-battle-banner');
+    if (!b) return true;
+    return parseFloat(getComputedStyle(b).opacity || '1') < 0.05 || b.classList.contains('tdq-battle-banner-out');
+  }), 9000, 150);
+  say('witness-foe ' + JSON.stringify(await page.evaluate(() => {
+    const bs = window.battleEncounters && window.battleEncounters.battleSystem;
+    return bs && bs.currentEnemy ? { type: bs.currentEnemy.type, name: bs.currentEnemy.name, hp: bs.currentEnemy.hp } : null;
+  })));
+  await shot('08-witness-battle');
+
+  // Lose the duel once -> the falter card.
   await page.evaluate(() => {
-    const ps = window.puzzleSystem;
-    if (ps && ps.currentPuzzle) {
-      const wi = ps.currentPuzzle.options.findIndex((o) => !o.correct);
-      ps.submitAnswer(wi);
-    }
+    const bs = window.battleEncounters && window.battleEncounters.battleSystem;
+    if (bs && bs.inBattle) bs.defeat();
   });
-  await wait(400);
+  await wait(3400); // defeat banner (3s) + settle
   await shot('09c-witness-fail');
+  say('witness-fail ' + JSON.stringify(await page.evaluate(() => ({
+    card: /Witness Falters/.test((document.getElementById('puzzle-overlay') || {}).textContent || ''),
+    hp: window.game.playerHP,
+    marked: !!(window.game.world.witness && window.game.world.witness[0]),
+  }))));
   await page.evaluate(() => {
-    const b = document.querySelector('#puzzle-overlay button[onclick*="closePuzzle"]');
+    const b = document.querySelector('#puzzle-overlay .tdq-cleansed-go');
     if (b) b.click();
   });
   await wait(600);
@@ -331,18 +323,21 @@ try {
     const b = document.querySelector('.tdq-map-node.done .node-witness-btn');
     if (b) b.click();
   });
-  await wait(500);
+  await waitFor(async () => page.evaluate(() => !!document.getElementById('battle-overlay')), 9000, 150);
+  // Win the retry -> the success card.
   await page.evaluate(() => {
-    const ps = window.puzzleSystem;
-    if (ps && ps.currentPuzzle) {
-      const ri = ps.currentPuzzle.options.findIndex((o) => o.correct);
-      ps.submitAnswer(ri);
-    }
+    const bs = window.battleEncounters && window.battleEncounters.battleSystem;
+    if (bs && bs.currentEnemy) { bs.currentEnemy.hp = 0; bs.victory(); }
   });
-  await wait(400);
+  await wait(3400);
+  await page.evaluate(() => {
+    document.querySelectorAll('body > .fixed').forEach((n) => {
+      if (/LEVEL UP/.test(n.textContent || '')) n.remove();
+    });
+  });
   await shot('09e-witness-success');
   await page.evaluate(() => {
-    const b = document.querySelector('#puzzle-overlay button[onclick*="closePuzzle"]');
+    const b = document.querySelector('#puzzle-overlay .tdq-cleansed-go');
     if (b) b.click();
   });
   await wait(600);

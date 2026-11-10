@@ -682,7 +682,8 @@ class DivineQuest {
     }
 
     // Hub-and-spoke: chapter transitions pass the world map. Leaving an
-    // uncleansed location triggers its trial first (battle + verse gate);
+    // uncleansed location triggers its trial first (battle — winning the
+    // fight cleanses the place);
     // a cleansed location routes straight to the map with the target
     // unlocked. Direct goToChapter calls (load, reset, probes) bypass this
     // by design.

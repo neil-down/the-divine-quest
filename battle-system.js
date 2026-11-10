@@ -275,6 +275,20 @@ class SpiritualBattle {
                 weakness: "wisdom",
                 behavior: "indoctrinate",
                 reward: { faith: 5, wisdom: 18, compassion: 5 }
+            },
+            {
+                // Deeper Witness duel only (world-map.js) — never picked by
+                // the chapter pool: its index sits past the random-pool cap.
+                name: "Witness Shade",
+                hp: 130,
+                maxHp: 130,
+                damage: 18,
+                defense: 10,
+                evasion: 0.15,
+                type: "witness-shade",
+                description: "A veiled challenger that tests whether conviction survives being seen",
+                weakness: "compassion",
+                reward: { faith: 6, wisdom: 4, compassion: 0 }
             }
         ];
     }
@@ -287,6 +301,10 @@ class SpiritualBattle {
         // world layer reacts to its outcome; probe/random battles stay false.
         this._trialBattle = !!this._pendingTrialFlag;
         this._pendingTrialFlag = false;
+        // Witness flag (world-map.js): the optional Deeper Witness is a real
+        // duel too — the world layer routes its outcome by this marker.
+        this._witnessBattle = !!this._pendingWitnessFlag;
+        this._pendingWitnessFlag = false;
         this.lastOutcome = null;
         // Persistent vitals: the pilgrim enters combat carrying HP/MP from
         // the road (the map restores), not a fresh 100/50 every fight.
@@ -1078,6 +1096,8 @@ class SpiritualBattle {
     endBattle() {
         const outcome = this.lastOutcome || null;
         const trial = !!this._trialBattle;
+        const witness = !!this._witnessBattle;
+        const witnessFrom = typeof this._witnessFrom === 'number' ? this._witnessFrom : null;
         this.inBattle = false;
         // Carry vitals out of combat (world loop): the map restores, not
         // every fight.
@@ -1087,6 +1107,8 @@ class SpiritualBattle {
         }
         this.lastOutcome = null;
         this._trialBattle = false;
+        this._witnessBattle = false;
+        this._witnessFrom = null;
         this.intercessionActive = false;
         this.intercessionTurns = 0;
         this.intercessionHeal = 0;
@@ -1095,10 +1117,11 @@ class SpiritualBattle {
         if (overlay) {
             overlay.remove();
         }
-        // World layer listens here (after the overlay is gone) so the verse
-        // gate opens on a clean stage. Probe battles carry trial:false.
+        // World layer listens here (after the overlay is gone) so the road
+        // settles or the witness resolves on a clean stage. Probe battles
+        // carry trial:false/witness:false.
         document.dispatchEvent(new CustomEvent('battleEnded', {
-            detail: { outcome: outcome, trial: trial }
+            detail: { outcome: outcome, trial: trial, witness: witness, from: witnessFrom }
         }));
     }
 }

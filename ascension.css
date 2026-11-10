@@ -2471,3 +2471,174 @@ body.bg-gradient-to-br {
 .hover\:text-cyan-950:hover{--tw-text-opacity:1;color:rgba(8,51,68,var(--tw-text-opacity))}
 .hover\:border-cyan-950:hover{--tw-border-opacity:1;border-color:rgba(8,51,68,var(--tw-border-opacity))}
 
+
+/* ============================================================
+   STAINED-GLASS DARK FANTASY - Phase B core skin
+   ============================================================ */
+
+/* --- Story layering: the scene canvas is positioned (z-index:0), so it
+   painted ABOVE the static sigil + h2 (they read as a dim watermark).
+   Lift every story layer above the art. Animated prose already beat the
+   canvas by stacking-context accident; make it explicit. --- */
+#story-container > #tdq-sigil,
+#story-container > h2 { position: relative; z-index: 3; }
+#story-text, #choices-container, #scripture-container {
+  position: relative; z-index: 2;
+}
+/* Scene art as an aspect-correct banner: the inline style stretches the
+   1280x720 canvas to fill the whole card, which warped the sun/moon into a
+   vertical capsule on narrow screens. Keep the intrinsic ratio, pin the top,
+   and fade the band out so the prose below reads on clean ink. */
+#tdq-scene-art {
+  height: auto !important;
+  bottom: auto !important;
+  aspect-ratio: 1280 / 720;
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+}
+
+/* --- Chapter title: centered illuminated-manuscript header --- */
+#story-container > h2 {
+  text-align: center;
+  font-size: 1.85rem;
+  letter-spacing: 0.045em;
+  color: #f4dda0 !important;
+  text-shadow: 0 0 34px rgba(233, 199, 96, 0.4), 0 2px 14px rgba(0, 0, 0, 0.8);
+  margin-bottom: 1.1rem;
+}
+#story-container > #tdq-sigil .tdq-sigil-cap {
+  color: #e9c760;
+  letter-spacing: 0.5em;
+}
+
+/* --- Prose: readable over scene art, illuminated drop cap --- */
+#story-text {
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+}
+.tdq-dropcap {
+  float: left;
+  font-family: Cinzel, serif;
+  font-size: 3.1em;
+  line-height: 0.85;
+  padding: 2px 10px 0 0;
+  color: #f4dda0;
+  text-shadow: 0 0 24px rgba(233, 199, 96, 0.5);
+}
+
+/* --- Panels: ornate double frame + corner flourish marks --- */
+.theology-card.theology-card { position: relative; }
+.theology-card.theology-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(233, 199, 96, 0.16);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.theology-card.theology-card::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) top left / 16px 2px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) top left / 2px 16px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) top right / 16px 2px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) top right / 2px 16px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) bottom left / 16px 2px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) bottom left / 2px 16px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) bottom right / 16px 2px no-repeat,
+    linear-gradient(rgba(233,199,96,0.85), rgba(233,199,96,0.85)) bottom right / 2px 16px no-repeat;
+}
+
+/* --- Vitality: healthy bar reads emerald, not alarm-red at full HP.
+   world-map.updateVitals toggles .tdq-hp-mid / .tdq-hp-low / .tdq-hp-alert. --- */
+[data-vitals="hp-bar"] {
+  background: linear-gradient(90deg, #34d399, #6ee7b7);
+  transition: background 0.45s ease, width 0.45s ease;
+}
+[data-vitals="hp-bar"].tdq-hp-mid {
+  background: linear-gradient(90deg, #f59e0b, #fcd34d);
+}
+[data-vitals="hp-bar"].tdq-hp-low {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+/* the vitals box: neutral ink at rest, red only when actually wounded */
+.theology-card .bg-red-50 {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(233, 199, 96, 0.3);
+}
+.theology-card .bg-red-50.tdq-hp-alert {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+/* --- Stat + gift bars: stained-glass tokens replace the rainbow fills
+   (doubled class beats the index.html inline style block) --- */
+.faith-bar.faith-bar   { background: linear-gradient(90deg, #d9a93f, #f0cd76, #f9e7b8); }
+.wisdom-bar.wisdom-bar { background: linear-gradient(90deg, #3f74c9, #74a6ec, #b3d3fb); }
+.compassion-bar.compassion-bar { background: linear-gradient(90deg, #2f9e63, #57d68e, #a4ecc6); }
+.beat-bar.beat-bar     { background: linear-gradient(90deg, #c9a84c, #e9c760, #f7e3a1); }
+.fruit-bar.fruit-bar   { background: linear-gradient(90deg, #c96a86, #e69ab0, #f5c6d3); }
+
+/* --- Wisdom orb: stained-glass rosette instead of a flat yellow circle --- */
+.wisdom-orb.wisdom-orb {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 12, 22, 0.94) 0 36%, rgba(10, 12, 22, 0) 38%),
+    conic-gradient(from 0deg,
+      rgba(233, 199, 96, 0.8) 0 12.5%, rgba(94, 60, 150, 0.7) 0 25%,
+      rgba(63, 116, 201, 0.7) 0 37.5%, rgba(47, 158, 99, 0.65) 0 50%,
+      rgba(233, 199, 96, 0.8) 0 62.5%, rgba(94, 60, 150, 0.7) 0 75%,
+      rgba(63, 116, 201, 0.7) 0 87.5%, rgba(47, 158, 99, 0.65) 0 100%);
+  border: 2px solid rgba(233, 199, 96, 0.7);
+  box-shadow: 0 0 30px rgba(233, 199, 96, 0.5), 0 0 70px rgba(233, 199, 96, 0.22),
+    inset 0 0 22px rgba(0, 0, 0, 0.75);
+  animation: tdqOrbBreath 5s ease-in-out infinite;
+}
+@keyframes tdqOrbBreath {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.045); filter: brightness(1.14); }
+}
+.wisdom-orb i { color: #ffe9b0 !important; text-shadow: 0 0 16px rgba(251, 191, 36, 0.9); }
+
+/* --- Choice titles: serif small-caps manuscript voice --- */
+.choice-button h4 {
+  font-family: Cinzel, Georgia, serif;
+  color: #f4e6bd;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+/* --- Achievement toast: ink-and-gold instead of a loud yellow slab --- */
+.achievement-notification.achievement-notification {
+  background: linear-gradient(135deg, rgba(24, 26, 42, 0.97), rgba(14, 16, 28, 0.98)) !important;
+  border: 1px solid rgba(233, 199, 96, 0.55);
+  border-left: 4px solid #e9c760;
+  color: #efe6cd !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 30px rgba(233, 199, 96, 0.28);
+}
+.achievement-notification h4 { color: #f4dda0 !important; }
+.achievement-notification p { color: #cfc6ae !important; }
+.achievement-notification i { color: #f4dda0; }
+/* game.js showAchievement never adds the legacy class above - it slims down
+   to tailwind utilities + data-tdq-ach, so skin the element it really emits */
+[data-tdq-ach="1"] {
+  background: linear-gradient(135deg, rgba(24, 26, 42, 0.97), rgba(14, 16, 28, 0.98)) !important;
+  border: 1px solid rgba(233, 199, 96, 0.55);
+  border-left: 4px solid #e9c760;
+  color: #efe6cd !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 30px rgba(233, 199, 96, 0.3) !important;
+}
+[data-tdq-ach="1"] h4 { color: #f4dda0 !important; }
+[data-tdq-ach="1"] p { color: #cfc6ae !important; opacity: 1 !important; }
+[data-tdq-ach="1"] i { color: #f4dda0 !important; }
+
+/* --- Fixed dock clearance: nothing hides behind #tdq-dock --- */
+main[class] { padding-bottom: 108px; }
+footer[class] { padding-bottom: 76px; }
+
+/* --- Narrow screens: the floating bottom rows need more runway --- */
+@media (max-width: 480px) {
+  main[class] { padding-bottom: 150px; }
+}

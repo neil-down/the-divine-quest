@@ -606,7 +606,7 @@
     const btn = document.createElement('button');
     btn.id = 'tdq-i18n-switcher';
     btn.type = 'button';
-    btn.textContent = '🌐';
+    btn.innerHTML = '<i class="fas fa-globe"></i>';
     btn.title = I18N.t('language');
     btn.setAttribute('aria-label', I18N.t('language'));
     btn.style.position = 'fixed';

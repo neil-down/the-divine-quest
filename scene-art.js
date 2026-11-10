@@ -16,6 +16,11 @@ window.tdqScene = (function () {
   var cv = null, ctx = null, raf = 0, t0 = 0;
   var theme = null, parts = [], layers = [], seed = 1;
   var W = 1280, H = 720;
+  // Prerendered static plates: sky+light (bgCv), one plate per parallax layer,
+  // and a vignette. Silhouette painters consume the seeded RNG, so drawing
+  // them once at mount (a) keeps the composition deterministic and stable
+  // instead of re-rolling every frame, and (b) makes richer detail free.
+  var bgCv = null, layerCvs = [], vigCv = null;
 
   // Compositions. Each is a set of parallax layers (far to near) built from
   // simple silhouettes, plus a particle kind. Silhouettes are described, not
@@ -67,6 +72,96 @@ window.tdqScene = (function () {
         a: 0.25 + rnd() * 0.6
       });
     }
+    buildStatic();
+  }
+
+  function plate() {
+    try {
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var g = c.getContext('2d');
+      return g ? { cv: c, g: g } : null;
+    } catch (e) { return null; }
+  }
+
+  // Static plates: sky + celestial disc + god rays, one plate per layer, and
+  // a vignette. Runs once per mount, right after the seeded RNG builds the
+  // composition - so the art is stable (no per-frame re-roll) and cheap.
+  function buildStatic() {
+    bgCv = null; layerCvs = []; vigCv = null;
+    try {
+      var s = theme.set;
+
+      var bg = plate();
+      if (bg) {
+        var g = bg.g;
+        var grd = g.createLinearGradient(0, 0, 0, H);
+        grd.addColorStop(0, s.sky[0]); grd.addColorStop(0.55, s.sky[1]); grd.addColorStop(1, s.sky[2]);
+        g.fillStyle = grd; g.fillRect(0, 0, W, H);
+
+        // celestial disc (sun or moon) with a breathing halo - small and high
+        // in the sky band, clear of the chapter header; the canvas renders at
+        // a non-uniform scale (1280x720 into a taller box), so keep the disc
+        // dainty or it stretches into an egg over the title
+        var sx = s.sun * W, sy = H * 0.1;
+        var isNight = s.parts === 'star';
+        var discR = isNight ? 16 : 22;
+        var halo = g.createRadialGradient(sx, sy, discR * 0.5, sx, sy, discR * 6);
+        halo.addColorStop(0, s.tint); halo.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = 0.38; g.fillStyle = halo;
+        g.beginPath(); g.arc(sx, sy, discR * 6, 0, 6.2832); g.fill();
+        g.globalAlpha = 1;
+        g.fillStyle = isNight ? 'rgba(244,241,224,0.97)' : 'rgba(255,247,226,0.97)';
+        g.beginPath(); g.arc(sx, sy, discR, 0, 6.2832); g.fill();
+        if (isNight) { // crescent bite
+          g.globalCompositeOperation = 'destination-out';
+          g.beginPath(); g.arc(sx + discR * 0.42, sy - discR * 0.18, discR * 0.86, 0, 6.2832); g.fill();
+          g.globalCompositeOperation = 'source-over';
+        }
+
+        // god rays fanning down from the disc - wide and faint so they read
+        // as atmospheric light, not a spotlight column behind the title
+        g.save();
+        for (var ri = -1; ri <= 1; ri++) {
+          var a = Math.PI / 2 + ri * 0.5;
+          var len = H * 1.3, half = ri === 0 ? 0.13 : 0.08;
+          g.globalAlpha = ri === 0 ? 0.13 : 0.09;
+          var ray = g.createLinearGradient(sx, sy, sx + Math.cos(a) * len, sy + Math.sin(a) * len);
+          ray.addColorStop(0, s.tint);
+          ray.addColorStop(0.35, s.tint);
+          ray.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = ray;
+          g.beginPath(); g.moveTo(sx, sy);
+          g.lineTo(sx + Math.cos(a - half) * len, sy + Math.sin(a - half) * len);
+          g.lineTo(sx + Math.cos(a + half) * len, sy + Math.sin(a + half) * len);
+          g.closePath(); g.fill();
+        }
+        g.restore();
+        bgCv = bg.cv;
+      }
+
+      // one plate per parallax layer (painters consume the seeded RNG here)
+      for (var li = 0; li < layers.length; li++) {
+        var L = layers[li];
+        var pl = plate();
+        if (!pl) { layerCvs.push(null); continue; }
+        (PAINT[L.kind] || PAINT.ridge)(pl.g, L);
+        pl.g.globalAlpha = 1;
+        layerCvs.push(pl.cv);
+      }
+
+      // vignette plate: cinematic corner falloff over everything
+      var vg = plate();
+      if (vg) {
+        var v = vg.g;
+        var rg = v.createRadialGradient(W / 2, H * 0.46, H * 0.32, W / 2, H * 0.5, H * 1.05);
+        rg.addColorStop(0, 'rgba(0,0,0,0)');
+        rg.addColorStop(0.62, 'rgba(4,3,10,0.14)');
+        rg.addColorStop(1, 'rgba(3,2,8,0.62)');
+        v.fillStyle = rg; v.fillRect(0, 0, W, H);
+        vigCv = vg.cv;
+      }
+    } catch (e) { bgCv = null; layerCvs = []; vigCv = null; }
   }
 
   // ---- silhouette painters (all procedural) ----
@@ -103,16 +198,23 @@ window.tdqScene = (function () {
     var n = 7;
     for (var i = 0; i < n; i++) {
       var x = (i + 0.5) / n * W + (rnd() - 0.5) * 60;
-      var h = (34 + rnd() * 46) * scale;
-      g.beginPath();
-      g.moveTo(x - 12 * scale, baseY);
-      g.lineTo(x - 6 * scale, baseY - h * 0.5);
-      g.lineTo(x - 9 * scale, baseY - h * 0.55);
-      g.lineTo(x, baseY - h);
-      g.lineTo(x + 9 * scale, baseY - h * 0.55);
-      g.lineTo(x + 6 * scale, baseY - h * 0.5);
-      g.lineTo(x + 12 * scale, baseY);
-      g.closePath(); g.fill();
+      var h = (40 + rnd() * 52) * scale;
+      var w = (11 + rnd() * 7) * scale;
+      g.fillRect(x - 1.6 * scale, baseY - h * 0.16, 3.2 * scale, h * 0.18);
+      // three stacked branch tiers (widest at the base) - a layered pine
+      // silhouette instead of a single flat diamond
+      for (var k = 0; k < 3; k++) {
+        var ty = baseY - h * (0.12 + k * 0.24);
+        var tw = w * (1 - k * 0.26);
+        var th = h * 0.42;
+        g.beginPath();
+        g.moveTo(x - tw, ty);
+        g.lineTo(x - tw * 0.35, ty - th * 0.5);
+        g.lineTo(x, ty - th);
+        g.lineTo(x + tw * 0.35, ty - th * 0.5);
+        g.lineTo(x + tw, ty);
+        g.closePath(); g.fill();
+      }
     }
   }
   function bush(g, baseY, scale, alpha) {
@@ -275,31 +377,54 @@ window.tdqScene = (function () {
     }
   }
 
+  // Luminous haze band across the horizon (aerial depth between plates).
+  function fogBand(g, s) {
+    g.save();
+    g.globalAlpha = 0.32;
+    var fg = g.createLinearGradient(0, H * 0.5, 0, H * 0.95);
+    fg.addColorStop(0, 'rgba(0,0,0,0)');
+    fg.addColorStop(0.5, s.tint);
+    fg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fg;
+    g.fillRect(0, H * 0.5, W, H * 0.45);
+    g.restore();
+  }
+
   function draw(dt) {
     // jsdom has no canvas 2d context at all, so every draw path must be able
-    // to no-op rather than assumng createLinearGradient exists.
+    // to no-op rather than assuming createLinearGradient exists.
     if (!ctx) return;
     var s = theme.set, g = ctx;
-    // sky
-    var grd = g.createLinearGradient(0, 0, 0, H);
-    grd.addColorStop(0, s.sky[0]); grd.addColorStop(0.55, s.sky[1]); grd.addColorStop(1, s.sky[2]);
-    g.fillStyle = grd; g.fillRect(0, 0, W, H);
-    // sun / moon
-    var sx = s.sun * W, sy = H * 0.26;
-    var halo = g.createRadialGradient(sx, sy, 6, sx, sy, 260);
-    halo.addColorStop(0, s.tint); halo.addColorStop(1, 'rgba(0,0,0,0)');
-    g.globalAlpha = 0.55; g.fillStyle = halo;
-    g.beginPath(); g.arc(sx, sy, 260, 0, 6.2832); g.fill(); g.globalAlpha = 1;
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+
+    if (bgCv) {
+      g.drawImage(bgCv, 0, 0);
+    } else {
+      // fallback: inline sky + halo if plates could not be built
+      var grd = g.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, s.sky[0]); grd.addColorStop(0.55, s.sky[1]); grd.addColorStop(1, s.sky[2]);
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      var sx = s.sun * W, sy = H * 0.24;
+      var halo = g.createRadialGradient(sx, sy, 6, sx, sy, 260);
+      halo.addColorStop(0, s.tint); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 0.55; g.fillStyle = halo;
+      g.beginPath(); g.arc(sx, sy, 260, 0, 6.2832); g.fill(); g.globalAlpha = 1;
+    }
 
     var t = (performance.now() - t0) / 1000;
-    // parallax: nearer layers shift more
-    layers.forEach(function (L) {
+    // parallax: nearer plates shift more; fog sits over the far plate
+    for (var i = 0; i < layers.length; i++) {
+      var L = layers[i], pl = layerCvs[i];
+      if (!pl) continue;
       var ox = Math.sin(t * 0.05 * L.depth) * 10 * L.depth;
       g.save(); g.translate(ox, 0);
-      (PAINT[L.kind] || PAINT.ridge)(g, L);
+      g.drawImage(pl, 0, 0);
       g.restore();
-    });
+      if (i === 0) fogBand(g, s);
+    }
     particles(dt, t);
+    if (vigCv) g.drawImage(vigCv, 0, 0);
   }
 
   function ensure() {

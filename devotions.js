@@ -153,7 +153,7 @@ window.DevotionCenter = (function () {
         const btn = document.createElement('button');
         btn.id = 'devotions-btn';
         btn.className = 'fixed bottom-4 right-4 z-40 bg-gradient-to-r from-indigo-700 to-purple-800 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-yellow-500 border-opacity-40 hover:scale-105 transition-transform';
-        btn.innerHTML = '📖 <span class="hidden sm:inline">Devotion & Memory</span>';
+        btn.innerHTML = '<i class="fas fa-book-open"></i> <span class="hidden sm:inline">Devotion & Memory</span>';
         btn.addEventListener('click', () => {
             if (document.getElementById('devotion-modal')) close();
             else open();

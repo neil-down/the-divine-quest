@@ -748,6 +748,14 @@ class DivineQuest {
             .map((t) => t.trim())
             .filter(Boolean);
         let storyHtml = paras.map((p) => `<p class="mb-4">${p}</p>`).join('');
+        // Illuminated initial: wrap the scene's first letter. JS rather than
+        // ::first-letter because wordReveal's word spans win over the block
+        // pseudo in practice; wordReveal skips element children, so the cap
+        // survives the narration reveal. Fail-open if the scene starts oddly.
+        storyHtml = storyHtml.replace(
+            /^<p class="mb-4">([^\s<])/,
+            '<p class="mb-4"><span class="tdq-dropcap">$1</span>'
+        );
         if (scene.setting) {
             storyHtml += `<p class="mb-4 italic text-sm text-gray-300 border-l-2 border-yellow-500 pl-3">${window.I18N ? window.I18N.t(scene.setting) : scene.setting}</p>`;
         }
@@ -783,7 +791,7 @@ class DivineQuest {
                 const cval = Number(this.playerStats[sc.stat]) || 0;
                 const cdc = Number(sc.min) || 0;
                 const cok = cval >= cdc;
-                const sIcon = ({ faith: '🙏', wisdom: '📚', compassion: '❤️' })[sc.stat] || '⚖️';
+                const sIcon = ({ faith: '<i class="fas fa-pray"></i>', wisdom: '<i class="fas fa-book"></i>', compassion: '<i class="fas fa-heart"></i>' })[sc.stat] || '<i class="fas fa-star"></i>';
                 const sName = String(sc.stat || '').charAt(0).toUpperCase() + String(sc.stat || '').slice(1);
                 checkBadge = `<span class="tdq-stat-check ${cok ? 'tdq-check-pass' : 'tdq-check-fail'}" title="${sName} check: you ${cval} vs DC ${cdc}">${sIcon} ${sName} DC ${cdc} · you ${cval}</span>`;
             }
@@ -2044,7 +2052,7 @@ class DivineQuest {
         achievement.setAttribute('data-tdq-ach', '1');
         achievement.innerHTML = `
             <div class="flex items-center space-x-4">
-                <div class="text-4xl animate-pulse">🏆</div>
+                <div class="text-4xl animate-pulse"><i class="fas fa-trophy"></i></div>
                 <div>
                     <h4 class="font-bold text-lg">${title}</h4>
                     <p class="text-sm opacity-90">${description}</p>

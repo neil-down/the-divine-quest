@@ -107,7 +107,7 @@ window.PilgrimJournal = (function () {
         btn.className = 'fixed bottom-4 right-4 z-40 bg-gradient-to-r from-amber-600 to-amber-700 text-white text-sm font-bold px-4 py-3 rounded-full shadow-xl border border-yellow-500 border-opacity-40 hover:scale-105 transition-transform';
         // Bottom-right single row contract: [journal][gear][ambient][mute][devotions].
         btn.style.right = '454px';
-        btn.innerHTML = '📕 <span class="hidden sm:inline">Journal</span>';
+        btn.innerHTML = '<i class="fas fa-book"></i> <span class="hidden sm:inline">Journal</span>';
         btn.addEventListener('click', () => {
             if (document.getElementById('journal-modal')) close();
             else open();

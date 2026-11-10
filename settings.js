@@ -172,7 +172,7 @@ class Settings {
 
     this.button = document.createElement('button');
     this.button.id = 'settings-toggle';
-    this.button.textContent = '⚙️ Settings';
+    this.button.innerHTML = '<i class="fas fa-cog"></i> Settings';
     this.button.setAttribute('aria-label', 'Open settings');
     this.button.title = 'Settings';
     Object.assign(this.button.style, {

@@ -357,7 +357,7 @@ class SpiritualBattle {
             <div class="bg-black bg-opacity-80 rounded-2xl p-8 max-w-4xl w-full mx-4 border-2 border-purple-500 shadow-2xl">
                 <!-- Battle Header -->
                 <div class="text-center mb-6">
-                    <h2 class="text-3xl font-bold text-red-500 mb-2">⚔️ SPIRITUAL COMBAT ⚔️</h2>
+                    <h2 class="text-3xl font-bold text-red-500 mb-2"><i class="fas fa-khanda"></i> SPIRITUAL COMBAT <i class="fas fa-khanda"></i></h2>
                     <div class="text-yellow-400">Turn ${this.battleTurn + 1} | Combo: <span id="combo">0</span>x</div>
                 </div>
                 

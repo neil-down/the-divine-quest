@@ -563,6 +563,11 @@
             const obj = g.world && typeof g.world.objective === 'number' ? chapterName(g.world.objective) : '';
             document.querySelectorAll('[data-vitals="hp-bar"]').forEach((el) => {
                 el.style.width = Math.max(0, Math.min(100, hp)) + '%';
+                // colour by health: emerald full, amber wounded, red critical
+                el.classList.toggle('tdq-hp-mid', hp >= 40 && hp < 75);
+                el.classList.toggle('tdq-hp-low', hp < 40);
+                const box = el.closest('.bg-red-50');
+                if (box) box.classList.toggle('tdq-hp-alert', hp < 40);
             });
             document.querySelectorAll('[data-vitals="hp-text"]').forEach((el) => {
                 el.textContent = hp + '/100';

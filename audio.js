@@ -443,7 +443,7 @@ window.divineAudio = new DivineAudio();
     if (document.getElementById('divine-ambient-toggle')) return;
     const btn = document.createElement('button');
     btn.id = 'divine-ambient-toggle';
-    btn.textContent = '🎵';
+    btn.innerHTML = '<i class="fas fa-music"></i>';
     btn.title = window.I18N ? window.I18N.t('Ambient music') : 'Ambient music';
     btn.setAttribute('aria-label', window.I18N ? window.I18N.t('Ambient music') : 'Toggle ambient music');
     Object.assign(btn.style, {
@@ -465,13 +465,13 @@ window.divineAudio = new DivineAudio();
     const audio = window.divineAudio;
     btn.addEventListener('click', () => {
       const enabled = audio.toggleAmbient();
-      btn.textContent = enabled ? '🎵' : '🔇';
+      btn.innerHTML = enabled ? '<i class="fas fa-music"></i>' : '<i class="fas fa-volume-off"></i>';
       btn.title = window.I18N ? window.I18N.t('Ambient music') : 'Ambient music';
       btn.setAttribute('aria-label', window.I18N ? window.I18N.t('Ambient music') : 'Toggle ambient music');
     });
     // Sync initial state
     if (!audio.isAmbientEnabled()) {
-      btn.textContent = '🔇';
+      btn.innerHTML = '<i class="fas fa-volume-off"></i>';
     }
     document.body.appendChild(btn);
   }
@@ -489,7 +489,7 @@ window.divineAudio = new DivineAudio();
     if (document.getElementById('divine-audio-toggle')) return;
     const btn = document.createElement('button');
     btn.id = 'divine-audio-toggle';
-    btn.textContent = '🔊';
+    btn.innerHTML = '<i class="fas fa-volume-up"></i>';
     btn.title = window.I18N ? window.I18N.t('Mute / Unmute') : 'Mute / Unmute';
     btn.setAttribute('aria-label', window.I18N ? window.I18N.t('Mute / Unmute') : 'Toggle audio');
     Object.assign(btn.style, {
@@ -510,7 +510,7 @@ window.divineAudio = new DivineAudio();
     });
     btn.addEventListener('click', () => {
       const muted = window.divineAudio.toggleMute();
-      btn.textContent = muted ? '🔇' : '🔊';
+      btn.innerHTML = muted ? '<i class="fas fa-volume-off"></i>' : '<i class="fas fa-volume-up"></i>';
     });
     document.body.appendChild(btn);
   }

@@ -516,7 +516,7 @@ class StudyGuide {
 
         this.button = document.createElement('button');
         this.button.id = 'study-guide-btn';
-        this.button.innerHTML = '📖 Study';
+        this.button.innerHTML = '<i class="fas fa-book-reader"></i> Study';
         this.button.setAttribute('aria-label', 'Open Study Guide');
         this.button.setAttribute('type', 'button');
 
@@ -595,7 +595,7 @@ class StudyGuide {
         header.className = 'flex items-center justify-between px-5 py-4 bg-slate-800 border-b border-slate-700';
         header.innerHTML = `
             <h2 class="text-lg font-bold text-indigo-300 flex items-center gap-2">
-                <span>📖</span> Study Guide
+                <i class="fas fa-book-reader"></i> Study Guide
             </h2>
             <button id="study-guide-close" class="text-slate-400 hover:text-white transition-colors p-1 rounded" aria-label="Close Study Guide">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

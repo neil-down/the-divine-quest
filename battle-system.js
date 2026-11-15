@@ -384,7 +384,7 @@ class SpiritualBattle {
                     
                     <!-- Player Section -->
                     <div class="text-center">
-                        <div class="text-6xl mb-2">🙏</div>
+                        <div class="text-6xl mb-2"><i class="fas fa-pray text-blue-200"></i></div>
                         <h3 class="text-xl font-bold text-blue-400 mb-2">Divine Warrior</h3>
                         <div class="bg-gray-800 rounded-lg p-2 mb-2">
                             <div class="text-sm text-gray-400 mb-1">HP: <span id="player-hp">${this.playerHP}</span>/100</div>
@@ -406,42 +406,42 @@ class SpiritualBattle {
                 <!-- Skills -->
                 <div class="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
                     <button data-skill="prayer" onclick="window.battle.useSkill('prayer')" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">🙏 Prayer</div>
+                        <div class="font-bold"><i class="fas fa-pray"></i> Prayer</div>
                         <div class="text-xs">15 DMG | 5 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="wisdom" onclick="window.battle.useSkill('wisdom')" class="bg-yellow-600 hover:bg-yellow-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">📚 Wisdom</div>
+                        <div class="font-bold"><i class="fas fa-book-open"></i> Wisdom</div>
                         <div class="text-xs">20 DMG | 8 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="compassion" onclick="window.battle.useSkill('compassion')" class="bg-green-600 hover:bg-green-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">❤️ Compassion</div>
+                        <div class="font-bold"><i class="fas fa-heart"></i> Compassion</div>
                         <div class="text-xs">14 DMG + 8 Heal | 3 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="ultimate" onclick="window.battle.useSkill('ultimate')" class="bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">✨ Ultimate</div>
+                        <div class="font-bold"><i class="fas fa-wand-magic-sparkles"></i> Ultimate</div>
                         <div class="text-xs">50 DMG | 25 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="smite" onclick="window.battle.useSkill('smite')" class="bg-red-600 hover:bg-red-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">🔥 Smite</div>
+                        <div class="font-bold"><i class="fas fa-fire"></i> Smite</div>
                         <div class="text-xs">35 DMG | 15 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="sanctuary" onclick="window.battle.useSkill('sanctuary')" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">🛡️ Sanctuary</div>
+                        <div class="font-bold"><i class="fas fa-shield-halved"></i> Sanctuary</div>
                         <div class="text-xs">25 Heal | 12 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="intercession" onclick="window.battle.useSkill('intercession')" class="bg-pink-600 hover:bg-pink-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">🕊️ Intercession</div>
+                        <div class="font-bold"><i class="fas fa-dove"></i> Intercession</div>
                         <div class="text-xs">8 HP/turn x3 | 10 MP</div>
                         <span class="cd-pip"></span>
                     </button>
                     <button data-skill="sword" onclick="window.battle.useSkill('sword')" class="bg-orange-600 hover:bg-orange-700 text-white p-3 rounded-lg transition-all transform hover:scale-105">
-                        <div class="font-bold">⚔️ Sword of Spirit</div>
+                        <div class="font-bold"><i class="fas fa-khanda"></i> Sword of Spirit</div>
                         <div class="text-xs">30 DMG | 14 MP</div>
                         <span class="cd-pip"></span>
                     </button>
@@ -452,7 +452,7 @@ class SpiritualBattle {
                     <button id="surge-finisher" onclick="window.battle.useSurge()" disabled
                         class="w-full p-3 rounded-lg font-bold text-white transition-all opacity-40 cursor-not-allowed"
                         style="background: linear-gradient(90deg,#b45309,#c2410c);">
-                        <span class="text-xl">🔥</span> PRAYER SURGE
+                        <i class="fas fa-fire text-xl"></i> PRAYER SURGE
                         <span id="surge-finisher-sub" class="block text-xs font-normal opacity-80">Charge the surge with chained prayers and combo techs</span>
                     </button>
                 </div>
@@ -465,7 +465,7 @@ class SpiritualBattle {
                 <!-- Flee Button -->
                 <div class="text-center mt-4">
                     <button onclick="window.battle.flee()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg">
-                        🏃 Flee (Lose Progress)
+                        <i class="fas fa-person-running"></i> Flee (Lose Progress)
                     </button>
                 </div>
             </div>
@@ -917,9 +917,9 @@ class SpiritualBattle {
             if (!el || !this.currentEnemy) return;
             const base = Number(this.currentEnemy.damage) || 0;
             if (this.intentKind === 'heavy') {
-                el.textContent = `💢 Heavy ~${Math.round(base * 1.5)}`;
+                el.innerHTML = `<i class="fas fa-hand-fist"></i> Heavy ~${Math.round(base * 1.5)}`;
             } else {
-                el.textContent = `⚔️ Strike ~${base}`;
+                el.innerHTML = `<i class="fas fa-khanda"></i> Strike ~${base}`;
             }
         } catch (e) {}
     }

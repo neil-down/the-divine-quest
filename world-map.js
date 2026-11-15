@@ -24,13 +24,13 @@
 
     // Chapter theme -> map glyph (covers Act I themes + scene compositions).
     const THEME_GLYPH = {
-        grace: '🕊️', prayer: '🌸', scripture: '📖', evangelism: '📣',
-        glory: '👑', sanctification: '🏡', 'living-water': '💧', pentecost: '🔥',
-        'faith-in-darkness': '🕯️', 'spiritual-warfare': '⚔️', hope: '🌅',
-        communion: '🍞', eschatology: '🌌', reformation: '📜',
-        'church-history': '🏛️', perseverance: '🏃',
-        wilderness: '🏕️', garden: '🌼', interior: '🪑', city: '🏙️',
-        temple: '⛪', battle: '⚔️', water: '🌊', night: '🌙', light: '✨'
+        grace: '<i class="fas fa-dove"></i>', prayer: '<i class="fas fa-pray"></i>', scripture: '<i class="fas fa-book"></i>', evangelism: '<i class="fas fa-bullhorn"></i>',
+        glory: '<i class="fas fa-crown"></i>', sanctification: '<i class="fas fa-house"></i>', 'living-water': '<i class="fas fa-water"></i>', pentecost: '<i class="fas fa-fire"></i>',
+        'faith-in-darkness': '<i class="fas fa-cross"></i>', 'spiritual-warfare': '<i class="fas fa-khanda"></i>', hope: '<i class="fas fa-sun"></i>',
+        communion: '<i class="fas fa-bread-slice"></i>', eschatology: '<i class="fas fa-meteor"></i>', reformation: '<i class="fas fa-scroll"></i>',
+        'church-history': '<i class="fas fa-landmark"></i>', perseverance: '<i class="fas fa-person-running"></i>',
+        wilderness: '<i class="fas fa-campground"></i>', garden: '<i class="fas fa-seedling"></i>', interior: '<i class="fas fa-chair"></i>', city: '<i class="fas fa-city"></i>',
+        temple: '<i class="fas fa-church"></i>', battle: '<i class="fas fa-khanda"></i>', water: '<i class="fas fa-water"></i>', night: '<i class="fas fa-moon"></i>', light: '<i class="fas fa-star"></i>'
     };
 
     // Trial narrative beats — what you find standing where the road stops.
@@ -302,12 +302,12 @@
                     (giftKept ? ' gift-locked' : '') +
                     (i === burstI ? ' tdq-burst' : '') +
                     (i === stirI ? ' tdq-stir' : '');
-                const glyph = (c && c.theme && THEME_GLYPH[c.theme]) || '🛤️';
+                const glyph = (c && c.theme && THEME_GLYPH[c.theme]) || '<i class="fas fa-route"></i>';
                 const isLookout = !!LOOKOUT[i];
                 const badge = isDone ? '✓ Cleansed'
-                    : (giftKept ? '🗝 ' + cap(gate.gift) + ' ' + gate.min
-                        : (isLookout ? '🗼 Lookout'
-                            : (isObjective ? 'Your road' : (isOpen ? 'Open' : '🔒 Sealed'))));
+                    : (giftKept ? '<i class="fas fa-key"></i> ' + cap(gate.gift) + ' ' + gate.min
+                        : (isLookout ? '<i class="fas fa-tower-observation"></i> Lookout'
+                            : (isObjective ? 'Your road' : (isOpen ? 'Open' : '<i class="fas fa-lock"></i> Sealed'))));
                 const title = c && c.title ? c.title : 'Unknown';
                 const loc = c && c.location ? c.location : '';
                 const delay = 'animation-delay:' + (idx * 55) + 'ms';
@@ -320,19 +320,19 @@
                     '<span class="node-icon" aria-hidden="true">' + glyph + '</span>' +
                     '<span class="node-body"><span class="node-title">' + title + '</span>' +
                     (loc ? '<span class="node-loc">' + loc + '</span>' : '') + '</span>' +
-                    (isLookout ? '<span class="node-lookout" title="Lookout tower — cleansing it reveals the road ahead" aria-label="Lookout">🗼</span>' : '') +
+                    (isLookout ? '<span class="node-lookout" title="Lookout tower — cleansing it reveals the road ahead" aria-label="Lookout"><i class="fas fa-tower-observation"></i></span>' : '') +
                     (isDone ? '<span class="node-stars" aria-label="' + starCount(i) + ' of 3 stars">' +
                         starGlyphs(starCount(i)) + '</span>' : '') +
                     (relOpen ? '<span class="node-reliquary" title="Reliquary opened" aria-label="Reliquary opened">⚱</span>' : '') +
                     (relBtn ? '<button type="button" class="node-reliquary-btn' + (relMet ? '' : ' locked') +
                         '" data-reliquary-i="' + i + '" title="Reliquary — ' +
                         (relMet ? 'the cache answers to you' : 'needs ' + cap(req.gift) + ' ' + req.min) +
-                        '" aria-label="Reliquary">' + (relMet ? '⚱' : '🔒') + '</button>' : '') +
+                        '" aria-label="Reliquary">' + (relMet ? '⚱' : '<i class="fas fa-lock"></i>') + '</button>' : '') +
                     (isDone ? (witnessDone(i)
                         ? '<span class="node-witness" title="Deeper Witness" aria-label="Deeper Witness">✦</span>'
                         : '<button type="button" class="node-witness-btn" data-witness-i="' + i + '" title="Deeper Witness — optional one-attempt trial" aria-label="Deeper Witness">✝</button>') : '') +
                     (isDone ? '<button type="button" class="node-rest-btn" data-rest-i="' + i +
-                        '" title="Rest here — restore vitality" aria-label="Rest">⛺</button>' : '') +
+                        '" title="Rest here — restore vitality" aria-label="Rest"><i class="fas fa-campground"></i></button>' : '') +
                     '<span class="node-badge">' + badge + '</span></li>';
             }).join('');
             this._justCleansed = null;
@@ -351,7 +351,7 @@
                 '</div>' +
                 '<div class="tdq-map-vitals">' +
                 '<div class="tdq-map-vital-row">' +
-                '<span class="tdq-map-hp-label">❤️ Vitality</span>' +
+                '<span class="tdq-map-hp-label"><i class="fas fa-heart"></i> Vitality</span>' +
                 '<span data-vitals="hp-text">' + hp + '/100</span>' +
                 '</div>' +
                 '<div class="tdq-map-hp-track"><div class="tdq-map-hp-fill" data-vitals="hp-bar" style="width:' + Math.max(0, Math.min(100, hp)) + '%"></div></div>' +

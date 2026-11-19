@@ -167,7 +167,7 @@ try {
 
   const DOCK_IDS = ['faction-panel', 'progression-hud', 'study-guide-btn', 'ritual-button',
     'tdq-i18n-switcher', 'journal-btn', 'settings-toggle', 'divine-audio-toggle',
-    'divine-ambient-toggle', 'devotions-btn'];
+    'divine-ambient-toggle', 'devotions-btn', 'satchel-btn'];
   const dockState = async () => page.evaluate((ids) => {
     const d = document.getElementById('tdq-dock');
     if (!d) return { dock: false };

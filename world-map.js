@@ -511,9 +511,10 @@
             g.world.reliquaries[i] = true;
             g.playerStats[stat] = (g.playerStats[stat] || 0) + 2;
             try { if (window.progressionSystem) window.progressionSystem.gracePoints += 8; } catch (e) {}
+            try { if (window.inventory) window.inventory.fromReliquary(i); } catch (e) {}
             try { g.updateStats(); } catch (e) {}
             toast('Reliquary — ' + chapterName(i),
-                'A cache opened: +8 grace, +2 ' + stat + '.');
+                'A cache opened: +8 grace, +2 ' + stat + ', and a relic for the satchel.');
 
             // A line of the Word, pulled from the content pack the story quotes.
             let found = '';

@@ -217,6 +217,7 @@
                         <button class="tdq-panel-btn" onclick="window.worldMap && window.worldMap.open()" title="World map — travel between locations"><i class="fas fa-map"></i> World Map</button>
                         <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openJourney()" title="View your journey map"><i class="fas fa-route"></i> Journey</button>
                         <button class="tdq-panel-btn" onclick="window.cinematic && window.cinematic.openAchievements()" title="View achievements"><i class="fas fa-trophy"></i> Honors</button>
+                        <button id="satchel-btn" class="tdq-panel-btn" onclick="window.inventory && window.inventory.open()" title="Open your satchel — relics and provisions"><i class="fas fa-sack"></i> Satchel <span id="tdq-satchel-count" class="tdq-satchel-badge">0</span></button>
                     </div>
                 </div>
 
@@ -346,8 +347,9 @@
     <script src="content/bundled-content.js"></script>
     <script src="game.js"></script>
     <script src="verses.js"></script>
-    <script src="gifts.js"></script>
-    <script src="devotions.js"></script>
+        <script src="gifts.js"></script>
+        <script src="items.js"></script>
+        <script src="devotions.js"></script>
     <script src="journal.js"></script>
     <script src="enhancements.js"></script>
     <script src="battle-system.js"></script>

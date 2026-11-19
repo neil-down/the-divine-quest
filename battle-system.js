@@ -314,6 +314,16 @@ class SpiritualBattle {
         this.combo = 0;
         this.surge = 0;
         this._comboTechs = new Set();
+        try {
+            const mods = window.inventory ? window.inventory.mods() : {};
+            this._relicFirstHit = mods.firstHit || 0;
+            this._relicDamageBonus = mods.damageBonus || 0;
+            this._relicBossDamage = mods.bossDamage || 0;
+            this._relicIntercession = mods.intercessionBonus || 0;
+            this._relicVictoryHeal = mods.victoryHeal || 0;
+            if (mods.mpStart) this.playerMP = Math.min(50, this.playerMP + mods.mpStart);
+            if (mods.surgeStart) this.surge = Math.min(100, this.surge + mods.surgeStart);
+        } catch (e) {}
         this.battleEnded = false;
         this.triggeredEnrages = new Set();
         this.behaviorFlags = {};
@@ -347,6 +357,7 @@ class SpiritualBattle {
         
         this.createBattleUI();
         this.showBattleIntro();
+        try { if (window.inventory) window.inventory.refresh(); } catch (e) {}
     }
     
     createBattleUI() {
@@ -457,6 +468,9 @@ class SpiritualBattle {
                     </button>
                 </div>
                 
+                <!-- Battle items -->
+                <div id="battle-items" class="tdq-battle-items"></div>
+
                 <!-- Battle Log -->
                 <div class="bg-gray-800 rounded-lg p-4 h-32 overflow-y-auto" id="battle-log">
                     <div class="text-yellow-400">⚔️ Battle Started! ${this.currentEnemy.name} appears!</div>
@@ -541,7 +555,7 @@ class SpiritualBattle {
         if (skillName === 'intercession') {
             this.intercessionActive = true;
             this.intercessionTurns = skill.hotTurns;
-            this.intercessionHeal = skill.hot;
+            this.intercessionHeal = skill.hot + (this._relicIntercession || 0);
             log.innerHTML += `<div class="text-pink-400 font-bold">${window.I18N.t("Divine Intercession begins! Healing")} ${skill.hot} ${window.I18N.t("HP per turn for")} ${skill.hotTurns} ${window.I18N.t("turns.")}</div>`;
             log.scrollTop = log.scrollHeight;
             setTimeout(() => this.enemyTurn(), 1000);
@@ -596,6 +610,14 @@ class SpiritualBattle {
 
         // Calculate damage
         let damage = skill.damage;
+        if (damage > 0) {
+            damage += (this._relicDamageBonus || 0) + (this.currentEnemy.isBoss ? (this._relicBossDamage || 0) : 0);
+            if (this._relicFirstHit && this.battleTurn === 0) {
+                damage += this._relicFirstHit;
+                this._relicFirstHit = 0;
+                log.innerHTML += '<div class="text-amber-300">Broken Helmet strikes first.</div>';
+            }
+        }
         // Fun layer (1.4.0-1.5.0): last-stand check at hit start (HP<=25, deterministic, no RNG).
         const funLastStand = (this.playerHP <= 25) && ((skill.damage || 0) > 0);
         
@@ -728,6 +750,7 @@ class SpiritualBattle {
         this.surge = 0;
         try { this.updateSurge(); } catch (e) {}
         let damage = 55;
+        damage += (this._relicDamageBonus || 0) + (this.currentEnemy.isBoss ? (this._relicBossDamage || 0) : 0);
         const enemyDefense = this.currentEnemy.defense || 0;
         damage = Math.max(1, damage - Math.floor(enemyDefense / 2));
         if (this.combo > 0) damage = Math.floor(damage * (1 + this.combo * 0.05));
@@ -1036,6 +1059,16 @@ class SpiritualBattle {
         // Fun layer (1.4.0): victory restores +10 MP (intercession/sanctuary
         // costs untouched — this only adds comeback tension, never scarcity).
         this.playerMP = Math.min(50, this.playerMP + 10);
+        try {
+            if (window.inventory) {
+                window.inventory.fromVictory(this.currentEnemy);
+                if (this._relicVictoryHeal) {
+                    this.game.playerHP = Math.min(100, this.game.playerHP + this._relicVictoryHeal);
+                    if (log) log.innerHTML += `<div class="text-emerald-300">Lamp of the Narrow Way restores ${this._relicVictoryHeal} vitality.</div>`;
+                }
+                window.inventory.refresh();
+            }
+        } catch (e) {}
         try { this.updatePlayerStats(); } catch (e) {}
         
         if (log) {

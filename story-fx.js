@@ -45,7 +45,7 @@
             'faction-panel', 'progression-hud', 'study-guide-btn',
             'ritual-button', 'tdq-i18n-switcher', 'journal-btn',
             'settings-toggle', 'divine-audio-toggle', 'divine-ambient-toggle',
-            'devotions-btn'
+            'devotions-btn', 'satchel-btn'
         ],
         assembleDock() {
             try {

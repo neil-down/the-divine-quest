@@ -5,6 +5,7 @@ import './words-data.js';
 import './game.js';
 import './verses.js';
 import './gifts.js';
+import './items.js';
 import './devotions.js';
 import './journal.js';
 import './enhancements.js';

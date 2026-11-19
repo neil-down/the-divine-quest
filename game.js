@@ -930,7 +930,8 @@ class DivineQuest {
         // strands the map.
         if (choice.statCheck) {
             const sc = choice.statCheck;
-            const val = Number(this.playerStats[sc.stat]) || 0;
+            const bonus = window.inventory && sc.stat === 'wisdom' ? (window.inventory.mods().wisdomBonus || 0) : 0;
+            const val = (Number(this.playerStats[sc.stat]) || 0) + bonus;
             const dc = Number(sc.min) || 0;
             const passed = val >= dc;
             const branch = passed ? sc.pass : sc.fail;
@@ -1099,6 +1100,7 @@ class DivineQuest {
                         this.flags = new Set(this.flags || []);
                     }
                     this.flags.add(flag);
+                    try { if (window.inventory) window.inventory.fromFlag(flag); } catch (e) {}
                 }
                 // `cost` is authored as a positive magnitude and subtracted.
                 if (choice.cost && typeof choice.cost === 'object') {
@@ -2143,6 +2145,7 @@ class DivineQuest {
             currentScene: this.currentScene,
             choices: this.choices,
             timestamp: new Date().toISOString(),
+            inventory: window.inventory ? window.inventory.serialize() : null,
             meta: window.progressionSystem ? {
                 playerLevel: window.progressionSystem.playerLevel,
                 experience: window.progressionSystem.experience,
@@ -2164,6 +2167,7 @@ class DivineQuest {
         const saveData = localStorage.getItem('divineQuestSave');
         if (saveData) {
             const data = JSON.parse(saveData);
+            try { if (window.inventory) window.inventory.restore(data.inventory); } catch (e) {}
             this.playerStats = data.playerStats;
             this.currentChapter = data.currentChapter;
             this.currentScene = data.currentScene;
@@ -2242,6 +2246,7 @@ class DivineQuest {
         this.momentum = { streak: 0, last: null };
         this.blessedCount = 0;
         this._clearDilemma();
+        try { if (window.inventory) { window.inventory.reset(); window.inventory.grant('bread', 2); } } catch (e) {}
         
         this.updateStats();
         this.goToChapter(0, 0);
@@ -2309,10 +2314,13 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             if (confirm('A saved game was found. Would you like to continue your spiritual journey?')) {
                 game.loadGame();
-            } else if (window.progressionSystem) {
-                // Declined: fresh state — boot skipped the milestone check for
-                // this session, so award here (first-run behavior preserved).
-                window.progressionSystem.checkMilestones();
+            } else {
+                try { if (window.inventory) { window.inventory.reset(); window.inventory.grant('bread', 2); } } catch (e) {}
+                if (window.progressionSystem) {
+                    // Declined: fresh state - boot skipped the milestone check for
+                    // this session, so award here (first-run behavior preserved).
+                    window.progressionSystem.checkMilestones();
+                }
             }
         }, 1000);
     }

@@ -681,8 +681,9 @@ class SpiritualBattle {
 
         log.innerHTML += `<div class="text-blue-400">${window.I18N.t("You used")} ${skill.name} ${window.I18N.t("for")} ${damage} ${window.I18N.t("damage!")}</div>`;
         
-        // Visual effect hook
-        if (skillName === 'smite' && window.visualEffects && window.visualEffects.triggerAttackEffect) {
+        // Visual effect hook - every landed strike gets a slash, damage
+        // number and impact, not just Smite.
+        if (damage > 0 && window.visualEffects && window.visualEffects.triggerAttackEffect) {
             window.visualEffects.triggerAttackEffect('player', 'enemy', damage);
         }
         

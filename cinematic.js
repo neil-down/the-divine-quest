@@ -362,14 +362,14 @@
         var cine = document.createElement('div');
         cine.id = 'tdq-cine';
         cine.setAttribute('aria-hidden', 'true');
-        var num = document.createElement('div');
-        num.className = 'tdq-cine-kicker';
-        num.textContent = 'Chapter ' + (chapter + 1);
-        var h = document.createElement('div');
-        h.className = 'tdq-cine-title cinzel';
-        h.textContent = title;
-        cine.appendChild(num);
-        cine.appendChild(h);
+        cine.innerHTML =
+          '<div class="tdq-cine-veil"></div>' +
+          '<div class="tdq-cine-window"><div class="tdq-cine-glass"></div><div class="tdq-cine-lead"></div><div class="tdq-cine-heart"><i class="fas fa-cross"></i></div></div>' +
+          '<div class="tdq-cine-rule"></div>' +
+          '<div class="tdq-cine-kicker">Chapter ' + (chapter + 1) + '</div>' +
+          '<div class="tdq-cine-title cinzel"></div>' +
+          '<div class="tdq-cine-foot"><span>&#10022;</span> THE WAY <span>&#10022;</span></div>';
+        cine.querySelector('.tdq-cine-title').textContent = title;
         document.body.appendChild(cine);
         requestAnimationFrame(() => { try { cine.classList.add('tdq-cine-show'); } catch (e) {} });
         this.cineTimer = setTimeout(() => {
@@ -377,7 +377,7 @@
             cine.classList.remove('tdq-cine-show');
             setTimeout(() => { try { cine.remove(); } catch (e) {} }, 600);
           } catch (e) {}
-        }, 1900);
+        }, 2600);
       } catch (e) {}
     }
 

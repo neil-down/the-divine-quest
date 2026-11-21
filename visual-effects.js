@@ -79,28 +79,25 @@ class VisualEffectsEngine {
     }
     
     createSlashEffect(target) {
-        const slash = document.createElement('div');
-        slash.className = 'absolute text-6xl font-bold text-yellow-400 animate-ping';
-        slash.textContent = '⚔️';
-        slash.style.left = '50%';
-        slash.style.top = '50%';
-        slash.style.transform = 'translate(-50%, -50%)';
-        
         const container = this.getOverlayContainer();
-        if (container) {
+        if (!container) return;
+        [-45, 45].forEach((tilt) => {
+            const slash = document.createElement('div');
+            slash.className = 'tdq-slash';
+            slash.style.left = '50%';
+            slash.style.top = '48%';
+            slash.style.setProperty('--tilt', tilt + 'deg');
             container.appendChild(slash);
-            setTimeout(() => slash.remove(), 1000);
-        }
+            setTimeout(() => slash.remove(), 700);
+        });
     }
     
     createDamageNumber(target, damage) {
         const number = document.createElement('div');
-        number.className = 'absolute text-3xl font-bold text-red-500 animate-bounce';
+        number.className = 'tdq-dmg-float tdq-vfx-damage';
         number.textContent = `-${damage}`;
         number.style.left = '50%';
-        number.style.top = '40%';
-        number.style.transform = 'translateX(-50%)';
-        number.style.animation = 'damageFloat 2s ease-out';
+        number.style.top = '38%';
         
         const container = this.getOverlayContainer();
         if (container) {
@@ -112,7 +109,7 @@ class VisualEffectsEngine {
     createImpactParticles(target) {
         for (let i = 0; i < 20; i++) {
             const particle = document.createElement('div');
-            particle.className = 'absolute w-3 h-3 bg-red-500 rounded-full';
+            particle.className = 'tdq-vfx-spark';
             particle.style.left = '50%';
             particle.style.top = '50%';
             

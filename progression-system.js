@@ -13,6 +13,8 @@ class ProgressionSystem {
         this.achievements = [];
         this.achievementsUnlocked = new Set();
         this.gracePoints = 0;
+        this.skillPoints = 0;
+        this.spentPoints = 0;
         this.purchasedPerks = new Set();
         this.achState = { battlesWon: 0, battlesLost: 0, puzzlesSolved: 0, bossesDefeated: 0 };
         this.milestones = this.initMilestones();
@@ -55,34 +57,37 @@ class ProgressionSystem {
             faith: {
                 name: "Path of Faith",
                 skills: [
-                    { id: "prayer", name: "Enhanced Prayer", description: "Prayers are 50% more effective", unlocked: false, cost: 5 },
-                    { id: "divine_intervention", name: "Divine Intervention", description: "Chance for automatic blessings", unlocked: false, cost: 15 },
-                    { id: "resilient_faith", name: "Resilient Faith", description: "Increases maximum faith by 25", unlocked: false, cost: 20, prerequisites: ["prayer"], effect: { type: "faith_cap", value: 25 } },
-                    { id: "blessed_guard", name: "Blessed Guard", description: "Reduces battle damage by 10%", unlocked: false, cost: 35, prerequisites: ["divine_intervention"], effect: { type: "damage_reduction", value: 0.1 } },
-                    { id: "discernment", name: "Discernment", description: "Battle XP +20% (pierce enemy deception)", unlocked: false, cost: 30, prerequisites: ["blessed_guard"], effect: { type: "battle_exp", value: 0.2 } },
-                    { id: "miracle", name: "Miracle Worker", description: "Can perform miracles", unlocked: false, cost: 35 }
+                    { id: "prayer", name: "Enhanced Prayer", description: "Prayers are 50% more effective", unlocked: false, cost: 1 },
+                    { id: "divine_intervention", name: "Divine Intervention", description: "Chance for automatic blessings", unlocked: false, cost: 2 },
+                    { id: "resilient_faith", name: "Resilient Faith", description: "+15 maximum vitality in battle", unlocked: false, cost: 3, prerequisites: ["prayer"], effect: { type: "max_hp", value: 15 } },
+                    { id: "blessed_guard", name: "Blessed Guard", description: "Reduces battle damage by 10%", unlocked: false, cost: 3, prerequisites: ["divine_intervention"], effect: { type: "damage_reduction", value: 0.1 } },
+                    { id: "discernment", name: "Discernment", description: "Battle XP +20% (pierce enemy deception)", unlocked: false, cost: 3, prerequisites: ["blessed_guard"], effect: { type: "battle_exp", value: 0.2 } },
+                    { id: "word_of_rebuke", name: "Word of Rebuke", description: "Battle skill: name the lie — its blows fall weak for 3 turns", unlocked: false, cost: 3, prerequisites: ["prayer"], battleSkill: "rebuke" },
+                    { id: "miracle", name: "Miracle Worker", description: "Can perform miracles", unlocked: false, cost: 5 }
                 ]
             },
             wisdom: {
                 name: "Path of Wisdom", 
                 skills: [
-                    { id: "insight", name: "Divine Insight", description: "See hidden meanings in texts", unlocked: false, cost: 5 },
-                    { id: "prophecy", name: "Prophecy", description: "Foresee future events", unlocked: false, cost: 15 },
-                    { id: "scholar_insight", name: "Scholar's Insight", description: "Gain +1 wisdom per chapter", unlocked: false, cost: 20, prerequisites: ["insight"], effect: { type: "wisdom_gain", value: 1 } },
-                    { id: "scripture_mastery", name: "Scripture Mastery", description: "Puzzles award 20% more experience", unlocked: false, cost: 25, prerequisites: ["prophecy"], effect: { type: "puzzle_exp", value: 0.2 } },
-                    { id: "enlightenment", name: "Illumination by the Word", description: "Growing in the knowledge of Christ through Scripture (received with thanks)", unlocked: false, cost: 30 },
-                    { id: "evangelism", name: "Evangelism", description: "Choice XP +15% when sharing the gospel", unlocked: false, cost: 25, prerequisites: ["enlightenment"], effect: { type: "choice_exp", value: 0.15 } }
+                    { id: "insight", name: "Divine Insight", description: "See hidden meanings in texts", unlocked: false, cost: 1 },
+                    { id: "prophecy", name: "Prophecy", description: "Foresee future events", unlocked: false, cost: 2 },
+                    { id: "scholar_insight", name: "Scholar's Insight", description: "Gain +1 wisdom per chapter", unlocked: false, cost: 2, prerequisites: ["insight"], effect: { type: "wisdom_gain", value: 1 } },
+                    { id: "scripture_mastery", name: "Scripture Mastery", description: "Puzzles award 20% more experience", unlocked: false, cost: 3, prerequisites: ["prophecy"], effect: { type: "puzzle_exp", value: 0.2 } },
+                    { id: "enlightenment", name: "Illumination by the Word", description: "Growing in the knowledge of Christ through Scripture (received with thanks)", unlocked: false, cost: 3 },
+                    { id: "evangelism", name: "Evangelism", description: "Choice XP +15% when sharing the gospel", unlocked: false, cost: 3, prerequisites: ["enlightenment"], effect: { type: "choice_exp", value: 0.15 } },
+                    { id: "discerning_word", name: "Discerning Word", description: "Battle skill: read the pattern — +50% damage for 2 strikes", unlocked: false, cost: 3, prerequisites: ["insight"], battleSkill: "insight" }
                 ]
             },
             compassion: {
                 name: "Path of Compassion",
                 skills: [
-                    { id: "healing", name: "Divine Healing", description: "Heal others with compassion", unlocked: false, cost: 5 },
-                    { id: "empathy", name: "Empathy", description: "Feel others' emotions", unlocked: false, cost: 15 },
-                    { id: "healer_touch", name: "Healer's Touch", description: "Automatically heal 15 HP after each battle", unlocked: false, cost: 20, prerequisites: ["healing"], effect: { type: "post_battle_heal", value: 15 } },
-                    { id: "steadfast", name: "Steadfast", description: "Reduce nightmare escalation by 25%", unlocked: false, cost: 25, prerequisites: ["empathy"], effect: { type: "nightmare_reduction", value: 0.25 } },
-                    { id: "redemption", name: "Redemption", description: "Save lost souls", unlocked: false, cost: 30 },
-                    { id: "stewardship", name: "Stewardship", description: "Post-battle heal +10 HP (faithful with little)", unlocked: false, cost: 25, prerequisites: ["redemption"], effect: { type: "post_battle_heal", value: 10 } }
+                    { id: "healing", name: "Divine Healing", description: "Heal others with compassion", unlocked: false, cost: 1 },
+                    { id: "empathy", name: "Empathy", description: "Feel others' emotions", unlocked: false, cost: 2 },
+                    { id: "healer_touch", name: "Healer's Touch", description: "Automatically heal 15 HP after each battle", unlocked: false, cost: 2, prerequisites: ["healing"], effect: { type: "post_battle_heal", value: 15 } },
+                    { id: "steadfast", name: "Steadfast", description: "Reduce nightmare escalation by 25%", unlocked: false, cost: 3, prerequisites: ["empathy"], effect: { type: "nightmare_reduction", value: 0.25 } },
+                    { id: "breaking_bread", name: "Breaking Bread", description: "Battle skill: heal 25 HP and restore 15 MP", unlocked: false, cost: 3, prerequisites: ["healing"], battleSkill: "bread" },
+                    { id: "redemption", name: "Redemption", description: "Save lost souls", unlocked: false, cost: 4 },
+                    { id: "stewardship", name: "Stewardship", description: "Post-battle heal +10 HP (faithful with little)", unlocked: false, cost: 3, prerequisites: ["redemption"], effect: { type: "post_battle_heal", value: 10 } }
                 ]
             }
         };
@@ -112,7 +117,11 @@ class ProgressionSystem {
             { id: 'start_faith2', name: '+2 Starting Faith', description: 'Begin each new journey with +2 faith (the trust of a seasoned pilgrim)', cost: 3, effect: () => { qp().faithHeadStart = (Number(qp().faithHeadStart) || 0) + 2; } },
             { id: 'start_faith', name: '+1 Starting Faith', description: 'Begin each journey with +1 faith', cost: 4, effect: () => { qp().faithHeadStart = (Number(qp().faithHeadStart) || 0) + 1; } },
             { id: 'pathfinder_sight', name: "Pathfinder's Sight", description: 'Walk hidden variant paths even when the key flag is not yet carried', cost: 4, effect: () => { qp().pathfinder = true; } },
-            { id: 'wisdom_insight', name: 'Keener Insight', description: 'Puzzles award +1 wisdom', cost: 5, effect: () => { this.gracePerkWisdom = (this.gracePerkWisdom || 0) + 1; } }
+            { id: 'wisdom_insight', name: 'Keener Insight', description: 'Puzzles award +1 wisdom', cost: 5, effect: () => { qp().wisdomBonus = (Number(qp().wisdomBonus) || 0) + 1; } },
+            { id: 'vital_grace', name: 'Vital Grace', description: '+20 maximum vitality (HP) in every battle', cost: 6, effect: () => { qp().maxHpBonus = (Number(qp().maxHpBonus) || 0) + 20; } },
+            { id: 'deep_well', name: 'Deep Well', description: '+15 maximum spiritual energy (MP)', cost: 6, effect: () => { qp().maxMpBonus = (Number(qp().maxMpBonus) || 0) + 15; } },
+            { id: 'kindled_surge', name: 'Kindled Surge', description: 'Begin every battle with 25% Prayer Surge already charged', cost: 5, effect: () => { qp().surgeHeadStart = (Number(qp().surgeHeadStart) || 0) + 25; } },
+            { id: 'first_word', name: 'First Word', description: '+6 damage on your first landed hit each battle', cost: 4, effect: () => { qp().firstHitBonus = (Number(qp().firstHitBonus) || 0) + 6; } }
         ];
     }
 
@@ -249,6 +258,7 @@ class ProgressionSystem {
                     <span id="current-exp">${this.experience}</span> / <span id="exp-needed">${this.getExpToNext()}</span>
                 </div>
             </div>
+            <div class="text-xs text-purple-200 mb-2 text-center">Skill points: <span id="skill-points-hud">${this.skillPoints}</span></div>
             <button onclick="window.progression.showSkillTree()" class="w-full bg-purple-600 hover:bg-purple-700 text-white p-2 rounded text-sm">
                 🌳 Skill Tree
             </button>
@@ -286,6 +296,8 @@ class ProgressionSystem {
         if (this.experience >= expNeeded) {
             this.experience -= expNeeded;
             this.playerLevel++;
+            // Every level pays one skill point — the tree's real currency.
+            this.skillPoints = (this.skillPoints || 0) + 1;
             this.onLevelUp();
         }
     }
@@ -319,7 +331,7 @@ class ProgressionSystem {
         this.checkMilestones();
         
         // Grant skill points
-        this.game.showAchievement('Level Up!', `Reached level ${this.playerLevel}!`);
+        this.game.showAchievement('Level Up!', `Reached level ${this.playerLevel} — +1 skill point.`);
     }
     
     checkMilestones() {
@@ -373,6 +385,8 @@ class ProgressionSystem {
         if (expBar) expBar.style.width = `${(this.experience / this.getExpToNext()) * 100}%`;
         if (currentExp) currentExp.textContent = this.experience;
         if (expNeeded) expNeeded.textContent = this.getExpToNext();
+        const spEl = document.getElementById('skill-points-hud');
+        if (spEl) spEl.textContent = this.skillPoints || 0;
     }
     
     showSkillTree() {
@@ -418,7 +432,8 @@ class ProgressionSystem {
             <div class="bg-black rounded-2xl p-8 max-w-4xl w-full mx-4 border-2 border-purple-500">
                 <div class="text-center mb-6">
                     <h2 class="text-3xl font-bold text-purple-400 mb-2">🌳 Divine Skill Tree</h2>
-                    <div class="text-yellow-400">Skill Points: <span id="skill-points">${this.playerLevel}</span></div>
+                    <div class="text-yellow-400">Skill Points: <span id="skill-points">${this.skillPoints}</span></div>
+                    <div class="text-xs text-gray-400 mt-1">+1 point each level · spent ${this.spentPoints}</div>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -438,24 +453,55 @@ class ProgressionSystem {
     
     purchaseSkill(pathKey, skillId) {
         const skill = this.skillTree[pathKey].skills.find(s => s.id === skillId);
-        
-        if (skill && !skill.unlocked && this.playerLevel >= skill.cost) {
-            // Check prerequisites
-            if (skill.prerequisites && skill.prerequisites.length > 0) {
-                const allPrereqsMet = skill.prerequisites.every(prereqId => 
-                    this.unlocks.skills.includes(prereqId)
-                );
-                if (!allPrereqsMet) {
-                    this.game.showAchievement('Skill Locked', `Requires: ${skill.prerequisites.join(', ')}`);
-                    return;
-                }
+        if (!skill || skill.unlocked) return;
+
+        // Check prerequisites before charging points.
+        if (skill.prerequisites && skill.prerequisites.length > 0) {
+            const allPrereqsMet = skill.prerequisites.every(prereqId =>
+                this.unlocks.skills.includes(prereqId)
+            );
+            if (!allPrereqsMet) {
+                this.game.showAchievement('Skill Locked', `Requires: ${skill.prerequisites.join(', ')}`);
+                return;
             }
-            
-            skill.unlocked = true;
-            this.unlocks.skills.push(skillId);
-            this.game.showAchievement('Skill Purchased!', skill.name);
-            this.showSkillTree(); // Refresh the tree
         }
+
+        if (this.skillPoints < skill.cost) {
+            this.game.showAchievement('Not Yet Given', `Needs ${skill.cost} skill points — gain levels to receive them.`);
+            return;
+        }
+
+        this.skillPoints -= skill.cost;
+        this.spentPoints += skill.cost;
+        skill.unlocked = true;
+        if (!this.unlocks.skills.includes(skillId)) this.unlocks.skills.push(skillId);
+        this.game.showAchievement('Skill Purchased!', skill.name);
+        this.showSkillTree(); // Refresh the tree
+    }
+
+    // Battle-skill gate: the tree node that teaches a combat technique sets
+    // `battleSkill`; the battle layer asks here so the locked/unlocked state
+    // has one source of truth.
+    hasBattleSkill(skillId) {
+        for (const path of Object.values(this.skillTree)) {
+            for (const skill of path.skills) {
+                if (skill.unlocked && skill.battleSkill === skillId) return true;
+            }
+        }
+        return false;
+    }
+
+    // Restore persisted unlocks onto the tree (save/load) without re-charging
+    // points or firing toasts.
+    restoreUnlockedSkills(ids) {
+        if (!Array.isArray(ids)) return;
+        ids.forEach((id) => {
+            if (!this.unlocks.skills.includes(id)) this.unlocks.skills.push(id);
+            for (const path of Object.values(this.skillTree)) {
+                const skill = path.skills.find(s => s.id === id);
+                if (skill) skill.unlocked = true;
+            }
+        });
     }
     
     closeSkillTree() {
@@ -463,8 +509,10 @@ class ProgressionSystem {
         if (overlay) overlay.remove();
     }
     
-    // Add experience for various actions
-    addExperienceForAction(action, bonusExp = 0) {
+    // Add experience for various actions. `bonusPct` is a fraction (0.2 =
+    // +20%) — the old code added it as flat XP, so "Battle XP +20%" awarded
+    // +0 XP and the passive was invisible.
+    addExperienceForAction(action, bonusPct = 0) {
         const expGains = {
             choice: 10,
             battle_win: 50,
@@ -474,7 +522,7 @@ class ProgressionSystem {
         };
         
         const baseGain = expGains[action] || 5;
-        const totalGain = baseGain + bonusExp;
+        const totalGain = baseGain + Math.round(baseGain * (Number(bonusPct) || 0));
         this.gainExperience(totalGain);
     }
     
@@ -498,86 +546,31 @@ class ProgressionSystem {
         return total;
     }
     
+    // Passive effects that need no live wrapping: damage_reduction and
+    // max_hp are read at battle time; post_battle_heal is applied in the
+    // battle's victory path (a battleVictory listener would fire before the
+    // battle carries its vitals out, so the heal would be overwritten).
     wirePassiveEffects() {
         if (!window.game) return;
-        
-        // Healer's Touch: auto-heal after battles
-        document.addEventListener('battleVictory', () => {
-            const healAmount = this.getPassiveBonus('post_battle_heal');
-            if (healAmount > 0 && typeof window.game.heal === 'function') {
-                window.game.heal(healAmount);
-            } else if (healAmount > 0 && typeof window.game.health !== 'undefined') {
-                window.game.health = Math.min(
-                    (window.game.maxHealth || window.game.health),
-                    window.game.health + healAmount
-                );
-            }
-        });
-        
-        // Scholar's Insight: bonus wisdom per chapter
-        if (typeof window.game.advanceChapter === 'function') {
-            const originalAdvanceChapter = window.game.advanceChapter.bind(window.game);
-            window.game.advanceChapter = () => {
-                const result = originalAdvanceChapter();
-                const wisdomBonus = this.getPassiveBonus('wisdom_gain');
-                if (wisdomBonus > 0) {
-                    if (typeof window.game.addWisdom === 'function') {
-                        window.game.addWisdom(wisdomBonus);
-                    } else if (typeof window.game.wisdom !== 'undefined') {
-                        window.game.wisdom += wisdomBonus;
-                    }
+        // Keener Insight: puzzles award bonus wisdom (the perk used to set a
+        // property nothing ever read).
+        document.addEventListener('puzzleSolved', () => {
+            try {
+                const bonus = Number(window.questPerks && window.questPerks.wisdomBonus) || 0;
+                if (bonus > 0 && window.game && window.game.playerStats) {
+                    window.game.playerStats.wisdom = Math.min(100, (window.game.playerStats.wisdom || 0) + bonus);
+                    if (typeof window.game.updateStats === 'function') window.game.updateStats();
                 }
-                return result;
-            };
-        }
-        
-        // Resilient Faith: boost maximum faith
-        const faithCapBonus = this.getPassiveBonus('faith_cap');
-        if (faithCapBonus > 0) {
-            if (typeof window.game.maxFaith !== 'undefined') {
-                window.game.maxFaith += faithCapBonus;
-            }
-            if (typeof window.game.faithCap !== 'undefined') {
-                window.game.faithCap += faithCapBonus;
-            }
-            if (typeof window.game.faith !== 'undefined' && typeof window.game.maxFaith !== 'undefined') {
-                window.game.faith = Math.min(window.game.faith + faithCapBonus, window.game.maxFaith);
-            }
-        }
-        
-        // Blessed Guard: reduce battle damage
-        const dmgReduction = this.getPassiveBonus('damage_reduction');
-        if (dmgReduction > 0 && typeof window.game.takeDamage === 'function') {
-            const originalTakeDamage = window.game.takeDamage.bind(window.game);
-            window.game.takeDamage = function(amount) {
-                const reduced = Math.max(1, amount * (1 - dmgReduction));
-                return originalTakeDamage(reduced);
-            };
-        }
-        
-        // Steadfast: reduce nightmare escalation
-        const nightmareReduction = this.getPassiveBonus('nightmare_reduction');
-        if (nightmareReduction > 0) {
-            if (typeof window.game.addNightmareLevel === 'function') {
-                const originalAddNightmareLevel = window.game.addNightmareLevel.bind(window.game);
-                window.game.addNightmareLevel = function(amount) {
-                    const reduced = amount * (1 - nightmareReduction);
-                    return originalAddNightmareLevel(reduced);
-                };
-            }
-        }
-        
-        // Scripture Mastery: bonus experience from puzzles
-        const puzzleExpBonus = this.getPassiveBonus('puzzle_exp');
-        if (puzzleExpBonus > 0) {
-            document.addEventListener('puzzleSolved', () => {
-                this.addExperienceForAction('puzzle_solve', Math.floor(30 * puzzleExpBonus));
-            });
-        }
+            } catch (e) {}
+        });
     }
 }
 
-// Initialize progression system
+// Initialize progression system. This must exist before game.loadGame() runs
+// (the save-confirm prompt fires at 1s): loadGame() restores skill points,
+// tree unlocks and questPerks onto window.progressionSystem, and re-runs
+// milestone checks. The old 4s delay meant a confirmed save restored none of
+// that and every purchased skill silently vanished on reload.
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         if (window.game) {
@@ -588,14 +581,14 @@ document.addEventListener('DOMContentLoaded', () => {
             window.game.makeChoice = function(choiceIndex) {
                 const result = originalMakeChoice(choiceIndex);
                 const bonus = window.progressionSystem.getPassiveBonus('choice_exp');
-                window.progressionSystem.addExperienceForAction('choice', Math.floor(10 * bonus));
+                window.progressionSystem.addExperienceForAction('choice', bonus);
                 return result;
             };
             
             // Battle victories
             document.addEventListener('battleVictory', () => {
                 const bonus = window.progressionSystem.getPassiveBonus('battle_exp');
-                window.progressionSystem.addExperienceForAction('battle_win', Math.floor(50 * bonus));
+                window.progressionSystem.addExperienceForAction('battle_win', bonus);
                 window.progressionSystem.achState.battlesWon++;
                 window.progressionSystem.gracePoints += 1;
                 if (window.battle && window.battle.currentEnemy && window.battle.currentEnemy.isBoss) {
@@ -611,7 +604,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Puzzle solutions
             document.addEventListener('puzzleSolved', () => {
-                window.progressionSystem.addExperienceForAction('puzzle_solve');
+                const bonus = window.progressionSystem.getPassiveBonus('puzzle_exp');
+                window.progressionSystem.addExperienceForAction('puzzle_solve', bonus);
                 window.progressionSystem.achState.puzzlesSolved++;
                 window.progressionSystem.gracePoints += 1;
                 window.progressionSystem.evaluateAchievements();
@@ -622,5 +616,5 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.progressionSystem.evaluateAchievements();
             });
         }
-    }, 4000);
+    }, 0);
 });

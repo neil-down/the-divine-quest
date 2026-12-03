@@ -592,6 +592,19 @@
               },
               "nextScene": 3,
               "setFlag": "climbed_for_it"
+            },
+            {
+              "text": "Lay the spear across the reading table",
+              "description": "The library has seen weapons before. It waits to see what you do with this one.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 6,
+                "compassion": 2
+              },
+              "nextScene": 1,
+              "setFlag": "spear_on_the_table",
+          "requiresFlag": "took_up_the_spear",
+          "memoryVerse": "Proverbs 9:10"
             }
           ]
         },
@@ -819,6 +832,20 @@
               },
               "nextScene": 3,
               "setFlag": "followed_the_crowd"
+            },
+            {
+              "text": "Open the ledger and read a name to the crowd",
+              "description": "You carried it this far. Say one of the names where the music cannot drown it.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 6,
+                "compassion": 8
+              },
+              "nextScene": 2,
+              "setFlag": "named_from_ledger",
+          "requiresFlag": "carried_the_ledger",
+          "fruit": "joy",
+          "memoryVerse": "Psalm 34:18"
             }
           ]
         },
@@ -2095,6 +2122,21 @@
               "gift": "wisdom",
               "fruit": "self-control",
               "memoryVerse": "Proverbs 3:5"
+            },
+            {
+              "text": "Take up the spear you left at the crossroads",
+              "description": "The spear from the field has followed you this far. It is not the sword Paul means.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 2,
+                "compassion": 2
+              },
+              "nextScene": 1,
+              "setFlag": "spear_at_the_armor",
+          "requiresFlag": "took_up_the_spear",
+          "gift": "faith",
+          "fruit": "faithfulness",
+          "memoryVerse": "Ephesians 6:12"
             }
           ]
         },
@@ -2889,6 +2931,21 @@
               "gift": "mercy",
               "fruit": "patience",
               "memoryVerse": "2 Timothy 3:16"
+            },
+            {
+              "text": "Read the theses the way a father would",
+              "description": "Not as a hammer, but as a letter from a son who could not stop arguing.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 10,
+                "compassion": 4
+              },
+              "nextScene": 1,
+              "setFlag": "fathers_read_the_theses",
+          "requiresFlag": "read_the_theses",
+          "gift": "discernment",
+          "fruit": "gentleness",
+          "memoryVerse": "2 Timothy 3:16"
             }
           ]
         },

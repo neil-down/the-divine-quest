@@ -2838,3 +2838,13 @@ body:has(#battle-overlay) #tdq-dock { display: none !important; }
   transform: rotate(45deg);
   pointer-events: none;
 }
+
+/* --- Tree-locked battle techniques: leaded empty sockets --- */
+#battle-overlay .tdq-skill-locked {
+  background: rgba(18, 20, 30, 0.85);
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  color: rgba(226, 220, 200, 0.5);
+  cursor: not-allowed;
+}
+#battle-overlay .tdq-skill-locked:hover { transform: none; }
+

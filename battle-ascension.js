@@ -501,7 +501,7 @@
             try {
               var ePct = this.currentEnemy ? Math.max(0, (this.currentEnemy.hp / this.currentEnemy.maxHp) * 100) : 100;
               syncGhost('enemy-hp-bar', '__tdqGhostE', this, ePct);
-              syncGhost('player-hp-bar', '__tdqGhostP', this, Math.max(0, this.playerHP));
+              syncGhost('player-hp-bar', '__tdqGhostP', this, Math.max(0, (this.playerHP / (this.playerMaxHP || 100)) * 100));
             } catch (e) {}
             if (!reducedMotion() && this.currentEnemy) {
               var epi = epithetFor(this.currentEnemy);
@@ -639,7 +639,7 @@
       if (typeof origUpdP === 'function') {
         Proto.updatePlayerStats = function () {
           var r = origUpdP.apply(this, arguments);
-          try { syncGhost('player-hp-bar', '__tdqGhostP', this, Math.max(0, this.playerHP)); } catch (e) {}
+          try { syncGhost('player-hp-bar', '__tdqGhostP', this, Math.max(0, (this.playerHP / (this.playerMaxHP || 100)) * 100)); } catch (e) {}
           return r;
         };
       }

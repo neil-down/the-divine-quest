@@ -46,6 +46,7 @@ Nothing the player chose ever came back.
           "nextScene": 1,          // stay in this chapter
           // or "next": 4           // advance a chapter
           "setFlag": "read_the_key",// consequence: scenes can test this later
+          "requiresFlag": "carried_the_ledger", // optional: choice only appears if set
           "cost": { "wisdom": -5 }, // giving something up is depth too
           "gift": "knowledge",
           "fruit": "patience",

@@ -766,6 +766,10 @@ class DivineQuest {
         choicesContainer.innerHTML = '';
         
         scene.choices.forEach((choice, index) => {
+            // Consequence gate (content/DEPTH.md `requiresFlag`): a choice only
+            // exists for a traveller who planted the matching flag earlier.
+            // Pathfinder's Sight sees variant prose, not decisions they never made.
+            if (choice.requiresFlag && !this.flags.has(choice.requiresFlag)) return;
             const button = document.createElement('button');
             button.className = 'choice-button w-full text-left p-4 rounded-lg border border-yellow-500 border-opacity-30 hover:border-opacity-60';
             button.onclick = () => this.makeChoice(index);
@@ -2126,6 +2130,26 @@ class DivineQuest {
         // stacked on top of each other and duplicated that toast.
     }
     
+    // Vitals ceilings: base 100/50 plus permanent grace-shop and skill-tree
+    // bonuses. Battle, items, rest and the world map all read these so a
+    // purchased Vital Grace actually widens the bar.
+    maxHP() {
+        let bonus = 0;
+        try { bonus += Number(window.questPerks && window.questPerks.maxHpBonus) || 0; } catch (e) {}
+        try {
+            if (window.progressionSystem && typeof window.progressionSystem.getPassiveBonus === 'function') {
+                bonus += Number(window.progressionSystem.getPassiveBonus('max_hp')) || 0;
+            }
+        } catch (e) {}
+        return 100 + Math.max(0, bonus);
+    }
+
+    maxMP() {
+        let bonus = 0;
+        try { bonus += Number(window.questPerks && window.questPerks.maxMpBonus) || 0; } catch (e) {}
+        return 50 + Math.max(0, bonus);
+    }
+
     saveGame() {
         const saveData = {
             playerStats: this.playerStats,
@@ -2150,9 +2174,12 @@ class DivineQuest {
                 playerLevel: window.progressionSystem.playerLevel,
                 experience: window.progressionSystem.experience,
                 gracePoints: window.progressionSystem.gracePoints,
+                skillPoints: window.progressionSystem.skillPoints,
+                spentPoints: window.progressionSystem.spentPoints,
                 achievements: Array.from(window.progressionSystem.achievementsUnlocked || []),
                 purchasedPerks: Array.from(window.progressionSystem.purchasedPerks || []),
-                skills: window.progressionSystem.unlocks.skills
+                skills: window.progressionSystem.unlocks.skills,
+                questPerks: Object.assign({}, window.questPerks || {})
             } : null
         };
 
@@ -2198,13 +2225,25 @@ class DivineQuest {
                 ps.playerLevel = data.meta.playerLevel || 1;
                 ps.experience = data.meta.experience || 0;
                 ps.gracePoints = data.meta.gracePoints || 0;
+                ps.skillPoints = Number(data.meta.skillPoints) || 0;
+                ps.spentPoints = Number(data.meta.spentPoints) || 0;
                 ps.achievementsUnlocked = new Set(data.meta.achievements || []);
                 ps.purchasedPerks = new Set(data.meta.purchasedPerks || []);
-                if (Array.isArray(data.meta.skills)) {
-                    data.meta.skills.forEach(id => ps.unlocks.skills.includes(id) || ps.unlocks.skills.push(id));
+                // Restore the purchased tree nodes onto the tree itself — the
+                // old save kept the ids but never set skill.unlocked, so every
+                // passive silently vanished on reload.
+                if (Array.isArray(data.meta.skills)) ps.restoreUnlockedSkills(data.meta.skills);
+                // Grace-shop perks write into questPerks; restore the values
+                // so max vitals and pathfinder survive a reload.
+                if (data.meta.questPerks && typeof data.meta.questPerks === 'object') {
+                    window.questPerks = Object.assign({}, window.questPerks || {}, data.meta.questPerks);
                 }
                 ps.updateLevelDisplay();
             }
+
+            // Clamp carried vitals to the (possibly expanded) ceilings.
+            this.playerHP = Math.max(0, Math.min(this.playerHP, this.maxHP()));
+            this.playerMP = Math.max(0, Math.min(this.playerMP, this.maxMP()));
 
             // Re-run milestone awards now that meta is restored — the boot-time
             // check is skipped when a save exists, so without this a restored
@@ -2226,8 +2265,8 @@ class DivineQuest {
     resetGame() {
         const headStart = window.questPerks ? (Number(window.questPerks.faithHeadStart) || 0) : 0;
         this.playerStats = { faith: 50 + headStart, wisdom: 50, compassion: 50 };
-        this.playerHP = 100;
-        this.playerMP = 50;
+        this.playerHP = this.maxHP();
+        this.playerMP = this.maxMP();
         this.world = {
             unlocked: new Set([0]),
             completed: new Set(),

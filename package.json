@@ -18,6 +18,7 @@
     "depth:enforce": "node scripts/depth-gate.mjs --enforce",
     "browser:smoke": "node browser-smoke.mjs",
     "items:smoke": "node scripts/item-probe.mjs",
+    "mechanics:smoke": "node scripts/mechanics-probe.mjs",
     "music:smoke": "node scripts/music-smoke.mjs",
     "scene:check": "node scripts/check-scene-art.mjs",
     "narration:build": "python scripts/build-narration.py",

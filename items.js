@@ -103,14 +103,18 @@
         if (item.heal) {
             const target = battle || game;
             if (target && typeof target.playerHP === 'number') {
-                target.playerHP = Math.min(100, target.playerHP + item.heal);
+                const cap = (battle && battle.playerMaxHP) ||
+                    (game && typeof game.maxHP === 'function' ? game.maxHP() : 100);
+                target.playerHP = Math.min(cap, target.playerHP + item.heal);
                 applied = true;
             }
         }
         if (item.mp) {
             const target = battle || game;
             if (target && typeof target.playerMP === 'number') {
-                target.playerMP = Math.min(50, target.playerMP + item.mp);
+                const cap = (battle && battle.playerMaxMP) ||
+                    (game && typeof game.maxMP === 'function' ? game.maxMP() : 50);
+                target.playerMP = Math.min(cap, target.playerMP + item.mp);
                 applied = true;
             }
         }

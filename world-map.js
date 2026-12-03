@@ -481,8 +481,8 @@
             if (!g || !g.world || !isFinite(i)) return;
             const completed = g.world.completed || new Set();
             if (!completed.has(i)) return;
-            g.playerHP = 100;
-            g.playerMP = 50;
+            g.playerHP = typeof g.maxHP === 'function' ? g.maxHP() : 100;
+            g.playerMP = typeof g.maxMP === 'function' ? g.maxMP() : 50;
             this.updateVitals();
             try { g.saveGame(); } catch (e) {}
             toast('Rested — ' + chapterName(i),
@@ -559,11 +559,12 @@
             const g = window.game;
             if (!g) return;
             const hp = typeof g.playerHP === 'number' ? g.playerHP : 100;
+            const hpMax = typeof g.maxHP === 'function' ? g.maxHP() : 100;
             const ps = window.progressionSystem;
-            const lvl = ps ? ('Lv ' + (ps.playerLevel || 1) + ' · ' + (ps.experience || 0) + ' XP · ' + (ps.gracePoints || 0) + ' grace') : 'Level 1';
+            const lvl = ps ? ('Lv ' + (ps.playerLevel || 1) + ' � ' + (ps.experience || 0) + ' XP � ' + (ps.gracePoints || 0) + ' grace') : 'Level 1';
             const obj = g.world && typeof g.world.objective === 'number' ? chapterName(g.world.objective) : '';
             document.querySelectorAll('[data-vitals="hp-bar"]').forEach((el) => {
-                el.style.width = Math.max(0, Math.min(100, hp)) + '%';
+                el.style.width = Math.max(0, Math.min(100, (hp / hpMax) * 100)) + '%';
                 // colour by health: emerald full, amber wounded, red critical
                 el.classList.toggle('tdq-hp-mid', hp >= 40 && hp < 75);
                 el.classList.toggle('tdq-hp-low', hp < 40);
@@ -571,7 +572,7 @@
                 if (box) box.classList.toggle('tdq-hp-alert', hp < 40);
             });
             document.querySelectorAll('[data-vitals="hp-text"]').forEach((el) => {
-                el.textContent = hp + '/100';
+                el.textContent = hp + '/' + hpMax;
             });
             document.querySelectorAll('[data-vitals="level"]').forEach((el) => {
                 el.textContent = lvl;
@@ -696,8 +697,8 @@
             } else if (d.outcome === 'defeat') {
                 this._trialDefeated = true;
                 g.world.pending = null;
-                g.playerHP = 50;
-                g.playerMP = 25;
+                g.playerHP = Math.round((typeof g.maxHP === 'function' ? g.maxHP() : 100) * 0.5);
+                g.playerMP = Math.round((typeof g.maxMP === 'function' ? g.maxMP() : 50) * 0.25);
                 worldMap.updateVitals();
                 try { g.loadChapter(g.currentChapter, g.currentScene); } catch (e2) {}
                 toast('Repelled', 'You rise again — the trial awaits your return.');
@@ -808,8 +809,9 @@
             // Read the vitals the fight ended on before the restore — the
             // Wise star depends on them.
             const hpAtEnd = typeof g.playerHP === 'number' ? g.playerHP : 100;
-            g.playerHP = 100;
-            g.playerMP = 50;
+            const maxHp = typeof g.maxHP === 'function' ? g.maxHP() : 100;
+            g.playerHP = maxHp;
+            g.playerMP = typeof g.maxMP === 'function' ? g.maxMP() : 50;
             worldMap.updateVitals();
 
             // Three stars per location (Odyssey moons): Cleanse (finished the
@@ -819,13 +821,13 @@
             // Best score kept, so a New Game+ rerun can never erase a 3/3.
             let earned = 1;
             if (!this._trialFled && !this._trialDefeated) earned += 1;
-            if (hpAtEnd >= 50) earned += 1;
+            if (hpAtEnd >= maxHp * 0.5) earned += 1;
             g.world.stars = g.world.stars || {};
             g.world.stars[p.from] = Math.max(g.world.stars[p.from] || 0, earned);
             const missed = [];
             if (this._trialFled) missed.push('Steadfast — you withdrew from the fight');
             else if (this._trialDefeated) missed.push('Steadfast — the fight threw you down');
-            if (hpAtEnd < 50) missed.push('Wise — you left the road bloodied');
+            if (hpAtEnd < maxHp * 0.5) missed.push('Wise — you left the road bloodied');
             this._starFrom = null;
             this._trialFled = false;
             this._trialDefeated = false;
@@ -843,6 +845,16 @@
                     if (typeof window.GiftSystem.refresh === 'function') window.GiftSystem.refresh();
                     taughtGift = fg;
                     taught = ' The trial teaches: +1 ' + cap(fg) + '.';
+                }
+            } catch (e) {}
+
+            // Scholar's Insight (tree passive): +1 wisdom per cleansed chapter.
+            try {
+                const wb = window.progressionSystem && typeof window.progressionSystem.getPassiveBonus === 'function'
+                    ? Number(window.progressionSystem.getPassiveBonus('wisdom_gain')) || 0 : 0;
+                if (wb > 0) {
+                    g.playerStats.wisdom = Math.min(100, (g.playerStats.wisdom || 0) + wb);
+                    try { g.updateStats(); } catch (e2) {}
                 }
             } catch (e) {}
 

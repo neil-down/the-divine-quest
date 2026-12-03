@@ -17,6 +17,11 @@ class SpiritualBattle {
         this.intercessionTurns = 0;
         this.intercessionHeal = 0;
         this.battleEnded = false;
+        this.playerMaxHP = 100;
+        this.playerMaxMP = 50;
+        this.enemyAtkDownTurns = 0;
+        this.enemyAtkDownPct = 0;
+        this._insightTurns = 0;
         this.skills = this.initSkills();
         this.enemies = this.initEnemies();
     }
@@ -94,6 +99,35 @@ class SpiritualBattle {
                 description: "The piercing word that shatters all defenses",
                 cooldown: 2,
                 pierce: true
+            },
+            // Tree-taught techniques (progression-system.js unlocks them).
+            rebuke: {
+                name: "Word of Rebuke",
+                damage: 0,
+                mpCost: 8,
+                type: "faith",
+                description: "Name the lie — its blows fall weak for 3 turns",
+                cooldown: 3,
+                debuff: true
+            },
+            insight: {
+                name: "Discerning Word",
+                damage: 0,
+                mpCost: 6,
+                type: "wisdom",
+                description: "Read the pattern — +50% damage for your next 2 strikes",
+                cooldown: 2,
+                buff: true
+            },
+            bread: {
+                name: "Bread of Life",
+                damage: 0,
+                mpCost: 10,
+                type: "compassion",
+                description: "Heal 25 HP and restore 15 MP",
+                cooldown: 3,
+                heal: 25,
+                mpRestore: 15
             }
         };
     }
@@ -308,8 +342,14 @@ class SpiritualBattle {
         this.lastOutcome = null;
         // Persistent vitals: the pilgrim enters combat carrying HP/MP from
         // the road (the map restores), not a fresh 100/50 every fight.
+        this.playerMaxHP = (this.game && typeof this.game.maxHP === 'function')
+            ? Math.max(100, this.game.maxHP()) : 100;
+        this.playerMaxMP = (this.game && typeof this.game.maxMP === 'function')
+            ? Math.max(50, this.game.maxMP()) : 50;
         if (this.game && typeof this.game.playerHP === 'number') this.playerHP = this.game.playerHP;
         if (this.game && typeof this.game.playerMP === 'number') this.playerMP = this.game.playerMP;
+        this.playerHP = Math.max(0, Math.min(this.playerHP, this.playerMaxHP));
+        this.playerMP = Math.max(0, Math.min(this.playerMP, this.playerMaxMP));
         this.battleTurn = 0;
         this.combo = 0;
         this.surge = 0;
@@ -321,8 +361,17 @@ class SpiritualBattle {
             this._relicBossDamage = mods.bossDamage || 0;
             this._relicIntercession = mods.intercessionBonus || 0;
             this._relicVictoryHeal = mods.victoryHeal || 0;
-            if (mods.mpStart) this.playerMP = Math.min(50, this.playerMP + mods.mpStart);
+            if (mods.mpStart) this.playerMP = Math.min(this.playerMaxMP, this.playerMP + mods.mpStart);
             if (mods.surgeStart) this.surge = Math.min(100, this.surge + mods.surgeStart);
+        } catch (e) {}
+        // Grace-shop boons read live so a purchased perk applies this battle.
+        try {
+            const qp = window.questPerks || {};
+            this._relicFirstHit = (this._relicFirstHit || 0) + (Number(qp.firstHitBonus) || 0);
+            this.surge = Math.min(100, this.surge + (Number(qp.surgeHeadStart) || 0));
+            this.enemyAtkDownTurns = 0;
+            this.enemyAtkDownPct = 0;
+            this._insightTurns = 0;
         } catch (e) {}
         this.battleEnded = false;
         this.triggeredEnrages = new Set();
@@ -360,6 +409,29 @@ class SpiritualBattle {
         try { if (window.inventory) window.inventory.refresh(); } catch (e) {}
     }
     
+    _skillButton(name, icon, label, sub, color) {
+        const unlocked = this._skillUnlocked(name);
+        if (!unlocked) {
+            return '<button data-skill="' + name + '" type="button" disabled class="tdq-skill-locked p-3 rounded-lg" title="Unlock in the Skill Tree">' +
+                '<div class="font-bold"><i class="fas fa-lock"></i> ' + label + '</div>' +
+                '<div class="text-xs">Locked — Skill Tree</div></button>';
+        }
+        return '<button data-skill="' + name + '" onclick="window.battle.useSkill(\'' + name + '\')" class="' + color + ' text-white p-3 rounded-lg transition-all transform hover:scale-105">' +
+            '<div class="font-bold"><i class="fas ' + icon + '"></i> ' + label + '</div>' +
+            '<div class="text-xs">' + sub + '</div><span class="cd-pip"></span></button>';
+    }
+
+    _skillUnlocked(name) {
+        if (name === 'rebuke' || name === 'insight' || name === 'bread') {
+            try {
+                return !!(window.progressionSystem &&
+                    typeof window.progressionSystem.hasBattleSkill === 'function' &&
+                    window.progressionSystem.hasBattleSkill(name));
+            } catch (e) { return false; }
+        }
+        return true;
+    }
+
     createBattleUI() {
         const overlay = document.createElement('div');
         overlay.className = 'fixed inset-0 bg-gradient-to-br from-purple-900 via-black to-blue-900 flex items-center justify-center z-50';
@@ -398,13 +470,13 @@ class SpiritualBattle {
                         <div class="text-6xl mb-2"><i class="fas fa-pray text-blue-200"></i></div>
                         <h3 class="text-xl font-bold text-blue-400 mb-2">Divine Warrior</h3>
                         <div class="bg-gray-800 rounded-lg p-2 mb-2">
-                            <div class="text-sm text-gray-400 mb-1">HP: <span id="player-hp">${this.playerHP}</span>/100</div>
+                            <div class="text-sm text-gray-400 mb-1">HP: <span id="player-hp">${this.playerHP}</span>/<span id="player-hp-max">${this.playerMaxHP}</span></div>
                             <div class="w-full bg-gray-700 rounded-full h-4 mb-2">
-                                <div class="bg-green-500 h-4 rounded-full transition-all duration-300" id="player-hp-bar" style="width: ${this.playerHP}%"></div>
+                                <div class="bg-green-500 h-4 rounded-full transition-all duration-300" id="player-hp-bar" style="width: ${(this.playerHP / this.playerMaxHP) * 100}%"></div>
                             </div>
-                            <div class="text-sm text-gray-400 mb-1">MP: <span id="player-mp">${this.playerMP}</span>/50</div>
+                            <div class="text-sm text-gray-400 mb-1">MP: <span id="player-mp">${this.playerMP}</span>/<span id="player-mp-max">${this.playerMaxMP}</span></div>
                             <div class="w-full bg-gray-700 rounded-full h-4 mb-2">
-                                <div class="bg-blue-500 h-4 rounded-full transition-all duration-300" id="player-mp-bar" style="width: ${(this.playerMP / 50) * 100}%"></div>
+                                <div class="bg-blue-500 h-4 rounded-full transition-all duration-300" id="player-mp-bar" style="width: ${(this.playerMP / this.playerMaxMP) * 100}%"></div>
                             </div>
                             <div class="text-sm text-gray-400 mb-1">Prayer Surge: <span id="surge-val">0</span>%</div>
                             <div class="w-full bg-gray-700 rounded-full h-4">
@@ -456,6 +528,9 @@ class SpiritualBattle {
                         <div class="text-xs">30 DMG | 14 MP</div>
                         <span class="cd-pip"></span>
                     </button>
+                    ${this._skillButton('rebuke', 'fa-hand-fist', 'Rebuke', 'Atk -30% | 3 turns | 8 MP', 'bg-indigo-700 hover:bg-indigo-800')}
+                    ${this._skillButton('insight', 'fa-eye', 'Insight', '+50% dmg | 2 hits | 6 MP', 'bg-amber-700 hover:bg-amber-800')}
+                    ${this._skillButton('bread', 'fa-bread-slice', 'Bread', '+25 HP / +15 MP | 10 MP', 'bg-emerald-700 hover:bg-emerald-800')}
                 </div>
 
                 <!-- Prayer Surge finisher (combo tech) -->
@@ -517,6 +592,14 @@ class SpiritualBattle {
         
         const skill = this.skills[skillName];
         const log = document.getElementById('battle-log');
+        if (!skill) return;
+
+        // Tree-taught skills stay locked until their node is purchased.
+        if (!this._skillUnlocked(skillName)) {
+            log.innerHTML += `<div class="text-gray-400">${skill.name} is locked — unlock it in the Skill Tree.</div>`;
+            log.scrollTop = log.scrollHeight;
+            return;
+        }
         
         // Check MP
         if (this.playerMP < skill.mpCost) {
@@ -574,7 +657,7 @@ class SpiritualBattle {
             log.innerHTML += `<div class="text-emerald-300 font-bold">🤲 Spared — mercy triumphs (Jas 2:13)</div>`;
             try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
             if (skill.heal) {
-                this.playerHP = Math.min(100, this.playerHP + skill.heal);
+                this.playerHP = Math.min(this.playerMaxHP, this.playerHP + skill.heal);
                 log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
             }
             try { this.updateEnemyStats(); } catch (e) {}
@@ -597,10 +680,25 @@ class SpiritualBattle {
         if (!skill.damage || skill.damage <= 0) {
             log.innerHTML += `<div class="text-blue-400">You invoked ${skill.name}!</div>`;
             if (skill.heal) {
-                this.playerHP = Math.min(100, this.playerHP + skill.heal);
+                this.playerHP = Math.min(this.playerMaxHP, this.playerHP + skill.heal);
                 log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
-                try { this.updatePlayerStats(); } catch (e) {}
             }
+            if (skill.mpRestore) {
+                this.playerMP = Math.min(this.playerMaxMP, this.playerMP + skill.mpRestore);
+                log.innerHTML += `<div class="text-blue-300">Spiritual energy restored: +${skill.mpRestore} MP.</div>`;
+            }
+            // Tree-taught techniques: rebuke weakens the foe, insight sharpens
+            // your next strikes. Both are deterministic turn counters.
+            if (skillName === 'rebuke') {
+                this.enemyAtkDownTurns = 3;
+                this.enemyAtkDownPct = 0.3;
+                log.innerHTML += `<div class="text-indigo-300 font-bold">The lie is named. Its blows fall weak for 3 turns.</div>`;
+            }
+            if (skillName === 'insight') {
+                this._insightTurns = 3;
+                log.innerHTML += `<div class="text-amber-300 font-bold">The pattern shows. Your next 2 strikes cut deeper (+50%).</div>`;
+            }
+            try { this.updatePlayerStats(); } catch (e) {}
             // Defensive prayers still bank a little surge (they cost MP/time).
             this._chargeSurge(8, log);
             log.scrollTop = log.scrollHeight;
@@ -662,6 +760,10 @@ class SpiritualBattle {
                 log.innerHTML += `<div class="text-yellow-300 font-bold">💥 CRIT! Heaven strikes true!</div>`;
                 try { if (window.divineAudio && typeof window.divineAudio.play === 'function') window.divineAudio.play('battle-hit'); } catch (e) {}
             }
+            if (this._insightTurns > 0) {
+                damage = Math.round(damage * 1.5);
+                log.innerHTML += `<div class="text-amber-300 font-bold">Insight — the pattern breaks (+50%).</div>`;
+            }
         }
         
         // Deceiver evasion
@@ -689,7 +791,7 @@ class SpiritualBattle {
         
         // Heal effect
         if (skill.heal) {
-            this.playerHP = Math.min(100, this.playerHP + skill.heal);
+            this.playerHP = Math.min(this.playerMaxHP, this.playerHP + skill.heal);
             log.innerHTML += `<div class="text-green-400">${window.I18N.t("You healed")} ${skill.heal} HP!</div>`;
         }
         
@@ -756,7 +858,7 @@ class SpiritualBattle {
         damage = Math.max(1, damage - Math.floor(enemyDefense / 2));
         if (this.combo > 0) damage = Math.floor(damage * (1 + this.combo * 0.05));
         this.currentEnemy.hp -= damage;
-        this.playerHP = Math.min(100, this.playerHP + 20);
+        this.playerHP = Math.min(this.playerMaxHP, this.playerHP + 20);
         if (log) {
             log.innerHTML += `<div class="text-amber-200 text-lg font-bold animate-pulse">🔥 PRAYER SURGE! You unleash the fullness of your faith for ${damage} damage and recover 20 HP!</div>`;
             log.scrollTop = log.scrollHeight;
@@ -807,7 +909,7 @@ class SpiritualBattle {
 
         // Process Intercession heal over time
         if (this.intercessionActive) {
-            this.playerHP = Math.min(100, this.playerHP + this.intercessionHeal);
+            this.playerHP = Math.min(this.playerMaxHP, this.playerHP + this.intercessionHeal);
             this.intercessionTurns--;
             log.innerHTML += `<div class="text-pink-400">${window.I18N.t("🕊️ Divine Intercession heals you for")} ${this.intercessionHeal} HP! (${this.intercessionTurns} ${window.I18N.t("turns remaining")})</div>`;
             if (this.intercessionTurns <= 0) {
@@ -832,6 +934,11 @@ class SpiritualBattle {
         if (this.intentKind === 'heavy') {
             damage = Math.round(damage * 1.5);
             log.innerHTML += `<div class="text-orange-400 font-bold">💢 ${this.currentEnemy.name} gathers itself for a heavy blow! (${damage})</div>`;
+        }
+        // Word of Rebuke (tree skill): the named lie cannot hit at full strength.
+        if (this.enemyAtkDownTurns > 0) {
+            damage = Math.max(1, Math.round(damage * (1 - this.enemyAtkDownPct)));
+            log.innerHTML += `<div class="text-indigo-300">Rebuked — its blow falls weak (${damage}).</div>`;
         }
         
         // Player defense debuff
@@ -927,9 +1034,23 @@ class SpiritualBattle {
         const turnEl = document.querySelector('#battle-overlay .text-yellow-400');
         if (turnEl) turnEl.innerHTML = `${window.I18N.t("Turn")} ${this.battleTurn + 1} | ${window.I18N.t("Combo:")} <span id="combo">${this.combo}</span>x`;
         
+        // Tick tree-technique durations (one enemy turn = one tick).
+        if (this.enemyAtkDownTurns > 0) {
+            this.enemyAtkDownTurns--;
+            if (this.enemyAtkDownTurns === 0) {
+                log.innerHTML += `<div class="text-gray-400">The rebuke fades.</div>`;
+            }
+        }
+        if (this._insightTurns > 0) {
+            this._insightTurns--;
+            if (this._insightTurns === 0) {
+                log.innerHTML += `<div class="text-gray-400">The insight fades.</div>`;
+            }
+        }
+
         // Regenerate MP (3/turn sustains wisdom-weak midgame rotations;
         // was 2 — sim showed OOM death spirals on 100+HP foes).
-        this.playerMP = Math.min(50, this.playerMP + 3);
+        this.playerMP = Math.min(this.playerMaxMP, this.playerMP + 3);
         this.updatePlayerStats();
     }
     
@@ -992,10 +1113,16 @@ class SpiritualBattle {
     }
     
     updatePlayerStats() {
+        const maxHp = this.playerMaxHP || 100;
+        const maxMp = this.playerMaxMP || 50;
         document.getElementById('player-hp').textContent = Math.max(0, this.playerHP);
-        document.getElementById('player-hp-bar').style.width = `${Math.max(0, this.playerHP)}%`;
+        document.getElementById('player-hp-bar').style.width = `${Math.max(0, (this.playerHP / maxHp) * 100)}%`;
+        const hpMaxEl = document.getElementById('player-hp-max');
+        if (hpMaxEl) hpMaxEl.textContent = maxHp;
         document.getElementById('player-mp').textContent = this.playerMP;
-        document.getElementById('player-mp-bar').style.width = `${(this.playerMP / 50) * 100}%`;
+        document.getElementById('player-mp-bar').style.width = `${(this.playerMP / maxMp) * 100}%`;
+        const mpMaxEl = document.getElementById('player-mp-max');
+        if (mpMaxEl) mpMaxEl.textContent = maxMp;
         try { this.updateSurge(); } catch (e) {}
         try { this.updateCooldownUI(); } catch (e) {}
     }
@@ -1059,12 +1186,22 @@ class SpiritualBattle {
 
         // Fun layer (1.4.0): victory restores +10 MP (intercession/sanctuary
         // costs untouched — this only adds comeback tension, never scarcity).
-        this.playerMP = Math.min(50, this.playerMP + 10);
+        this.playerMP = Math.min(this.playerMaxMP, this.playerMP + 10);
+        // Healer's Touch / Stewardship passives: heal after the fight, before
+        // the vitals are carried back to the road.
+        try {
+            const healPassive = (window.progressionSystem && typeof window.progressionSystem.getPassiveBonus === 'function')
+                ? Number(window.progressionSystem.getPassiveBonus('post_battle_heal')) || 0 : 0;
+            if (healPassive > 0) {
+                this.playerHP = Math.min(this.playerMaxHP, this.playerHP + healPassive);
+                if (log) log.innerHTML += `<div class="text-emerald-300">Healer's Touch restores ${healPassive} vitality.</div>`;
+            }
+        } catch (e) {}
         try {
             if (window.inventory) {
                 window.inventory.fromVictory(this.currentEnemy);
                 if (this._relicVictoryHeal) {
-                    this.game.playerHP = Math.min(100, this.game.playerHP + this._relicVictoryHeal);
+                    this.playerHP = Math.min(this.playerMaxHP, this.playerHP + this._relicVictoryHeal);
                     if (log) log.innerHTML += `<div class="text-emerald-300">Lamp of the Narrow Way restores ${this._relicVictoryHeal} vitality.</div>`;
                 }
                 window.inventory.refresh();
@@ -1136,8 +1273,8 @@ class SpiritualBattle {
         // Carry vitals out of combat (world loop): the map restores, not
         // every fight.
         if (this.game) {
-            this.game.playerHP = Math.max(0, Math.min(100, this.playerHP));
-            this.game.playerMP = Math.max(0, Math.min(50, this.playerMP));
+            this.game.playerHP = Math.max(0, Math.min(this.playerMaxHP || 100, this.playerHP));
+            this.game.playerMP = Math.max(0, Math.min(this.playerMaxMP || 50, this.playerMP));
         }
         this.lastOutcome = null;
         this._trialBattle = false;

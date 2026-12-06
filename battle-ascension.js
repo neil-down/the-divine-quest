@@ -480,8 +480,9 @@
           try {
             ensureHollowCrown(this);
             var asked = arguments.length ? arguments[0] : 'random';
+            this.__encounterCount = (this.__encounterCount || 0) + 1;
             if ((!asked || asked === 'random') && ngPlusLevel() >= 1 &&
-                window.game && window.game.currentChapter >= 10 && Math.random() < 0.22) {
+                window.game && window.game.currentChapter >= 10 && this.__encounterCount % 5 === 0) {
               arguments[0] = 'hollow-crown';
             }
           } catch (e) {}

@@ -68,7 +68,10 @@ A choice earns its place when a later scene can test it:
 ```
 
 `variant` swaps the scene's text when its flag is set. `variantIf` takes priority.
-Flags persist in saves and NG+.
+Flags persist in saves and NG+. A choice may also carry `requiresFlag` (render only
+while that flag is present, and stop rendering once its own `setFlag` is taken) and
+the legacy `flags: []` array (plants several flags at once). The content linter
+fails if a `requiresFlag`/`variantIf` flag is never planted anywhere.
 
 ## Writing rules that were violated by the old content
 

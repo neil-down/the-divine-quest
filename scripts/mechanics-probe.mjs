@@ -85,6 +85,23 @@ if (g && ps && bs) {
   check('skillsRestored', ps.skillPoints === 6 && ps.hasBattleSkill('rebuke') && ps.spentPoints === 4,
     [ps.skillPoints, ps.spentPoints, ps.unlocks.skills]);
 
+  const legacy = JSON.parse(win.localStorage.getItem('divineQuestSave'));
+  delete legacy.meta.skillPoints;
+  delete legacy.meta.spentPoints;
+  delete legacy.meta.questPerks;
+  legacy.meta.playerLevel = 6;
+  win.localStorage.setItem('divineQuestSave', JSON.stringify(legacy));
+  ps.skillPoints = 0;
+  ps.spentPoints = 0;
+  g.loadGame();
+  check('legacySaveMigrates', ps.spentPoints === 4 && ps.skillPoints === 1,
+    [ps.skillPoints, ps.spentPoints]);
+
+  ps.respecSkills();
+  if (doc.getElementById('skill-tree-overlay')) ps.closeSkillTree();
+  check('respecRefunds', ps.skillPoints === 5 && ps.spentPoints === 0 && !ps.hasBattleSkill('rebuke'),
+    [ps.skillPoints, ps.spentPoints]);
+
   g.flags.delete('took_up_the_spear');
   g.loadChapter(2, 0);
   const noFlag = doc.querySelectorAll('#choices-container button').length;
@@ -112,19 +129,29 @@ if (g && ps && bs) {
   bs.startBattle('doubt');
   check('battleMax', bs.playerMaxHP === 120 && bs.playerHP === 120, [bs.playerMaxHP, bs.playerHP]);
   check('lockedSkill', bs._skillUnlocked('insight') === false);
+  bs.enemyAtkDownTurns = 2;
+  bs._insightTurns = 1;
+  bs.updatePlayerStats();
+  const buffText = (doc.getElementById('tdq-buff-line') || {}).textContent || '';
+  check('buffLine', buffText.includes('Rebuke 2') && buffText.includes('Insight 1'), buffText);
   bs.endBattle();
   win.questPerks.maxHpBonus = 0;
 
   ps.skillPoints = 5;
   ps.showSkillTree();
+  const treeEl = doc.getElementById('skill-tree-overlay');
   const treeOk = !!doc.querySelector('#skill-tree-overlay .tdq-ledger') &&
     doc.querySelectorAll('#skill-tree-overlay .tdq-skill').length > 0;
-  ps.closeSkillTree();
+  const dialogOk = !!treeEl && treeEl.getAttribute('role') === 'dialog';
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+  const escOk = !doc.getElementById('skill-tree-overlay');
+  if (doc.getElementById('skill-tree-overlay')) ps.closeSkillTree();
   ps.showShop();
   const shopOk = !!doc.querySelector('#shop-overlay .tdq-ledger') &&
     doc.querySelectorAll('#shop-overlay .tdq-perk').length > 0;
-  doc.getElementById('shop-overlay').remove();
-  check('ledgerUI', treeOk && shopOk, [treeOk, shopOk]);
+  const shopEl = doc.getElementById('shop-overlay');
+  if (shopEl) shopEl.remove();
+  check('ledgerUI', treeOk && shopOk && dialogOk && escOk, [treeOk, shopOk, dialogOk, escOk]);
 }
 
 const failed = Object.keys(results).filter(k => !results[k] && !k.endsWith('_detail'));

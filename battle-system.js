@@ -353,6 +353,8 @@ class SpiritualBattle {
         this.battleTurn = 0;
         this.combo = 0;
         this.surge = 0;
+        this._enemyTurnSeq = 0;
+        this._deceiverStrikes = 0;
         this._comboTechs = new Set();
         try {
             const mods = window.inventory ? window.inventory.mods() : {};
@@ -399,7 +401,11 @@ class SpiritualBattle {
         if (enemyType === 'random') {
             const pool = this.enemies.filter((e, i) => !e.isBoss && i < Math.min(13, Math.floor(this.game.currentChapter) + 1));
             const list = pool.length ? pool : this.enemies.slice(0, 1);
-            this.currentEnemy = {...list[Math.floor(Math.random() * list.length)]};
+            // Deterministic rotation: encounters walk the eligible roster in
+            // order (offset by chapter), never repeating until it wraps.
+            this._encounterSeq = (this._encounterSeq || 0) + 1;
+            const pick = (this._encounterSeq + (this.game ? this.game.currentChapter : 0)) % list.length;
+            this.currentEnemy = {...list[pick]};
         } else {
             this.currentEnemy = {...this.enemies.find(e => e.type === enemyType)};
         }
@@ -482,6 +488,7 @@ class SpiritualBattle {
                             <div class="w-full bg-gray-700 rounded-full h-4">
                                 <div class="bg-gradient-to-r from-amber-500 to-orange-600 h-4 rounded-full transition-all duration-300" id="surge-bar" style="width: 0%"></div>
                             </div>
+                            <div id="tdq-buff-line" class="text-xs text-amber-200 mt-1"></div>
                         </div>
                     </div>
                 </div>
@@ -698,6 +705,14 @@ class SpiritualBattle {
                 this._insightTurns = 3;
                 log.innerHTML += `<div class="text-amber-300 font-bold">The pattern shows. Your next 2 strikes cut deeper (+50%).</div>`;
             }
+            try {
+                const tune = skillName === 'rebuke' ? 'scripture'
+                    : skillName === 'insight' ? 'revelation'
+                    : skillName === 'bread' ? 'prayer' : null;
+                if (tune && window.divineAudio && typeof window.divineAudio.play === 'function') {
+                    window.divineAudio.play(tune);
+                }
+            } catch (e) {}
             try { this.updatePlayerStats(); } catch (e) {}
             // Defensive prayers still bank a little surge (they cost MP/time).
             this._chargeSurge(8, log);
@@ -766,8 +781,11 @@ class SpiritualBattle {
             }
         }
         
-        // Deceiver evasion
-        if (this.currentEnemy.type === 'deceiver' && Math.random() < (this.currentEnemy.evasion || 0)) {
+        // Deceiver evasion: every third strike against it slips away, so the
+        // pattern is learnable instead of a dice roll.
+        this._deceiverStrikes = (this._deceiverStrikes || 0) + 1;
+        if (this.currentEnemy.type === 'deceiver' && (this.currentEnemy.evasion || 0) > 0
+            && this._deceiverStrikes % 3 === 0) {
             damage = 0;
             log.innerHTML += `<div class="text-purple-400 font-bold">${window.I18N.t("💨 The Deceiver vanishes in a cloud of illusion! Your attack misses!")}</div>`;
         }
@@ -897,6 +915,11 @@ class SpiritualBattle {
         const log = document.getElementById('battle-log');
         if (!log) return;
 
+        // Deterministic enemy-turn counter: special attacks and debuff procs
+        // cycle on a fixed rhythm instead of rolling dice, so a fight is
+        // reproducible and the player can learn the pattern.
+        this._enemyTurnSeq = (this._enemyTurnSeq || 0) + 1;
+
         // Tick down skill cooldowns one turn (see useSkill — durations are
         // set there; the old code compared the static config every time).
         try {
@@ -950,7 +973,7 @@ class SpiritualBattle {
         
         // Archdemon of Despair Phase 2 special attacks
         if (this.currentEnemy && this.currentEnemy.type === 'despair' && this.currentEnemy.phase2) {
-            const roll = Math.random();
+            const roll = (this._enemyTurnSeq % 3) / 3;
             if (roll < 0.35) {
                 // Abyssal Roar - heavy damage
                 damage = Math.floor(damage * 1.5);
@@ -969,19 +992,19 @@ class SpiritualBattle {
         }
         
         // False Prophet debuff
-        if (this.currentEnemy.type === 'false-prophet' && Math.random() < 0.3) {
+        if (this.currentEnemy.type === 'false-prophet' && this._enemyTurnSeq % 3 === 1) {
             this.playerMP = Math.max(0, this.playerMP - 5);
             log.innerHTML += `<div class="text-purple-400">${window.I18N.t("The False Prophet saps your spiritual energy! -5 MP")}</div>`;
         }
         
         // Accuser defense debuff
-        if (this.currentEnemy.type === 'accuser' && Math.random() < 0.3) {
+        if (this.currentEnemy.type === 'accuser' && this._enemyTurnSeq % 3 === 2) {
             this.playerDefenseDebuff += 5;
             log.innerHTML += `<div class="text-orange-400 font-bold">${window.I18N.t("⚖️ The Accuser's words weigh heavy on your conscience! Defense reduced! (+5 incoming damage)")}</div>`;
         }
         
         // Sorrower compassion drain
-        if (this.currentEnemy.type === 'sorrow' && Math.random() < 0.25) {
+        if (this.currentEnemy.type === 'sorrow' && this._enemyTurnSeq % 4 === 2) {
             const drain = 5;
             this.game.playerStats.compassion = Math.max(0, this.game.playerStats.compassion - drain);
             this.game.updateStats();
@@ -989,13 +1012,13 @@ class SpiritualBattle {
         }
 
         // Scoffer amplifies doubt
-        if (this.currentEnemy.type === 'scoffer' && Math.random() < 0.3) {
+        if (this.currentEnemy.type === 'scoffer' && this._enemyTurnSeq % 3 === 2) {
             this.playerDefenseDebuff += 3;
             log.innerHTML += `<div class="text-orange-400 font-bold">${window.I18N.t("😏 The Scoffer's words breed doubt! Defense weakened further!")}</div>`;
         }
 
         // Indoctrinator charms/confuses
-        if (this.currentEnemy.type === 'indoctrinator' && Math.random() < 0.25) {
+        if (this.currentEnemy.type === 'indoctrinator' && this._enemyTurnSeq % 4 === 3) {
             const confusionDrain = 8;
             this.playerMP = Math.max(0, this.playerMP - confusionDrain);
             log.innerHTML += `<div class="text-purple-400 font-bold">${window.I18N.t("🌀 The Indoctrinator clouds your mind! You lose")} ${confusionDrain} MP!</div>`;
@@ -1125,6 +1148,13 @@ class SpiritualBattle {
         if (mpMaxEl) mpMaxEl.textContent = maxMp;
         try { this.updateSurge(); } catch (e) {}
         try { this.updateCooldownUI(); } catch (e) {}
+        const buffEl = document.getElementById('tdq-buff-line');
+        if (buffEl) {
+            const parts = [];
+            if (this.enemyAtkDownTurns > 0) parts.push(`Rebuke ${this.enemyAtkDownTurns}`);
+            if (this._insightTurns > 0) parts.push(`Insight ${this._insightTurns}`);
+            buffEl.textContent = parts.join(' · ');
+        }
     }
 
     updateCooldownUI() {

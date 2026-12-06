@@ -2155,6 +2155,7 @@ class DivineQuest {
 
     saveGame() {
         const saveData = {
+            saveVersion: 2,
             playerStats: this.playerStats,
             playerHP: this.playerHP,
             playerMP: this.playerMP,
@@ -2228,8 +2229,22 @@ class DivineQuest {
                 ps.playerLevel = data.meta.playerLevel || 1;
                 ps.experience = data.meta.experience || 0;
                 ps.gracePoints = data.meta.gracePoints || 0;
-                ps.skillPoints = Number(data.meta.skillPoints) || 0;
-                ps.spentPoints = Number(data.meta.spentPoints) || 0;
+                if (data.meta.skillPoints === undefined) {
+                    // Legacy save (pre point-economy): reconstruct points from
+                    // level and the tree nodes already bought, never claw back.
+                    const spent = (data.meta.skills || []).reduce((sum, id) => {
+                        for (const path of Object.values(ps.skillTree)) {
+                            const node = path.skills.find((s) => s.id === id);
+                            if (node && typeof node.cost === 'number') return sum + node.cost;
+                        }
+                        return sum;
+                    }, 0);
+                    ps.spentPoints = spent;
+                    ps.skillPoints = Math.max(0, (ps.playerLevel || 1) - 1 - spent);
+                } else {
+                    ps.skillPoints = Number(data.meta.skillPoints) || 0;
+                    ps.spentPoints = Number(data.meta.spentPoints) || 0;
+                }
                 ps.achievementsUnlocked = new Set(data.meta.achievements || []);
                 ps.purchasedPerks = new Set(data.meta.purchasedPerks || []);
                 // Restore the purchased tree nodes onto the tree itself — the
@@ -2240,6 +2255,13 @@ class DivineQuest {
                 // so max vitals and pathfinder survive a reload.
                 if (data.meta.questPerks && typeof data.meta.questPerks === 'object') {
                     window.questPerks = Object.assign({}, window.questPerks || {}, data.meta.questPerks);
+                } else if (Array.isArray(data.meta.purchasedPerks)) {
+                    // Legacy save: the perks were owned but their effects were
+                    // never persisted, so re-run each one once.
+                    for (const id of data.meta.purchasedPerks) {
+                        const perk = (ps.shopPerks || []).find((p) => p.id === id);
+                        if (perk) { try { perk.effect(); } catch (e) {} }
+                    }
                 }
                 ps.updateLevelDisplay();
             }

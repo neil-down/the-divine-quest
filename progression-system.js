@@ -189,6 +189,7 @@ class ProgressionSystem {
                 </div>
             </div>`;
         document.body.appendChild(overlay);
+        this._wireLedger(overlay);
     }
 
     showShop() {
@@ -218,6 +219,7 @@ class ProgressionSystem {
                 </div>
             </div>`;
         document.body.appendChild(overlay);
+        this._wireLedger(overlay);
     }
 
     purchasePerk(perkId) {
@@ -244,6 +246,7 @@ class ProgressionSystem {
             <button id="progression-collapse" aria-label="Toggle progression panel" aria-expanded="false" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;color:inherit;cursor:pointer;padding:0;">
                 <span class="text-sm text-gray-400">Level</span>
                 <span class="text-2xl font-bold text-yellow-400" id="player-level">${this.playerLevel}</span>
+                <span id="skill-points-badge" title="Unspent skill points" style="display:${this.skillPoints > 0 ? 'inline-block' : 'none'};font-size:11px;font-weight:700;color:#231303;background:linear-gradient(135deg,#f59e0b,#fbbf24);border-radius:999px;padding:1px 7px;">${this.skillPoints}</span>
                 <span class="text-xs text-gray-400" id="progression-state">＋</span>
             </button>
             <div id="progression-body" style="display:none;">
@@ -390,6 +393,11 @@ class ProgressionSystem {
         if (expNeeded) expNeeded.textContent = this.getExpToNext();
         const spEl = document.getElementById('skill-points-hud');
         if (spEl) spEl.textContent = this.skillPoints || 0;
+        const badge = document.getElementById('skill-points-badge');
+        if (badge) {
+            badge.textContent = this.skillPoints || 0;
+            badge.style.display = (this.skillPoints || 0) > 0 ? 'inline-block' : 'none';
+        }
     }
     
     showSkillTree() {
@@ -439,12 +447,14 @@ class ProgressionSystem {
                     ${skillContent}
                 </div>
                 <div class="tdq-ledger-foot">
+                    ${this.spentPoints > 0 ? `<button onclick="window.progression.respecSkills()" class="tdq-ledger-close" style="margin-right:10px;"><i class="fas fa-rotate-left"></i> Reflect (refund ${this.spentPoints})</button>` : ''}
                     <button onclick="window.progression.closeSkillTree()" class="tdq-ledger-close">Close</button>
                 </div>
             </div>
         `;
         
         document.body.appendChild(overlay);
+        this._wireLedger(overlay);
     }
     
     purchaseSkill(pathKey, skillId) {
@@ -487,6 +497,34 @@ class ProgressionSystem {
         return false;
     }
 
+    // Refund every point spent in the tree so a build can be reconsidered.
+    // Milestone-granted skills are free and are re-applied afterwards, so
+    // reflecting never costs you what grace gave you.
+    respecSkills() {
+        const refund = this.spentPoints || 0;
+        if (!refund) return;
+        this.skillPoints = (this.skillPoints || 0) + refund;
+        this.spentPoints = 0;
+        this.unlocks.skills = [];
+        for (const path of Object.values(this.skillTree)) {
+            for (const skill of path.skills) skill.unlocked = false;
+        }
+        this.milestones.forEach((m) => {
+            if ((this.playerLevel || 1) < m.level || !m.reward || !m.reward.skill) return;
+            const id = m.reward.skill;
+            if (!this.unlocks.skills.includes(id)) this.unlocks.skills.push(id);
+            for (const path of Object.values(this.skillTree)) {
+                const skill = path.skills.find((s) => s.id === id);
+                if (skill) skill.unlocked = true;
+            }
+        });
+        if (this.game && typeof this.game.showAchievement === 'function') {
+            this.game.showAchievement('Reflected', `${refund} skill points returned.`);
+        }
+        this.updateLevelDisplay();
+        this.showSkillTree();
+    }
+
     // Restore persisted unlocks onto the tree (save/load) without re-charging
     // points or firing toasts.
     restoreUnlockedSkills(ids) {
@@ -500,6 +538,21 @@ class ProgressionSystem {
         });
     }
     
+    // Shared accessibility wiring for the ledger overlays: dialog semantics,
+    // Escape to close, and focus moved to the first action.
+    _wireLedger(overlay) {
+        if (!overlay) return;
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        const onKey = (e) => {
+            if (!document.body.contains(overlay)) { document.removeEventListener('keydown', onKey); return; }
+            if (e.key === 'Escape') { overlay.remove(); document.removeEventListener('keydown', onKey); }
+        };
+        document.addEventListener('keydown', onKey);
+        const focusable = overlay.querySelector('button:not([disabled])');
+        if (focusable) { try { focusable.focus(); } catch (e) {} }
+    }
+
     closeSkillTree() {
         const overlay = document.getElementById('skill-tree-overlay');
         if (overlay) overlay.remove();

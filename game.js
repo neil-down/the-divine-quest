@@ -768,8 +768,11 @@ class DivineQuest {
         scene.choices.forEach((choice, index) => {
             // Consequence gate (content/DEPTH.md `requiresFlag`): a choice only
             // exists for a traveller who planted the matching flag earlier.
-            // Pathfinder's Sight sees variant prose, not decisions they never made.
-            if (choice.requiresFlag && !this.flags.has(choice.requiresFlag)) return;
+            // Once taken (its own setFlag is planted) it stays gone, so a
+            // revisited scene can never farm the same consequence twice.
+            // Pathfinder's Sight sees variant prose, not decisions taken.
+            if (choice.requiresFlag && (!this.flags.has(choice.requiresFlag)
+                || (choice.setFlag && this.flags.has(choice.setFlag)))) return;
             const button = document.createElement('button');
             button.className = 'choice-button w-full text-left p-4 rounded-lg border border-yellow-500 border-opacity-30 hover:border-opacity-60';
             button.onclick = () => this.makeChoice(index);

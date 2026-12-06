@@ -2013,7 +2013,7 @@
                 "wisdom": 8,
                 "compassion": 8
               },
-              "nextScene": 3,
+              "nextScene": 4,
               "gift": "discernment",
               "fruit": "patience",
               "memoryVerse": "Hebrews 11:1"
@@ -2083,6 +2083,38 @@
               "gift": "hope",
               "fruit": "peace",
               "memoryVerse": "Revelation 21:4"
+            }
+          ],
+          "variantIf": {
+            "flag": "kept_watch_with_thomas",
+            "text": "He speaks again to Thomas, and then — as if the room needed to know this was not a private correction — He speaks to everyone who was not in the room that day, including you: because you have seen Me, you have believed. Blessed are those who have not seen and yet have believed.\n\nIt is not a rebuke of Thomas. Thomas just made the greatest confession in the Gospel and is being kept. It is a sentence addressed across every century to people who would like a locked room and a week of waiting, and who will get the Scriptures instead, and are told that this is enough, and are called blessed for believing it.\n\nHebrews calls faith the substance of things hoped for, the evidence of things not seen. Thomas needed the evidence for one week. You are being handed it for a lifetime and told it counts.\n\nThomas looks at you before he answers, and something in his face has already decided."
+          }
+        },
+        {
+          "text": "You ask him what he will do if they are right. It is not a challenge; you keep your voice low.\n\nThomas does not open his eyes. \"If they are right,\" he says, \"then I have been mourning a man who is not dead, and I will have to go and apologize to eleven friends, and then I will have to learn how to be happy in a world that does not need my permission.\"\n\nHe says it slowly, the way a man reads a sentence in a language he is still learning.\n\n\"If they are wrong,\" he goes on, \"then I am the only one in this room telling the truth, and I will be alone with it. I have been alone before. I did not like it.\"\n\nThe window gives up its one shaft of light. Somewhere below, a dog barks at nothing, twice, and stops.\n\nYou realize he has been waiting not for evidence but for someone to stay while he decides what to do with it.",
+          "setting": "A question asked quietly. A man who has priced both answers.",
+          "choices": [
+            {
+              "text": "Tell him you want the room to be wrong",
+              "description": "You would rather be a fool with eleven friends than right alone. Say so.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 3,
+              "setFlag": "wanted_the_room_wrong"
+            },
+            {
+              "text": "Say nothing and keep watch with him",
+              "description": "The door stays bolted. You stay anyway.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 2,
+                "compassion": 6
+              },
+              "nextScene": 3,
+              "setFlag": "kept_watch_with_thomas"
             }
           ]
         }
@@ -2846,7 +2878,7 @@
                 "wisdom": 8,
                 "compassion": 12
               },
-              "nextScene": 3,
+              "nextScene": 4,
               "setFlag": "asked_for_a_hymn",
               "gift": "worship",
               "fruit": "joy",
@@ -2859,8 +2891,8 @@
           "setting": "Morning. Papers on a church door in a language the town can read. Ink on a sleeve.",
           "speaker": "Martin Luther",
           "variantIf": {
-            "flag": "asked_about_his_conscience",
-            "text": "He answers the question you asked about his conscience as if he has been carrying the answer to give away: the terror did not leave. It was answered. There is a difference, and the difference has a Name, and the Name is on the page in front of him."
+            "flag": "sang_with_luther",
+            "text": "In the morning the door has company — other papers, other hands, the beginnings of a wall of arguments in German where Latin used to keep the ordinary person out. The city is reading. That is the thing nobody planned: not a reformation of the church's finances, but a reformation of who is allowed to hold the text.\n\nLuther stands in the street with ink on his sleeve — it will be years yet before the legend about the ink, but the sleeve already deserves it. He tells you the whole thing collapses without one sentence: by grace you have been saved through faith, and that not of yourselves; it is the gift of God, not of works, so no one can boast.\n\nA gift cannot be sold, because the moment a price is attached it stops being a gift. That is the whole ninety-five sentences, and the door, and the hammer, and the century.\n\nYou are still humming it when you step under the door, and the paper reads less like an argument and more like a verse with a hammer."
           },
           "choices": [
             {
@@ -2892,6 +2924,34 @@
               "gift": "teaching",
               "fruit": "faithfulness",
               "memoryVerse": "Galatians 2:16"
+            }
+          ]
+        },
+        {
+          "text": "The hymn does not start like a hymn. It starts like a man testing a floorboard: one line, low, then the next line only when the floor holds.\n\nHe sings Psalm 46 at you, badly, in German, and then in Latin because the Latin is what the devil knows. A mighty fortress is our God. The tune is doing something the argument was not doing: it is putting the words where a frightened person can reach them at three in the morning, when no thesis is in the room and the only thing left is a line you can hum.\n\nDownstairs the presses are still warm. Up here the door is shut and a man who has been shouting for an hour is singing quietly, and the quiet is not a retreat. It is the same argument wearing a coat that will fit the people who never read a word of it.",
+          "setting": "A room above the presses. A psalm sung badly and on purpose.",
+          "choices": [
+            {
+              "text": "Sing the next verse with him",
+              "description": "You do not know the words. You know the tune. That turns out to be the point.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 4,
+                "compassion": 4
+              },
+              "nextScene": 3,
+              "setFlag": "sang_with_luther"
+            },
+            {
+              "text": "Ask him to keep the tune for the ones who cannot read the argument",
+              "description": "The thesis is for scholars. The hymn is for the woman at the press.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 6,
+                "compassion": 6
+              },
+              "nextScene": 3,
+              "setFlag": "asked_hymn_for_the_unlettered"
             }
           ]
         }

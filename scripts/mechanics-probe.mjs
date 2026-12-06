@@ -92,6 +92,11 @@ if (g && ps && bs) {
   g.loadChapter(2, 0);
   const withFlag = doc.querySelectorAll('#choices-container button').length;
   check('requiresFlag', noFlag === 3 && withFlag === 4, [noFlag, withFlag]);
+  g.flags.add('spear_on_the_table');
+  g.loadChapter(2, 0);
+  const afterTaken = doc.querySelectorAll('#choices-container button').length;
+  g.flags.delete('spear_on_the_table');
+  check('gatedGoneAfterTaken', afterTaken === 3, afterTaken);
 
   g.flags.delete('named_from_ledger');
   g.loadChapter(4, 0);

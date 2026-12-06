@@ -93,7 +93,7 @@
                 "wisdom": 6,
                 "compassion": 4
               },
-              "nextScene": 1,
+              "nextScene": 2,
               "setFlag": "laid_the_ledger_down",
               "requiresFlag": "carried_the_ledger"
             }

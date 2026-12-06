@@ -93,6 +93,14 @@ if (g && ps && bs) {
   const withFlag = doc.querySelectorAll('#choices-container button').length;
   check('requiresFlag', noFlag === 3 && withFlag === 4, [noFlag, withFlag]);
 
+  g.flags.delete('named_from_ledger');
+  g.loadChapter(4, 0);
+  const plainText = doc.getElementById('story-text').textContent.includes('cut into the lintel');
+  g.flags.add('named_from_ledger');
+  g.loadChapter(4, 0);
+  const variedText = doc.getElementById('story-text').textContent.includes('cut into the lintel');
+  check('variantIf', !plainText && variedText, [plainText, variedText]);
+
   win.questPerks.maxHpBonus = 20;
   g.playerHP = 120;
   g.playerMP = 50;
@@ -101,6 +109,17 @@ if (g && ps && bs) {
   check('lockedSkill', bs._skillUnlocked('insight') === false);
   bs.endBattle();
   win.questPerks.maxHpBonus = 0;
+
+  ps.skillPoints = 5;
+  ps.showSkillTree();
+  const treeOk = !!doc.querySelector('#skill-tree-overlay .tdq-ledger') &&
+    doc.querySelectorAll('#skill-tree-overlay .tdq-skill').length > 0;
+  ps.closeSkillTree();
+  ps.showShop();
+  const shopOk = !!doc.querySelector('#shop-overlay .tdq-ledger') &&
+    doc.querySelectorAll('#shop-overlay .tdq-perk').length > 0;
+  doc.getElementById('shop-overlay').remove();
+  check('ledgerUI', treeOk && shopOk, [treeOk, shopOk]);
 }
 
 const failed = Object.keys(results).filter(k => !results[k] && !k.endsWith('_detail'));

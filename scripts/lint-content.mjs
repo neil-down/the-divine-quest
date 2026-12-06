@@ -55,6 +55,8 @@ const chapters = loadChapters();
 const verses = loadVerses();
 const effectiveVerse = new Set();
 const seenTitles = new Set();
+const setFlags = new Set();
+const requiredFlags = [];
 
 if (chapters.length === 0) push('No chapters found.');
 else {
@@ -80,6 +82,8 @@ else {
         push(`${at}: scene verse "${scene.verse}" not in content/verses.json (run npm run verses)`);
         effectiveVerse.add(normalizeRef(scene.verse));
       }
+      const variantFlag = (scene.variantIf && scene.variantIf.flag) || (scene.variant && scene.variant.flag);
+      if (variantFlag) requiredFlags.push({ flag: variantFlag, at: `${at} variant` });
       (scene.choices || []).forEach((c, k) => {
         const cAt = `ch ${ci}/${si} choice ${k} ("${c.text}")`;
         if (!c.text) push(`${cAt}: choice text missing`);
@@ -147,6 +151,7 @@ else {
             if (br.setFlag !== undefined && (typeof br.setFlag !== 'string' || !br.setFlag)) {
               push(`${cAt}: statCheck.${brName}.setFlag must be a non-empty string`);
             }
+            if (typeof br.setFlag === 'string' && br.setFlag) setFlags.add(br.setFlag);
             if (br.nextScene !== undefined) {
               if (!Number.isFinite(br.nextScene) || br.nextScene < 0 || br.nextScene >= sceneCount) {
                 push(`${cAt}: statCheck.${brName}.nextScene = ${br.nextScene} (allow 0..${sceneCount - 1})`);
@@ -156,9 +161,23 @@ else {
         }
         if (c.special && !SPECIALS.includes(c.special)) push(`${cAt}: unknown special "${c.special}"`);
         if (c.flags !== undefined && !Array.isArray(c.flags)) push(`${cAt}: flags must be an array`);
+        // Consequence bookkeeping: a flag a scene tests (requiresFlag) or a
+        // variant swaps on (variantIf.flag) must be planted somewhere.
+        if (c.setFlag) setFlags.add(c.setFlag);
+        if (Array.isArray(c.flags)) {
+          for (const f of c.flags) {
+            if (typeof f !== 'string' || !f) push(`${cAt}: flags[] entries must be non-empty strings`);
+            else setFlags.add(f);
+          }
+        }
+        if (c.requiresFlag) requiredFlags.push({ flag: c.requiresFlag, at: cAt });
       });
     });
   });
+
+  for (const r of requiredFlags) {
+    if (!setFlags.has(r.flag)) push(`${r.at}: requires flag "${r.flag}" which is never set`);
+  }
 
   // Routing: every chapter target resolves and is reachable from chapter 0.
   const seen = new Set();

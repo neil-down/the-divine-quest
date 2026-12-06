@@ -166,25 +166,26 @@ class ProgressionSystem {
 
     showAchievementsPanel() {
         const overlay = document.createElement('div');
-        overlay.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50';
+        overlay.className = 'tdq-ledger-backdrop';
         overlay.id = 'achievements-overlay';
         const items = this.achievementDefs.map(def => {
             const unlocked = this.achievementsUnlocked.has(def.id);
-            return `<div class="bg-gray-700 p-3 rounded-lg ${unlocked ? 'border-2 border-yellow-400' : 'opacity-50'}">
-                <div class="font-bold ${unlocked ? 'text-yellow-400' : 'text-gray-400'}">${unlocked ? '🏆 ' : '🔒 '}${def.name}</div>
-                <div class="text-xs text-gray-300">${def.description}</div>
+            return `<div class="tdq-ach ${unlocked ? 'tdq-ach-got' : 'tdq-ach-lock'}">
+                <i class="fas ${unlocked ? 'fa-trophy' : 'fa-lock'} tdq-ach-icon"></i>
+                <div class="tdq-ach-text"><b>${def.name}</b><i>${def.description}</i></div>
             </div>`;
         }).join('');
         overlay.innerHTML = `
-            <div class="bg-black rounded-2xl p-8 max-w-2xl w-full mx-4 border-2 border-yellow-500">
-                <div class="text-center mb-4">
-                    <h2 class="text-3xl font-bold text-yellow-400 mb-2">🏆 Achievements</h2>
-                    <div class="text-yellow-300">Tokens of thanks (received, never earned): <span id="grace-points">${this.gracePoints}</span></div>
+            <div class="tdq-ledger">
+                <div class="tdq-ledger-head">
+                    <h2 class="tdq-ledger-title"><i class="fas fa-trophy"></i> Achievements</h2>
+                    <div class="tdq-ledger-sub">Tokens of thanks — received, never earned.</div>
+                    <div class="tdq-ledger-points"><i class="fas fa-gift"></i> Tokens <b id="grace-points">${this.gracePoints}</b></div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 max-h-80 overflow-y-auto">${items}</div>
-                <div class="text-center">
-                    <button onclick="window.progression.showShop()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-bold mr-2">🛒 Tokens of Thanks</button>
-                    <button onclick="document.getElementById('achievements-overlay').remove()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold">Close</button>
+                <div class="tdq-ledger-grid tdq-ledger-grid-2">${items}</div>
+                <div class="tdq-ledger-foot">
+                    <button onclick="window.progression.showShop()" class="tdq-ledger-link"><i class="fas fa-gift"></i> Tokens of Thanks</button>
+                    <button onclick="document.getElementById('achievements-overlay').remove()" class="tdq-ledger-close">Close</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -192,26 +193,28 @@ class ProgressionSystem {
 
     showShop() {
         const overlay = document.createElement('div');
-        overlay.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50';
+        overlay.className = 'tdq-ledger-backdrop';
         overlay.id = 'shop-overlay';
         const items = this.shopPerks.map(perk => {
             const owned = this.purchasedPerks.has(perk.id);
-            return `<div class="bg-gray-700 p-3 rounded-lg">
-                <div class="font-bold text-green-400">${perk.name}</div>
-                <div class="text-xs text-gray-300 mb-2">${perk.description}</div>
-                ${owned ? '<span class="text-green-400">✓ Owned</span>' : `<button onclick="window.progression.purchasePerk('${perk.id}')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm">${perk.cost} GP</button>`}
+            return `<div class="tdq-perk">
+                <div class="tdq-perk-name">${perk.name}</div>
+                <div class="tdq-perk-desc">${perk.description}</div>
+                <div class="tdq-perk-foot">
+                    ${owned ? '<span class="tdq-perk-owned"><i class="fas fa-check"></i> Owned</span>' : `<button onclick="window.progression.purchasePerk('${perk.id}')" class="tdq-skill-btn ${this.gracePoints >= perk.cost ? 'tdq-affordable' : ''}">${perk.cost} GP</button>`}
+                </div>
             </div>`;
         }).join('');
         overlay.innerHTML = `
-            <div class="bg-black rounded-2xl p-8 max-w-2xl w-full mx-4 border-2 border-purple-500">
-                <div class="text-center mb-4">
-                    <h2 class="text-3xl font-bold text-purple-400 mb-2">🛒 Tokens of Thanks</h2>
-                    <div class="text-xs text-purple-200 italic mb-1">grace received, never earned — tokens of thanks, not wages (Eph 2:8)</div>
-                    <div class="text-yellow-300">Tokens of thanks: <span id="shop-grace">${this.gracePoints}</span></div>
+            <div class="tdq-ledger">
+                <div class="tdq-ledger-head">
+                    <h2 class="tdq-ledger-title"><i class="fas fa-gift"></i> Tokens of Thanks</h2>
+                    <div class="tdq-ledger-sub">Grace received, never earned — tokens of thanks, not wages (Eph 2:8).</div>
+                    <div class="tdq-ledger-points"><i class="fas fa-gift"></i> Tokens <b id="shop-grace">${this.gracePoints}</b></div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">${items}</div>
-                <div class="text-center">
-                    <button onclick="document.getElementById('shop-overlay').remove(); window.progression.showAchievementsPanel();" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold">Back</button>
+                <div class="tdq-ledger-grid tdq-ledger-grid-2">${items}</div>
+                <div class="tdq-ledger-foot">
+                    <button onclick="document.getElementById('shop-overlay').remove(); window.progression.showAchievementsPanel();" class="tdq-ledger-close">Back</button>
                 </div>
             </div>`;
         document.body.appendChild(overlay);
@@ -260,10 +263,10 @@ class ProgressionSystem {
             </div>
             <div class="text-xs text-purple-200 mb-2 text-center">Skill points: <span id="skill-points-hud">${this.skillPoints}</span></div>
             <button onclick="window.progression.showSkillTree()" class="w-full bg-purple-600 hover:bg-purple-700 text-white p-2 rounded text-sm">
-                🌳 Skill Tree
+                <i class="fas fa-tree"></i> Skill Tree
             </button>
             <button onclick="window.progression.showAchievementsPanel()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white p-2 rounded text-sm mt-2">
-                🏆 Achievements
+                <i class="fas fa-trophy"></i> Achievements
             </button>
             </div>
         `;
@@ -391,59 +394,52 @@ class ProgressionSystem {
     
     showSkillTree() {
         const overlay = document.createElement('div');
-        overlay.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50';
+        overlay.className = 'tdq-ledger-backdrop';
         overlay.id = 'skill-tree-overlay';
         
         let skillContent = '';
+        const pathIcons = { faith: 'fa-cross', wisdom: 'fa-book', compassion: 'fa-heart' };
         
         Object.entries(this.skillTree).forEach(([pathKey, path]) => {
             skillContent += `
-                <div class="bg-gray-800 rounded-lg p-4">
-                    <h3 class="text-xl font-bold text-yellow-400 mb-3">${path.name}</h3>
-                    <div class="space-y-2">
-                        ${path.skills.map(skill => {
-                            const prereqText = skill.prerequisites && skill.prerequisites.length > 0 
-                                ? `<div class="text-xs text-yellow-500 mt-1">Requires: ${skill.prerequisites.join(', ')}</div>` 
-                                : '';
-                            return `
-                            <div class="bg-gray-700 p-3 rounded-lg ${skill.unlocked ? 'border-2 border-green-500' : 'opacity-60'}">
-                                <div class="flex justify-between items-center">
-                                    <div>
-                                        <div class="font-bold ${skill.unlocked ? 'text-green-400' : 'text-gray-400'}">${skill.name}</div>
-                                        <div class="text-xs text-gray-400">${skill.description}</div>
-                                        ${prereqText}
-                                    </div>
-                                    <div>
-                                        ${skill.unlocked ? 
-                                            '<span class="text-green-400">✓ Unlocked</span>' : 
-                                            `<button onclick="window.progression.purchaseSkill('${pathKey}', '${skill.id}')" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-sm">${skill.cost} pts</button>`
-                                        }
-                                    </div>
-                                </div>
+                <div class="tdq-path">
+                    <h3><i class="fas ${pathIcons[pathKey] || 'fa-star'}"></i>${path.name}</h3>
+                    ${path.skills.map(skill => {
+                        const prereqText = skill.prerequisites && skill.prerequisites.length > 0 
+                            ? `<div class="tdq-skill-req"><i class="fas fa-link"></i> Requires: ${skill.prerequisites.join(', ')}</div>` 
+                            : '';
+                        return `
+                        <div class="tdq-skill ${skill.unlocked ? 'tdq-skill-open' : ''}">
+                            <div>
+                                <div class="tdq-skill-name">${skill.name}</div>
+                                <div class="tdq-skill-desc">${skill.description}</div>
+                                ${prereqText}
                             </div>
-                        `;
-                        }).join('')}
-                    </div>
+                            <div>
+                                ${skill.unlocked ? 
+                                    '<span class="tdq-skill-owned"><i class="fas fa-check"></i> Unlocked</span>' : 
+                                    `<button onclick="window.progression.purchaseSkill('${pathKey}', '${skill.id}')" class="tdq-skill-btn ${this.skillPoints >= skill.cost ? 'tdq-affordable' : ''}">${skill.cost} pts</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                    }).join('')}
                 </div>
             `;
         });
         
         overlay.innerHTML = `
-            <div class="bg-black rounded-2xl p-8 max-w-4xl w-full mx-4 border-2 border-purple-500">
-                <div class="text-center mb-6">
-                    <h2 class="text-3xl font-bold text-purple-400 mb-2">🌳 Divine Skill Tree</h2>
-                    <div class="text-yellow-400">Skill Points: <span id="skill-points">${this.skillPoints}</span></div>
-                    <div class="text-xs text-gray-400 mt-1">+1 point each level · spent ${this.spentPoints}</div>
+            <div class="tdq-ledger">
+                <div class="tdq-ledger-head">
+                    <h2 class="tdq-ledger-title"><i class="fas fa-tree"></i> Divine Skill Tree</h2>
+                    <div class="tdq-ledger-sub">+1 point each level · ${this.spentPoints} spent</div>
+                    <div class="tdq-ledger-points"><i class="fas fa-star"></i> Skill Points <b id="skill-points">${this.skillPoints}</b></div>
                 </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="tdq-ledger-grid">
                     ${skillContent}
                 </div>
-                
-                <div class="text-center">
-                    <button onclick="window.progression.closeSkillTree()" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-3 rounded-lg font-bold">
-                        Close
-                    </button>
+                <div class="tdq-ledger-foot">
+                    <button onclick="window.progression.closeSkillTree()" class="tdq-ledger-close">Close</button>
                 </div>
             </div>
         `;

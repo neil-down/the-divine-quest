@@ -603,8 +603,8 @@
               },
               "nextScene": 1,
               "setFlag": "spear_on_the_table",
-          "requiresFlag": "took_up_the_spear",
-          "memoryVerse": "Proverbs 9:10"
+              "requiresFlag": "took_up_the_spear",
+              "memoryVerse": "Proverbs 9:10"
             }
           ]
         },
@@ -843,9 +843,9 @@
               },
               "nextScene": 2,
               "setFlag": "named_from_ledger",
-          "requiresFlag": "carried_the_ledger",
-          "fruit": "joy",
-          "memoryVerse": "Psalm 34:18"
+              "requiresFlag": "carried_the_ledger",
+              "fruit": "joy",
+              "memoryVerse": "Psalm 34:18"
             }
           ]
         },
@@ -1084,7 +1084,11 @@
               "gift": "knowledge",
               "fruit": "love"
             }
-          ]
+          ],
+          "variantIf": {
+            "flag": "named_from_ledger",
+            "text": "You had expected a summit. Everyone expects a summit.\n\nWhat is here is a chamber with no obvious floor — that is the first lie your senses tell you, because there is a floor, you are standing on it, and your feet have not asked any questions. The room simply declines to describe itself as having one. The walls are a colour you will later describe to people as gold and be wrong about, and the wrongness will not bother you, because what you actually remember is not the colour but the *weight*.\n\nThe light here has weight. It presses. It does not illuminate the room so much as lean on it, and the leaning is not aggressive. It is the way a hand rests on a sleeping child's back — certain, unhurried, and entirely capable of lifting the room if it wanted to.\n\nThere is a table. It carries nothing. There is a chair, empty, and it faces neither towards you nor away from you, which you will think about for longer than you expect to. And at the far end of the chamber, where the light has gathered itself into something with edges, a presence is keeping still in a way that is very clearly done for your benefit.\n\nAt the threshold, a name from the ledger you carried is cut into the lintel — and the glory does not burn it away."
+          }
         },
         {
           "text": "The answer is not a yes, and it is not a no, and you will spend a long time deciding that it was the first one.\n\nWhat you are shown is not the glory. Nobody is shown the glory. What you are shown is a *place* — a cleft, you understand, though there is no rock here either, no cliff, no seam in anything. You are simply put somewhere that has a back, and the light that was leaning on the room now passes over you without touching you, and the passing is warm.\n\n'You asked for the face,' the presence says, and the voice has no direction at all, which turns out to be the detail that floors you. 'Nobody has asked for the face and been glad of the answer. That is not a warning. It is a fact about what a face is for.'\n\nThe passing continues. You are aware of the chair behind you, still empty, still facing whichever way it was facing.\n\n'You may ask for the hand,' it says. 'Ask for the hand. Ask for the *footprints*, which is a harder question and you know it, because the footprints are where the hand held you up and the hand was wounded doing it.'",
@@ -2133,12 +2137,16 @@
               },
               "nextScene": 1,
               "setFlag": "spear_at_the_armor",
-          "requiresFlag": "took_up_the_spear",
-          "gift": "faith",
-          "fruit": "faithfulness",
-          "memoryVerse": "Ephesians 6:12"
+              "requiresFlag": "took_up_the_spear",
+              "gift": "faith",
+              "fruit": "faithfulness",
+              "memoryVerse": "Ephesians 6:12"
             }
-          ]
+          ],
+          "variantIf": {
+            "flag": "spear_on_the_table",
+            "text": "The plain is quiet in the specific way a place is quiet after violence has been through it — not peaceful, finished. There is armor here: a gauntlet in the grass, a breastplate leaned against a milestone, all of it sized for someone considerably larger than you.\n\nPaul finds you there, which means he has been walking the same road, which means he is between prisons again. He does not greet you first. He picks up the gauntlet, turns it over, and tells you the thing he has learned in rooms like this: we do not wrestle against flesh and blood.\n\nIt is the sentence that reorganizes every battle you have ever lost against a person. The enemy was never the person. The person was standing where the real thing was pushing.\n\nHe asks you to put on the whole armor of God — not part of it, not the parts that suit your temperament — that you may be able to stand in the evil day, and having done all, to stand.\n\nThe spear you laid across the library table is here too, leaning where the armor is not. You did not carry it. It came."
+          }
         },
         {
           "text": "He names the pieces one at a time, and none of them are weapons — that is the first thing you notice when you stop panicking long enough to listen. Belt of truth. Breastplate of righteousness. Shoes of the gospel of peace. Shield of faith, which he says will quench all the fiery darts of the evil one. Helmet of salvation. Sword of the Spirit, which is the Word of God.\n\nSix pieces, and five of them are defensive. The war Paul is describing is not primarily a war you win by advancing; it is a war you win by remaining standing when the assault that will come, has come, and is currently in the mail.\n\nThen he says the part that is not armor at all: praying always with all prayer and supplication in the Spirit, and watching thereunto with all perseverance.\n\nPrayer is not one of the pieces. Prayer is what you are doing while wearing all of them.",
@@ -2942,10 +2950,10 @@
               },
               "nextScene": 1,
               "setFlag": "fathers_read_the_theses",
-          "requiresFlag": "read_the_theses",
-          "gift": "discernment",
-          "fruit": "gentleness",
-          "memoryVerse": "2 Timothy 3:16"
+              "requiresFlag": "read_the_theses",
+              "gift": "discernment",
+              "fruit": "gentleness",
+              "memoryVerse": "2 Timothy 3:16"
             }
           ]
         },
@@ -3105,7 +3113,11 @@
               "fruit": "patience",
               "memoryVerse": "Colossians 3:23"
             }
-          ]
+          ],
+          "variantIf": {
+            "flag": "fathers_read_the_theses",
+            "text": "The road has been long enough now that you have stopped counting miles and started counting mornings. Every one of them you woke up on this road was a morning the enemy's strongest case — that you would not finish — failed in public.\n\nPaul walks beside you for the last stretch, and he is old here, and he is not in prison here, which is how you know this stretch is not yet in the history books. He says the sentence you have been walking toward since the crossroads: being confident of this very thing, that He who has begun a good work in you will complete it until the day of Jesus Christ.\n\nHe does not say you will complete it. He says He who began it will. The whole grammar of perseverance, compressed into one verse, with the weight on the wrong subject — deliberately, graciously, the wrong subject.\n\nThe theses you read as a father would are pinned beside the door, and someone has written in the margin: still arguing."
+          }
         },
         {
           "text": "He answers both questions with the same letter — the one he writes from a cell, which is where the confident sentence about completion comes from. A man in a cell, writing about finishing.\n\nI have fought the good fight, he writes. I have finished the race. I have kept the faith. There is laid up for me the crown of righteousness, which the Lord, the righteous Judge, will give me on that Day — and not to me only but also to all who have loved His appearing.\n\nNot to me only. Even at the finish line, with the crown in sight, he widens the sentence until it includes you. That is either the characteristic of a man who has finally understood grace, or of a man who has spent too long in a cell — and Paul would say those are the same diagnosis.",

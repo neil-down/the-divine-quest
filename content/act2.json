@@ -84,6 +84,18 @@
               "gift": "faith",
               "fruit": "faithfulness",
               "memoryVerse": "John 14:6"
+            },
+            {
+              "text": "Set the ledger down at the foot of the cross",
+              "description": "You carried names this far. Here the accounting stops being yours.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 6,
+                "compassion": 4
+              },
+              "nextScene": 1,
+              "setFlag": "laid_the_ledger_down",
+              "requiresFlag": "carried_the_ledger"
             }
           ]
         },
@@ -384,6 +396,18 @@
               "flags": [
                 "oathAndPromise"
               ]
+            },
+            {
+              "text": "Call back through the gate for the ones still running",
+              "description": "You went back once already. The gate is wide enough for the ones behind you.",
+              "effects": {
+                "faith": 4,
+                "wisdom": 4,
+                "compassion": 8
+              },
+              "nextScene": 1,
+              "setFlag": "held_the_gate_open",
+              "requiresFlag": "went_back_for_the_walkaways"
             }
           ]
         },
@@ -885,6 +909,18 @@
               "flags": [
                 "baptizeTrinity"
               ]
+            },
+            {
+              "text": "Say the name of the man you left at the refuge",
+              "description": "He wanted to become an elder. You walked out. Say his name to the mountain.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 6,
+                "compassion": 6
+              },
+              "nextScene": 1,
+              "setFlag": "named_the_elder_to_be",
+              "requiresFlag": "walked_out_on_that_day"
             }
           ],
           "variant": {
@@ -1399,6 +1435,18 @@
               "flags": [
                 "renewedMind"
               ]
+            },
+            {
+              "text": "Bring the joy you counted back to the altar",
+              "description": "It was not naivety. Lay it here where the fire does not consume.",
+              "effects": {
+                "faith": 6,
+                "wisdom": 8,
+                "compassion": 4
+              },
+              "nextScene": 1,
+              "setFlag": "laid_the_joy_down",
+              "requiresFlag": "counted_it_joy"
             }
           ],
           "variant": {
@@ -2084,6 +2132,18 @@
               "flags": [
                 "falseRefuges"
               ]
+            },
+            {
+              "text": "Bring the lamp oil you kept to the tower",
+              "description": "You watched all night. The tower is not for the watchful only, but it knows them.",
+              "effects": {
+                "faith": 8,
+                "wisdom": 4,
+                "compassion": 4
+              },
+              "nextScene": 1,
+              "setFlag": "brought_oil_to_the_tower",
+              "requiresFlag": "kept_the_lamps_lit"
             }
           ]
         },

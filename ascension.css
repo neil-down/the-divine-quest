@@ -2848,3 +2848,85 @@ body:has(#battle-overlay) #tdq-dock { display: none !important; }
 }
 #battle-overlay .tdq-skill-locked:hover { transform: none; }
 
+/* --- Progression ledger: skill tree, tokens of thanks, achievements --- */
+.tdq-ledger-backdrop {
+  position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+  background: radial-gradient(1100px 560px at 50% 0%, rgba(64, 42, 118, 0.6), rgba(3, 3, 10, 0.94));
+  backdrop-filter: blur(3px);
+}
+.tdq-ledger {
+  width: min(980px, 96vw); max-height: 88vh; overflow-y: auto;
+  color: #efe6d2;
+  background: linear-gradient(135deg, rgba(20, 16, 48, 0.98), rgba(40, 26, 78, 0.98));
+  border: 1px solid rgba(255, 215, 130, 0.5); border-radius: 18px;
+  box-shadow: 0 26px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(251, 191, 36, 0.1);
+}
+.tdq-ledger-head {
+  text-align: center; padding: 22px 18px 14px;
+  border-bottom: 1px solid rgba(255, 215, 130, 0.22);
+}
+.tdq-ledger-title {
+  margin: 0; font-family: Cinzel, Georgia, serif; font-size: 25px; letter-spacing: 0.05em;
+  color: #ffe9b0; text-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+}
+.tdq-ledger-sub { margin-top: 6px; font-size: 12px; font-style: italic; color: #c9bda3; }
+.tdq-ledger-points {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 10px;
+  padding: 5px 14px; border-radius: 999px; font-size: 13px;
+  color: #ffe9b0; background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(255, 215, 130, 0.4);
+}
+.tdq-ledger-points b { font-size: 16px; }
+.tdq-ledger-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 16px; }
+.tdq-ledger-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .tdq-ledger-grid, .tdq-ledger-grid-2 { grid-template-columns: 1fr; } }
+.tdq-path {
+  padding: 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 215, 130, 0.18);
+}
+.tdq-path h3 {
+  margin: 0 0 4px; font-family: Cinzel, Georgia, serif; font-size: 16px; color: #ffe9b0;
+}
+.tdq-path h3 i { color: #d8b45a; margin-right: 6px; }
+.tdq-skill {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-top: 9px; padding: 10px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.tdq-skill-open { border-color: rgba(110, 231, 183, 0.45); background: rgba(110, 231, 183, 0.07); }
+.tdq-skill-name { font-weight: 700; font-size: 14px; color: #e9dfc8; }
+.tdq-skill-open .tdq-skill-name { color: #9ff0c8; }
+.tdq-skill-desc { margin-top: 2px; font-size: 12px; line-height: 1.35; color: #c9bda3; }
+.tdq-skill-req { margin-top: 5px; font-size: 11px; color: #e0b96a; }
+.tdq-skill-btn {
+  flex: none; padding: 6px 11px; border: 0; border-radius: 8px; cursor: pointer;
+  font-size: 12px; font-weight: 700; color: #231303;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  box-shadow: 0 4px 14px rgba(251, 191, 36, 0.25);
+}
+.tdq-skill-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35); }
+.tdq-skill-owned { flex: none; font-size: 12px; color: #6ee7b7; white-space: nowrap; }
+.tdq-perk {
+  padding: 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 215, 130, 0.18);
+}
+.tdq-perk-name { font-family: Cinzel, Georgia, serif; font-size: 14px; color: #ffe9b0; }
+.tdq-perk-desc { margin-top: 3px; font-size: 12px; color: #c9bda3; }
+.tdq-perk-foot { margin-top: 8px; }
+.tdq-perk-owned { font-size: 12px; color: #6ee7b7; }
+.tdq-ledger-foot { padding: 4px 18px 22px; text-align: center; }
+.tdq-ledger-close {
+  padding: 10px 26px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 14px;
+  color: #ffe9b0; background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 215, 130, 0.4);
+}
+.tdq-ledger-close:hover { background: rgba(255, 255, 255, 0.12); }
+.tdq-ledger-link {
+  margin-right: 10px; padding: 10px 26px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 14px;
+  color: #231303; border: 0; background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+

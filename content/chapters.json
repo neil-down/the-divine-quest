@@ -61,6 +61,12 @@
               "nextScene": 3,
               "setFlag": "touched_the_helmet"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "kept_the_list",
+              "text": "You kept the list from the first field. You have checked it once since."
+            }
           ]
         },
         {
@@ -338,6 +344,12 @@
               "nextScene": 3,
               "setFlag": "kneeled_first"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "said_it_out_loud",
+              "text": "You once said the ledger line out loud. The water still remembers."
+            }
           ]
         },
         {
@@ -606,6 +618,12 @@
               "requiresFlag": "took_up_the_spear",
               "memoryVerse": "Proverbs 9:10"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "sat_on_the_bench",
+              "text": "You sat on the bench in the festival street once and let the noise pass you by."
+            }
           ]
         },
         {
@@ -846,6 +864,12 @@
               "requiresFlag": "carried_the_ledger",
               "fruit": "joy",
               "memoryVerse": "Psalm 34:18"
+            }
+          ],
+          "echoes": [
+            {
+              "flag": "taught_the_sentence",
+              "text": "You taught the sentence to a child once. You still use it when the words will not come."
             }
           ]
         },
@@ -1088,7 +1112,13 @@
           "variantIf": {
             "flag": "named_from_ledger",
             "text": "You had expected a summit. Everyone expects a summit.\n\nWhat is here is a chamber with no obvious floor — that is the first lie your senses tell you, because there is a floor, you are standing on it, and your feet have not asked any questions. The room simply declines to describe itself as having one. The walls are a colour you will later describe to people as gold and be wrong about, and the wrongness will not bother you, because what you actually remember is not the colour but the *weight*.\n\nThe light here has weight. It presses. It does not illuminate the room so much as lean on it, and the leaning is not aggressive. It is the way a hand rests on a sleeping child's back — certain, unhurried, and entirely capable of lifting the room if it wanted to.\n\nThere is a table. It carries nothing. There is a chair, empty, and it faces neither towards you nor away from you, which you will think about for longer than you expect to. And at the far end of the chamber, where the light has gathered itself into something with edges, a presence is keeping still in a way that is very clearly done for your benefit.\n\nAt the threshold, a name from the ledger you carried is cut into the lintel — and the glory does not burn it away."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "filled_it_for_the_next",
+              "text": "You filled the basin for the next person once. The lock has not changed."
+            }
+          ]
         },
         {
           "text": "The answer is not a yes, and it is not a no, and you will spend a long time deciding that it was the first one.\n\nWhat you are shown is not the glory. Nobody is shown the glory. What you are shown is a *place* — a cleft, you understand, though there is no rock here either, no cliff, no seam in anything. You are simply put somewhere that has a back, and the light that was leaning on the room now passes over you without touching you, and the passing is warm.\n\n'You asked for the face,' the presence says, and the voice has no direction at all, which turns out to be the detail that floors you. 'Nobody has asked for the face and been glad of the answer. That is not a warning. It is a fact about what a face is for.'\n\nThe passing continues. You are aware of the chair behind you, still empty, still facing whichever way it was facing.\n\n'You may ask for the hand,' it says. 'Ask for the hand. Ask for the *footprints*, which is a harder question and you know it, because the footprints are where the hand held you up and the hand was wounded doing it.'",
@@ -1344,6 +1374,12 @@
               "nextScene": 3,
               "setFlag": "asked_about_the_basin"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "entered_sychar",
+              "text": "You entered Sychar once with a jar. You still measure towns by that well."
+            }
           ]
         },
         {
@@ -1581,6 +1617,12 @@
               "gift": "discernment",
               "fruit": "patience",
               "memoryVerse": "Psalm 46:10"
+            }
+          ],
+          "echoes": [
+            {
+              "flag": "carried_it_home",
+              "text": "You carried the good news home once. The upper room still smells of smoke and bread."
             }
           ]
         },
@@ -1959,6 +2001,12 @@
               "fruit": "patience",
               "memoryVerse": "Psalm 34:18"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "kept_the_lamps_lit",
+              "text": "You kept your lamps lit once and waited. Paul remembers who stayed."
+            }
           ]
         },
         {
@@ -2178,7 +2226,13 @@
           "variantIf": {
             "flag": "spear_on_the_table",
             "text": "The plain is quiet in the specific way a place is quiet after violence has been through it — not peaceful, finished. There is armor here: a gauntlet in the grass, a breastplate leaned against a milestone, all of it sized for someone considerably larger than you.\n\nPaul finds you there, which means he has been walking the same road, which means he is between prisons again. He does not greet you first. He picks up the gauntlet, turns it over, and tells you the thing he has learned in rooms like this: we do not wrestle against flesh and blood.\n\nIt is the sentence that reorganizes every battle you have ever lost against a person. The enemy was never the person. The person was standing where the real thing was pushing.\n\nHe asks you to put on the whole armor of God — not part of it, not the parts that suit your temperament — that you may be able to stand in the evil day, and having done all, to stand.\n\nThe spear you laid across the library table is here too, leaning where the armor is not. You did not carry it. It came."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "waited_with_the_field",
+              "text": "You waited with a field once, and the waiting was not wasted."
+            }
+          ]
         },
         {
           "text": "He names the pieces one at a time, and none of them are weapons — that is the first thing you notice when you stop panicking long enough to listen. Belt of truth. Breastplate of righteousness. Shoes of the gospel of peace. Shield of faith, which he says will quench all the fiery darts of the evil one. Helmet of salvation. Sword of the Spirit, which is the Word of God.\n\nSix pieces, and five of them are defensive. The war Paul is describing is not primarily a war you win by advancing; it is a war you win by remaining standing when the assault that will come, has come, and is currently in the mail.\n\nThen he says the part that is not armor at all: praying always with all prayer and supplication in the Spirit, and watching thereunto with all perseverance.\n\nPrayer is not one of the pieces. Prayer is what you are doing while wearing all of them.",
@@ -2647,6 +2701,12 @@
               "gift": "knowledge",
               "fruit": "faithfulness",
               "memoryVerse": "John 4:14"
+            }
+          ],
+          "echoes": [
+            {
+              "flag": "sang_with_luther",
+              "text": "You sang a verse you did not know once. The stones still make a sound."
             }
           ]
         },

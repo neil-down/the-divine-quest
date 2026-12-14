@@ -409,6 +409,16 @@
               "setFlag": "held_the_gate_open",
               "requiresFlag": "went_back_for_the_walkaways"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "went_back_for_the_walkaways",
+              "text": "You went back for the ones who left the crowd once. The gate remembers."
+            },
+            {
+              "flag": "ran_through_the_gate",
+              "text": "You ran through the gate once and did not stop to be sure."
+            }
           ]
         },
         {
@@ -567,6 +577,12 @@
               "flags": [
                 "godlyDiscipline"
               ]
+            }
+          ],
+          "echoes": [
+            {
+              "flag": "confessed_the_morning_sentence",
+              "text": "You confessed the morning sentence once. Grace did the training after."
             }
           ]
         },
@@ -735,6 +751,12 @@
               "flags": [
                 "rodAndStaff"
               ]
+            }
+          ],
+          "echoes": [
+            {
+              "flag": "took_up_the_spear",
+              "text": "The spear you took up at the crossroads is not the rod and staff, but the Shepherd knows you carried it."
             }
           ]
         },
@@ -926,7 +948,17 @@
           "variant": {
             "flag": "valleyWalk",
             "text": "You arrive on the mountain of Galilee, and behind you is the valley you walked through — the shadow and the nearness of the Shepherd who would not leave. Now the risen Christ speaks with all authority in heaven and on earth: go, therefore, and make disciples of all nations. The One who comforted you in the dark is the One who sends you into the light."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "carried_the_ledger",
+              "text": "The names you read from the ledger are still in your mouth."
+            },
+            {
+              "flag": "went_to_your_own_village",
+              "text": "You went to your own village once. The mountain remembers the boats."
+            }
+          ]
         },
         {
           "text": "He answers the Tuesday question with people instead of principles, because that is how He answered everything: a fisherman who could not finish a sentence without putting his foot in it, a tax collector who had a ledger full of people who hated him, a zealot who had a list of people he was willing to kill, and a woman at a well who became the first evangelist in Samaria by accident — she left her jar and told a town.\n\nDisciple-making looks like that. It looks like someone who has been caught by authority going back to the places they came from and saying one true thing at a time, in their own language, to people they already know the names of. Baptizing them — a public act, in a public pool, in front of the town that knows your ledger. Teaching them to observe everything — not the parts that are comfortable, all of it, the parts about forgiveness and the parts about crosses.\n\nThe nations are made of villages. The villages are made of people you already know. That is the whole commission, unpacked, and it fits in a Tuesday.",
@@ -1094,7 +1126,17 @@
           "variant": {
             "flag": "graceTrains",
             "text": "You step into the hall of the Body of Christ still wearing the lessons of the School of Grace, where you learned to say no to ungodliness and yes to the wise and righteous life. As the body is one and has many members, so also is Christ — and the grace that trained you is the same grace that fits you into a member's place."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "laid_the_ledger_down",
+              "text": "You set the ledger down at the cross. The body is what was written in it."
+            },
+            {
+              "flag": "stayed_for_the_tea",
+              "text": "You stayed for the tea once, after the hand had done its work."
+            }
+          ]
         },
         {
           "text": "Paul answers the second question first, because he has been waiting to: an army has a chain of command and a single function. A body has interdependence and many. The church is not a unit doing one thing well; it is a person doing everything, through members who cannot see the whole and do not need to.\n\nThen the first question, and he does it the way he does everything — by pointing at actual people in the actual room: the woman who has been visiting the sick four mornings a week is a hand. The man who never speaks in the meeting but carries the chairs is a foot. The widow who prays while everyone sleeps is an interior organ, and you will never see it work from the outside, and the body dies without it in three days.\n\nGod has arranged the members, each of them individually, as He chose. Arranged. Not deployed — arranged, the way a household arranges its rooms, by Someone who lives there.\n\nAnd whether one member suffers, all suffer with it; one member is honoured, all rejoice with it.",
@@ -1452,7 +1494,17 @@
           "variant": {
             "flag": "baptizeTrinity",
             "text": "You come to the altar of the living sacrifice having already given the nations a sign — baptized in the name of the Father and of the Son and of the Holy Spirit. Present your bodies, therefore, as a living sacrifice, holy and pleasing to God. The renaming of those disciples is not finished until the whole self follows them into the water."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "believed_without_seeing",
+              "text": "You have believed without a room before. This altar asks for the same muscle."
+            },
+            {
+              "flag": "went_for_the_unsealed",
+              "text": "You went for the unsealed once. The altar has room for what you brought back."
+            }
+          ]
         },
         {
           "text": "Paul answers the second question first, because it is the one his own congregation in Rome would have asked: in his language there is no clean division between mind and heart — the word he uses for mind covers the whole interior faculty of a person, the seat of the will and the affections and the reason, and when he says renewed mind he means the entire inner country being re-governed.\n\nThen the Tuesday question, and he does not give a principle. He gives a list: present your bodies — the actual hands, the actual mouth, the actual feet — as a living sacrifice. Worship is not first a feeling at an altar. It is first a body, presented, kept presented, in the ordinary hours when presenting it costs nothing and in the extraordinary hours when it costs everything.\n\nAnd the renewal works from the inside out: the mind renewed produces a body presented, and the body presented feeds the mind renewed, and the two together produce discernment — that you may discern what is the will of God, what is good and acceptable and perfect. Discernment is not a mystical gift here. It is the harvest of a life that has stopped being conformed and started being transformed.",
@@ -1809,7 +1861,17 @@
           "variantIf": {
             "flag": "believed_without_seeing",
             "text": "The river runs through a garden that has not been watered by any rain — the water comes up from below, the way living things get their water, and on either side of it is the tree of life, and its leaves are for the healing of the nations, and it bears fruit every month. John is describing the end of the story, and the end of the story has a river, and the river has a source, and the source is a throne.\n\nBut the sealing he has been writing about in another letter is earlier in the sequence than the river. In Him you also, when you heard the word of truth, the gospel of your salvation, and believed in Him, were sealed with the promised Holy Spirit, who is the guarantee of our inheritance until we acquire possession of it.\n\nSealed. The word is for a stamp of ownership, for a signet ring pressed into wax, for the mark a shepherd puts on a sheep that is his — and Paul uses it in a legal context too, where a seal means a transaction is finished and the goods are held. Both meanings are live at once, and the Spirit is both.\n\nYou did not need the locked room this time. You remembered the week it took, and you believed before it opened."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "wanted_the_room_wrong",
+              "text": "You once wanted the locked room to be wrong. The seal is not a locked room."
+            },
+            {
+              "flag": "kept_the_lamps_lit",
+              "text": "You kept your lamps lit once. The seal knows the oil by name."
+            }
+          ]
         },
         {
           "text": "Paul answers the guarantee question with the thing every guarantee in the ancient world was measured against: the down payment. The Spirit is the arrabon — the deposit, the earnest, the first installment that legally obligates the giver to deliver the rest. When a man bought a field and left a deposit with the seller, the transaction was binding from that moment, and the deposit was not a bribe. It was a bond.\n\nAnd the collateral for this particular bond is the character of the One who signed it — which is why Paul can say, in the same letter, that the God who began a good work will bring it to completion, and why the whole assurance-doctrine of the New Testament hangs not on the strength of the seal but on the strength of the Sealer.\n\nThen the second question: no. The seal of the living God, in his grammar, is not a wax that cracks. It is the Spirit Himself, given as a down payment, held by a hand that does not drop things, and the transaction is finished from the moment of the deposit — the possession awaits, the title does not.",
@@ -2149,6 +2211,16 @@
               "setFlag": "brought_oil_to_the_tower",
               "requiresFlag": "kept_the_lamps_lit"
             }
+          ],
+          "echoes": [
+            {
+              "flag": "sang_with_luther",
+              "text": "You sang a verse you did not know once. The tower has a tune of its own."
+            },
+            {
+              "flag": "ran_into_the_name",
+              "text": "You ran into the Name once. The tower keeps the shape of your running."
+            }
           ]
         },
         {
@@ -2317,7 +2389,17 @@
           "variantIf": {
             "flag": "went_to_the_locked_rooms",
             "text": "The vineyard is awake before the sun is, which is how vineyards have always worked — the pickers come in the dark so the fruit reaches the press before the heat. Paul is walking between the rows with a letter half-finished, and the letter has a sentence in it that he has been circling for a chapter: not only the creation, but we ourselves, who have the firstfruits of the Spirit, groan inwardly as we wait eagerly for adoption as sons, the redemption of our bodies.\n\nFirstfruits. The word is agricultural and everyone in this province knows what it means: the first handful of grain brought to the temple, held up, offered, and then — this is the part people forget — the rest of the harvest was coming. The firstfruits were never the whole crop. They were the guarantee of the crop, the sample that legally obligated the field to deliver the remainder.\n\nWe have the firstfruits of the Spirit. The down payment from the other letter, in agricultural packaging: a sample of the resurrection, given now, to people whose bodies are still the old vintage, waiting for the new one.\n\nYou went looking for locked rooms once. Some of the people you found are in this field, waiting for a body that will not be a locked room."
-          }
+          },
+          "echoes": [
+            {
+              "flag": "kept_watch_with_thomas",
+              "text": "You kept watch with a doubter once. The field is what the watching was for."
+            },
+            {
+              "flag": "carried_firstfruits_to_the_dead_looking",
+              "text": "You carried firstfruits to people who were only looking at death. Creation still groans with them."
+            }
+          ]
         },
         {
           "text": "Paul answers the second question while standing in the actual dirt of the actual vineyard, which is the only place he would answer it: the creation was subjected to futility — not by its own will but by the will of Him who subjected it — in hope that the creation itself will be set free from its bondage to corruption and obtain the freedom of the glory of the children of God. The vineyard did not choose its blight. The soil did not consent to the thorns. The whole ground is in the same waiting as the people standing on it, and the waiting has the same object: the morning when the children of God are revealed and the field is revealed with them.\n\nThen the first question, and he laughs a little, because the taste is not dramatic: the firstfruits of the Spirit taste like a harvest you cannot yet see, experienced as a homesickness for a home you have never visited. Love in a person who has no reason to love. Joy in a person whose circumstances have given joy no standing. Peace that passes the arithmetic. These are the first handful of grain, held up at the temple, and they taste like the rest of the crop, and the rest of the crop is coming.",

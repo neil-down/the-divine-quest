@@ -84,6 +84,18 @@ else {
       }
       const variantFlag = (scene.variantIf && scene.variantIf.flag) || (scene.variant && scene.variant.flag);
       if (variantFlag) requiredFlags.push({ flag: variantFlag, at: `${at} variant` });
+      if (scene.echoes !== undefined) {
+        if (!Array.isArray(scene.echoes)) push(`${at}: echoes must be an array`);
+        else {
+          for (const echo of scene.echoes) {
+            if (!echo || typeof echo.flag !== 'string' || !echo.flag || typeof echo.text !== 'string' || !echo.text) {
+              push(`${at}: each echo needs a non-empty flag and text`);
+            } else {
+              requiredFlags.push({ flag: echo.flag, at: `${at} echo` });
+            }
+          }
+        }
+      }
       (scene.choices || []).forEach((c, k) => {
         const cAt = `ch ${ci}/${si} choice ${k} ("${c.text}")`;
         if (!c.text) push(`${cAt}: choice text missing`);

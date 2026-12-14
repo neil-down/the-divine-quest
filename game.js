@@ -759,6 +759,19 @@ class DivineQuest {
         if (scene.setting) {
             storyHtml += `<p class="mb-4 italic text-sm text-gray-300 border-l-2 border-yellow-500 pl-3">${window.I18N ? window.I18N.t(scene.setting) : scene.setting}</p>`;
         }
+        // Consequence echoes (content/DEPTH.md `echoes`): short memory lines
+        // appended when an earlier choice planted their flag. Unlike
+        // variantIf (which replaces the scene), echoes are additive, so a
+        // flag can pay off without rewriting the whole scene.
+        try {
+            const echoes = Array.isArray(scene.echoes) ? scene.echoes : [];
+            for (const echo of echoes) {
+                if (!echo || !echo.flag || !echo.text) continue;
+                if (this.flags && this.flags.has(echo.flag)) {
+                    storyHtml += `<p class="tdq-echo mb-3">${window.I18N ? window.I18N.t(echo.text) : echo.text}</p>`;
+                }
+            }
+        } catch (e) {}
         document.getElementById('story-text').innerHTML = storyHtml;
         
         // Update choices

@@ -123,6 +123,15 @@ if (g && ps && bs) {
   const variedText = doc.getElementById('story-text').textContent.includes('cut into the lintel');
   check('variantIf', !plainText && variedText, [plainText, variedText]);
 
+  g.flags.delete('carried_the_ledger');
+  g.loadChapter(21, 0);
+  const noEcho = doc.querySelectorAll('#story-text .tdq-echo').length;
+  g.flags.add('carried_the_ledger');
+  g.loadChapter(21, 0);
+  const withEcho = doc.querySelectorAll('#story-text .tdq-echo').length;
+  g.flags.delete('carried_the_ledger');
+  check('echoes', noEcho === 0 && withEcho === 1, [noEcho, withEcho]);
+
   win.questPerks.maxHpBonus = 20;
   g.playerHP = 120;
   g.playerMP = 50;
